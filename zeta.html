@@ -26,8 +26,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #head p{margin:6px 0 0;font:400 12px/1.45 var(--mono);color:var(--mute);display:none}body.about #head p{display:block!important}
 #info{pointer-events:auto;height:22px;width:22px;padding:0;border-radius:50%;font:600 12px var(--mono);margin-left:8px;vertical-align:3px;opacity:.7}
 .panel,#ctl,#zlab,#p4{transition:opacity .6s ease}
-body.idle .panel{opacity:.18}body.idle #ctl{opacity:.28}body.idle #zlab{opacity:.3}body.idle #read .why{display:none}
-body.idle .panel:hover,body.idle #ctl:hover{opacity:1}
 body.bare .panel,body.bare #ctl,body.bare #zlab{opacity:0!important;pointer-events:none!important}
 #alt{display:inline-block;margin-top:6px;font:500 12px var(--mono);color:var(--gold)}
 #read{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);padding:8px 11px;font-size:11.5px;line-height:1.5;max-width:min(430px,calc(100vw - 32px))}
@@ -59,7 +57,22 @@ body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
 #read .why{max-height:28vh;overflow:auto}
 @media (max-width:700px){#ctl{justify-content:flex-start}#head{max-width:calc(100vw - 110px)}}
 
-@media (max-width:700px){#read{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}#ctl{left:max(14px,env(safe-area-inset-left,0px));justify-content:flex-start}#head p{display:none}body.sonar #read{display:none}}
+@media (max-width:700px){#read{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}#ctl{left:max(14px,env(safe-area-inset-left,0px));justify-content:flex-start}#head p{display:none}}
+
+/* ---- HUD design: solid corner chip, one solid bottom bar (readout left, grouped controls right), explanation card only while probing ---- */
+#head{background:rgba(9,11,17,.95);border-color:rgba(243,239,230,.10)}
+#ctl{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;overflow:visible;background:rgba(9,11,17,.96);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid rgba(243,239,230,.10)}
+#ctl #read{position:static;inset:auto;background:none;border:0;border-radius:0;padding:0 2px;flex:1 1 auto;min-width:0;max-width:none;font-size:11.5px;line-height:1.5;white-space:nowrap;backdrop-filter:none;-webkit-backdrop-filter:none}
+#read .r1,#read .r2{overflow:hidden;text-overflow:ellipsis}
+#read .r1 b{color:var(--gold);font-weight:500}#read .r2{color:var(--mute)}#read .dot{color:rgba(243,239,230,.28);margin:0 6px}
+#btns{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px}
+#btns::-webkit-scrollbar{display:none}#btns>*{flex:0 0 auto}
+.sep{width:1px;height:20px;background:rgba(243,239,230,.14);margin:0 3px}
+#why{left:max(12px,env(safe-area-inset-left,0px));max-width:min(420px,calc(100vw - 24px));padding:10px 13px;border-radius:12px;background:rgba(9,11,17,.96);border:1px solid rgba(243,239,230,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);font:400 12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);transition:opacity .35s ease;pointer-events:none}
+#why b{color:var(--gold);font-weight:600}
+#why:empty,body.idle #why{opacity:0}
+body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!important;pointer-events:none!important}
+@media (max-width:900px){#ctl{left:0!important;right:0!important;flex-direction:column;align-items:stretch;gap:6px}#ctl #read{font-size:11px}#btns{justify-content:flex-start}}
 </style>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -71,7 +84,6 @@ body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
   <span id="alt"></span>
 </div>
 <div class="hud" id="zlab">Z(t) along the line</div>
-<div class="hud panel" id="read"></div>
 <div class="hud panel" id="p4" hidden>
   <div class="t4">4D view · height and colour are two of (Re ζ, Im ζ, σ) after rotation</div>
   <label for="r1">Re ↔ Im</label><input id="r1" type="range" min="0" max="1000" value="0">
@@ -79,19 +91,26 @@ body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
   <button id="spin4" aria-pressed="false">Turn</button>
 </div>
 <div class="hud panel" id="ctl">
-  <button id="fly" aria-pressed="false">Fly up</button>
-  <button id="warp" title="Jump to the next power of ten">Warp ×10</button>
-  <button id="mode" aria-label="Change colouring">Phase</button>
-  <button id="d3" aria-pressed="false">3D</button>
-  <button id="cam" aria-pressed="false">Close-up</button>
-  <button id="d4" aria-pressed="false">4D</button>
-  <button id="son" aria-pressed="false">Primes</button>
-  <button id="gap" aria-pressed="false">Gaps</button>
-  <button id="hd" aria-pressed="false" hidden>Sensor</button>
-  <input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t">
-  <button id="go">Go</button>
-  <button id="home">Reset</button>
+  <div id="read" aria-live="off"></div>
+  <div id="btns">
+    <button id="fly" aria-pressed="false">Fly up</button>
+    <button id="warp" title="Jump to the next power of ten">Warp ×10</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="mode" aria-label="Change colouring">Phase</button>
+    <button id="d3" aria-pressed="false">3D</button>
+    <button id="d4" aria-pressed="false">4D</button>
+    <button id="cam" aria-pressed="false">Close-up</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="son" aria-pressed="false">Primes</button>
+    <button id="gap" aria-pressed="false">Gaps</button>
+    <button id="hd" aria-pressed="false" hidden>Sensor</button>
+    <span class="sep" aria-hidden="true"></span>
+    <input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t">
+    <button id="go">Go</button>
+    <button id="home">Reset</button>
+  </div>
 </div>
+<div class="hud" id="why" role="status"></div>
 <video id="hv" playsinline muted aria-hidden="true"></video><div class="hud" id="toast" role="status" aria-live="polite"></div>
 <div id="err">This needs WebGL 2. Try a current Chrome, Safari or Firefox.</div>
 
@@ -517,11 +536,12 @@ function readout(shown,t0,t1){
   var el=document.getElementById("read"),s=pointer&&!d3?toS(pointer[0],pointer[1]):[view.x,view.y],L=logzeta(s),mag=Math.exp(L[0]);
   var re=mag*Math.cos(L[1]),im=mag*Math.sin(L[1]),deg=((((L[1]*180/Math.PI)+180)%360)+360)%360-180,T=Math.max(Math.abs(t0),Math.abs(t1));
   var cnt=T<=ZMAX?"N("+T.toFixed(0)+") = "+zeroIndexBelow(T)+", formula "+nvm(T).toFixed(1):"N("+fmtT(T)+") ≈ "+Math.floor(nvm(T)).toLocaleString("en-US");
-  el.innerHTML="<b>s</b> = "+fmt(s[0])+(s[1]<0?" − ":" + ")+(Math.abs(s[1])<1e5?fmt(Math.abs(s[1])):Math.abs(s[1]).toFixed(3))+"i"+
-    "<br><b>ζ(s)</b> = "+(isFinite(mag)?fmt(re)+(im<0?" − ":" + ")+fmt(Math.abs(im))+"i":"∞")+
-    '<br><span class="m">|ζ| '+(isFinite(mag)?fmt(mag):"∞")+" · arg "+deg.toFixed(1)+"°</span>"+
-    '<br><span class="m">'+shown+" zeros in view, all on the line · "+cnt+"</span>"+
-    '<span class="why">'+(probe||hintShown?explain(s,mag):'<b>Hold and drag</b> anywhere to ask what that spot is.')+'</span>';}
+  var D='<span class="dot">·</span>';
+  el.innerHTML='<div class="r1"><b>s</b> '+fmt(s[0])+(s[1]<0?" − ":" + ")+(Math.abs(s[1])<1e5?fmt(Math.abs(s[1])):Math.abs(s[1]).toFixed(3))+"i"+D+
+    "<b>ζ</b> "+(isFinite(mag)?fmt(re)+(im<0?" − ":" + ")+fmt(Math.abs(im))+"i":"∞")+'</div>'+
+    '<div class="r2">|ζ| '+(isFinite(mag)?fmt(mag):"∞")+D+"arg "+deg.toFixed(1)+"°"+D+shown+" zeros in view, all on the line"+D+cnt+'</div>';
+  var wy=document.getElementById("why"),txt=d3&&!probe?"":(probe||hintShown?explain(s,mag):'<b>Hold and drag</b> anywhere to ask what that spot is.');
+  if(wy.__t!==txt){wy.innerHTML=txt;wy.__t=txt;}}
 
 /* ---------- interaction ---------- */
 var pts={},pinch=null,dragFrom=null,probe=false,hintShown=false,holdT=0,downP=null;
@@ -579,8 +599,8 @@ document.getElementById("go").addEventListener("click",go);
 document.getElementById("zn").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
 document.getElementById("home").addEventListener("click",function(){setFly(false);v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
 window.addEventListener("resize",function(){resize();clampView();});
-(function(){var rd=document.getElementById("read"),ct=document.getElementById("ctl"),last="";
-  function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0;v=Math.max(0,Math.round(window.innerHeight-top+sh))+"px";}
+(function(){var rd=document.getElementById("why"),ct=document.getElementById("ctl"),last="";
+  function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0;v=Math.max(0,Math.round(window.innerHeight-top+sh+8))+"px";}
     if(v!==last){rd.style.bottom=v;last=v;}requestAnimationFrame(place);}requestAnimationFrame(place);})();
 
 var prev=performance.now(),settled=false;
