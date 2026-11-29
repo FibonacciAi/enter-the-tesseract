@@ -579,7 +579,18 @@ function frame(now){var dt=Math.min(0.05,(now-prev)/1000);prev=now;
     rebase();loop();}
   function stop(keepMsg){on=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}vid.srcObject=null;if(fl){try{fl.close();}catch(e){}fl=null;}
     hdB.setAttribute("aria-pressed","false");if(!keepMsg)say("Sensor off",1200);}
-  hdB.addEventListener("click",function(){if(on)stop();else start();});
+  var FIB="https://fibonacciai.github.io/enter-the-tesseract/zeta.html",hosted=location.hostname==="fibonacciai.github.io"||location.hostname==="localhost"||!!window.HEAD_LIB;
+  function fibURL(){return FIB+"?x="+view.x.toFixed(4)+"&y="+view.y.toPrecision(10)+"&s="+view.s.toPrecision(4)+"&d="+(d4?4:d3?3:2)+"&m="+mode+"&sensor=1";}
+  hdB.addEventListener("click",function(){
+    if(!hosted){var w=null;try{w=window.open(fibURL(),"_blank","noopener");}catch(e){}
+      if(!w)say("Open fibonacciai.github.io/enter-the-tesseract/zeta.html to use the sensor.",6000);return;}
+    if(on)stop();else start();});
+  (function(){var q=new URLSearchParams(location.search);if(!q.has("y"))return;
+    var x=parseFloat(q.get("x")),y=parseFloat(q.get("y")),sc=parseFloat(q.get("s")),d=q.get("d"),m=parseInt(q.get("m"),10);
+    setTimeout(function(){if(isFinite(x)&&isFinite(y)&&isFinite(sc)){view.x=x;view.y=y;view.s=sc;clampView();}
+      if(m>=0&&m<3&&m!==mode){for(var k=0;k<3&&mode!==m;k++)document.getElementById("mode").click();}
+      if(d==="3"||d==="4"){if(!d3)d3B.click();if(d==="4"&&!d4)d4B.click();}
+      bump();if(q.get("sensor")==="1")say("Tap Sensor to start",4000);},60);})();
   d3B.addEventListener("click",function(){if(on&&fl)rebase();});d4B.addEventListener("click",function(){if(on&&fl)rebase();});
   window.__head={feed:function(d,now){if(!base)rebase();apply(pose(d),now||performance.now());},rebase:rebase};
 })();
