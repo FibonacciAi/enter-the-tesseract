@@ -21,14 +21,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #toast{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);padding:8px 12px;border-radius:10px;background:rgba(10,12,20,.82);border:1px solid var(--line);font-size:12px;max-width:min(360px,calc(100vw - 32px));text-align:center;opacity:0;transition:opacity .3s}#toast.on{opacity:1}
 .panel{background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #head{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));padding:10px 14px;max-width:min(430px,calc(100vw - 130px))}
-#head h1{font:700 22px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+#head h1{font:700 19px/1.1 var(--display);margin:0;letter-spacing:-.01em}
 #head h1 span{color:var(--gold)}
-#head p{margin:6px 0 0;font:400 12px/1.45 var(--mono);color:var(--mute)}
+#head p{margin:6px 0 0;font:400 12px/1.45 var(--mono);color:var(--mute);display:none}body.about #head p{display:block!important}
+#info{pointer-events:auto;height:22px;width:22px;padding:0;border-radius:50%;font:600 12px var(--mono);margin-left:8px;vertical-align:3px;opacity:.7}
+.panel,#ctl,#zlab,#p4{transition:opacity .6s ease}
+body.idle .panel{opacity:.18}body.idle #ctl{opacity:.28}body.idle #zlab{opacity:.3}body.idle #read .why{display:none}
+body.idle .panel:hover,body.idle #ctl:hover{opacity:1}
+body.bare .panel,body.bare #ctl,body.bare #zlab{opacity:0!important;pointer-events:none!important}
 #alt{display:inline-block;margin-top:6px;font:500 12px var(--mono);color:var(--gold)}
-#read{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);padding:9px 12px;font-size:12px;line-height:1.55;max-width:calc(100vw - 32px)}
+#read{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);padding:8px 11px;font-size:11.5px;line-height:1.5;max-width:min(430px,calc(100vw - 32px))}
 #read b{color:var(--ink);font-weight:500}
 #read .m{color:var(--mute)}
-#read .why{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;line-height:1.45;color:var(--ink);max-width:min(560px,calc(100vw - 60px))}
+#read .why{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.42;color:var(--ink);max-width:min(410px,calc(100vw - 60px))}
 #read .why b{color:var(--gold);font-weight:600}
 #ctl{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(560px,calc(100vw - 32px));pointer-events:auto;padding:6px}
 button,input{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px}
@@ -53,7 +58,7 @@ body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
 <canvas id="ov" aria-label="The Riemann zeta function, live. Drag to move or orbit, pinch or scroll to zoom."></canvas>
 
 <div class="hud panel" id="head">
-  <h1><span>ζ</span>(s), deep</h1>
+  <h1><span>ζ</span>(s), deep<button id="info" type="button" aria-expanded="false" aria-label="About this page">i</button></h1>
   <p>Colour is the phase of ζ(s). Gold line: Re s = ½, where every zero you meet sits. Below height 2000 the zeros are mpmath's exact list; above it the page finds them itself from sign changes of Z(t), using the Riemann–Siegel formula. Checked to 3·10¹² by computer; proved for all heights in Lean (Nov 2026, review ongoing).</p>
   <span id="alt"></span>
 </div>
@@ -498,7 +503,7 @@ function explain(s,mag){
     if(sg>6)return "<b>Far right: ζ ≈ 1.</b> The sum 1 + 2⁻ˢ + 3⁻ˢ + … is almost just its first term (the 2⁻ˢ term is only "+(a2*100).toFixed(a2<0.01?3:1)+"%), so the colour is the red of a positive real number."+below;
     return "<b>Prime territory.</b> Here ζ = ∏ 1/(1 − p⁻ˢ) over all primes, and a product like that can never be 0. The soft bands are the primes themselves: 2⁻ˢ is the biggest ("+(a2*100).toFixed(1)+"% here) and repeats every 2π/log 2 ≈ 9.06 in height; 3⁻ˢ ("+(a3*100).toFixed(1)+"%) every 5.72."+(sg<1.4?" So close to Re s = 1 the product barely holds together, and ζ can swing large or small.":"")+below;}
   if(sg>0)return "<b>The critical strip</b>, between 0 and 1. Neither the prime product nor the mirror formula works directly here; the two sides are glued together. Every nontrivial zero lives in this strip, and RH (now proven in Lean) puts them all on the gold line. This spot is "+f2(Math.abs(sg-0.5))+" off it."+below;
-  var amp=at>2*Math.PI?Math.pow(at/(2*Math.PI),0.5-sg):null;
+  var L2=logzeta([1-sg,-t]),amp=isFinite(mag)?Math.exp(Math.log(mag)-L2[0]):null;if(amp!==null&&!isFinite(amp))amp=null;
   return "<b>The mirror side.</b> The sum 1 + 2⁻ˢ + … makes no sense here, so ζ is defined by reflection: the functional equation ties this point to 1 − s = "+f2(1-sg)+(t>0?" − ":" + ")+f2(at)+"i on the calm right side. Same information, magnified by the Γ factor"+(amp?" (about ×"+(amp>=1e4?amp.toExponential(1):f2(amp))+" here)":"")+". The rainbow stripes are its phase spinning: the Archimedes screw. Along the real axis it alternates sign between the trivial zeros."+below;}
 function readout(shown,t0,t1){
   var el=document.getElementById("read"),s=pointer&&!d3?toS(pointer[0],pointer[1]):[view.x,view.y],L=logzeta(s),mag=Math.exp(L[0]);
@@ -641,6 +646,12 @@ function frame(now){var dt=Math.min(0.05,(now-prev)/1000);prev=now;
 })();
 (function(){var moved=false;["pointerdown","wheel","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,function(){moved=true;},{passive:true,once:true});});
   if(!/[?&]y=/.test(location.search))setTimeout(function(){if(!moved){home();clampView();}},250);})();
+/* keep the HUD out of the way: fade after 4 s idle, H hides it all, i shows the description */
+(function(){var it=0;function wake(){document.body.classList.remove("idle");clearTimeout(it);it=setTimeout(function(){document.body.classList.add("idle");},4000);}
+  ["pointermove","pointerdown","wheel","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,{passive:true});});
+  window.addEventListener("keydown",function(e){wake();if((e.key==="h"||e.key==="H")&&!/input|textarea/i.test((e.target&&e.target.tagName)||"")){document.body.classList.toggle("bare");}});
+  var ib=document.getElementById("info");ib.addEventListener("click",function(){var on=document.body.classList.toggle("about");ib.setAttribute("aria-expanded",String(on));wake();});
+  wake();})();
 window.__crit={view:view,cam:cam,logzeta:logzeta,set:function(x,y,s){view.x=x;view.y=y;view.s=s;clampView();dirty=true;render(performance.now()+1e4);},
   draw:function(){render(performance.now()+1e4);},toggle:function(name){document.getElementById(name).click();render(performance.now()+1e4);}};
 resize();home();clampView();requestAnimationFrame(frame);
