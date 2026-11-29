@@ -436,7 +436,7 @@ function render(now){
     var PP=d4?P4:P3;gl.useProgram(PP);common(PP,hiState);gl.bindVertexArray(vao3);
     var sw=d4?d4Wide():W*view.s,shh=H*view.s;ASP=[1,Math.min(1.6,Math.max(0.6,shh/sw))];
     var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];EYE=e;
-    var fl=d4?1.05:0.45;if(e[1]<fl){e=[e[0],fl,e[2]];EYE=e;}MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,-0.05,0],[0,1,0]));
+    MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,-0.05,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
     gl.uniformMatrix4fv(U(PP,"uMVP"),false,new Float32Array(MVP));gl.uniform3f(U(PP,"uEye"),e[0],e[1],e[2]);
     gl.uniform2f(U(PP,"uO"),view.x-sw/2,cy-shh/2);gl.uniform2f(U(PP,"uSz"),sw,shh);gl.uniform2f(U(PP,"uAsp"),ASP[0],ASP[1]);
     if(d4){var M4=R4(),flat=[];for(var c4=0;c4<4;c4++)for(var r4=0;r4<4;r4++)flat.push(M4[r4][c4]);gl.uniformMatrix4fv(U(P4,"uR4"),false,new Float32Array(flat));gl.uniform1f(U(P4,"uK"),K4);}
@@ -568,7 +568,7 @@ ov.addEventListener("pointermove",function(e){pointer=[e.clientX,e.clientY];if(e
     if(d3){view.s=pinch.s*ratio;view.y=pinch.m3+((a[1]+b[1])/2-pinch.my)*view.s;}
     else{var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;view.s=pinch.s*ratio;view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}}
   else if(dragFrom){var dx=e.clientX-dragFrom.p[0],dy=e.clientY-dragFrom.p[1];
-    if(d3){cam.yaw=dragFrom.c.yaw-dx*0.008;cam.pitch=Math.min(1.45,Math.max(0.1,dragFrom.c.pitch+dy*0.006));}
+    if(d3){cam.yaw=dragFrom.c.yaw-dx*0.008;cam.pitch=dragFrom.c.pitch+dy*0.006;}
     else{view.x=dragFrom.v.x-dx*view.s;view.y=dragFrom.v.y+dy*view.s;}}
   clampView();bump();});
 function up(e){clearTimeout(holdT);probe=false;dirty=true;delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length)dragFrom=null;}
