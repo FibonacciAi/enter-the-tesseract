@@ -82,7 +82,7 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 /* never cut off controls: wrap the button row instead of scrolling it, and keep clear of the viewer's corner button */
 #btns{flex-wrap:wrap;justify-content:flex-end;overflow:visible;row-gap:6px}
 #ctl #read{flex:0 1 420px}
-@media (min-width:901px){#ctl{padding-right:max(76px,env(safe-area-inset-right,0px))}}
+@media (min-width:901px){#ctl,#p4{padding-right:max(76px,env(safe-area-inset-right,0px))!important}}
 @media (max-width:900px){#btns{justify-content:flex-start}#ctl #read{flex:none}#btns button,#btns input{height:30px;padding:0 9px}#btns input{width:96px}.sep{display:none}}
 </style>
 
