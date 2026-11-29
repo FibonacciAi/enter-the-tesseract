@@ -73,6 +73,11 @@ body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
 #why:empty,body.idle #why{opacity:0}
 body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!important;pointer-events:none!important}
 @media (max-width:900px){#ctl{left:0!important;right:0!important;flex-direction:column;align-items:stretch;gap:6px}#ctl #read{font-size:11px}#btns{justify-content:flex-start}}
+
+/* 4D controls docked as a strip on top of the bottom bar */
+#p4{position:fixed;left:0!important;right:0;top:auto!important;width:auto!important;display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))!important;border-radius:0;border-left:0;border-right:0;border-bottom:0;background:rgba(9,11,17,.96);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:11.5px}
+#p4[hidden]{display:none!important}
+#p4 label{color:var(--mute);white-space:nowrap}#p4 input[type=range]{flex:1 1 120px;min-width:70px;width:auto}#p4 button{flex:0 0 auto;height:28px}
 </style>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -85,7 +90,6 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 </div>
 <div class="hud" id="zlab">Z(t) along the line</div>
 <div class="hud panel" id="p4" hidden>
-  <div class="t4">4D view · height and colour are two of (Re ζ, Im ζ, σ) after rotation</div>
   <label for="r1">Re ↔ Im</label><input id="r1" type="range" min="0" max="1000" value="0">
   <label for="r2">input ↔ output</label><input id="r2" type="range" min="0" max="1000" value="0">
   <button id="spin4" aria-pressed="false">Turn</button>
@@ -316,7 +320,7 @@ var P4=(function(){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADE
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;})();
 var tri=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var vao2=gl.createVertexArray();gl.bindVertexArray(vao2);gl.enableVertexAttribArray(gl.getAttribLocation(P2,"p"));gl.vertexAttribPointer(gl.getAttribLocation(P2,"p"),2,gl.FLOAT,false,0,0);
-var G=255,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint16Array(G*G*6),q=0,i,j;
+var G=512,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;
 for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
 q=0;for(j=0;j<G;j++)for(i=0;i<G;i++){var a=j*(G+1)+i,b=a+1,c=a+G+1,d=c+1;gi[q++]=a;gi[q++]=b;gi[q++]=c;gi[q++]=b;gi[q++]=d;gi[q++]=c;}
 var vao3=gl.createVertexArray();gl.bindVertexArray(vao3);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,gv,gl.STATIC_DRAW);
@@ -356,11 +360,11 @@ function home(){W=innerWidth;H=innerHeight;view.x=0.5;
 function clampView(){var hi=view.y>HI;view.s=Math.min(Math.max(view.s,hi?(view.y>2e5?3e-6:view.y>2e4?1e-6:4e-7):1e-5),hi?Math.min(0.6,200/H):0.6);
   var half=H*view.s*0.5;view.y=Math.min(TMAX-half,Math.max(TMIN+half,view.y));
   if(hi){view.x=Math.min(12,Math.max(-11,view.x));view.s=Math.min(view.s,24/W);}else view.x=Math.min(SMAX,Math.max(-SMAX,view.x));
-  if(d3)view.s=Math.min(view.s,(hi?16:60)/W);
+  if(d3&&!d4)view.s=Math.min(view.s,(hi?32:120)/W);
   if(d4)view.s=Math.min(view.s,d4Tall()/H);}
 /* 4D zoom-out limit: as tall as the mesh can follow zeta's twisting at this height */
-function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));return Math.max(14,(window.D4MAX||64)*k);}
-function d4Wide(){return Math.min(W*view.s,window.D4W||12);}
+function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));return Math.max(20,(window.D4MAX||128)*k);}
+function d4Wide(){return Math.min(W*view.s,window.D4W||24);}
 function toS(px,py){return [view.x+(px-W/2)*view.s,view.y-(py-H/2)*view.s];}
 function toPx(sx,sy){return [W/2+(sx-view.x)/view.s,H/2-(sy-view.y)/view.s];}
 function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(2,window.devicePixelRatio||1);ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr);dirty=true;}
@@ -431,14 +435,14 @@ function render(now){
     gl.uniform2f(U(PP,"uO"),view.x-sw/2,cy-shh/2);gl.uniform2f(U(PP,"uSz"),sw,shh);gl.uniform2f(U(PP,"uAsp"),ASP[0],ASP[1]);
     if(d4){var M4=R4(),flat=[];for(var c4=0;c4<4;c4++)for(var r4=0;r4<4;r4++)flat.push(M4[r4][c4]);gl.uniformMatrix4fv(U(P4,"uR4"),false,new Float32Array(flat));gl.uniform1f(U(P4,"uK"),K4);}
     else{gl.uniform1f(U(P3,"uHS"),HS);gl.uniform1f(U(P3,"uSu"),sw);}
-    gl.drawElements(gl.TRIANGLES,gi.length,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null);}
+    gl.drawElements(gl.TRIANGLES,gi.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);}
   overlay(moving);
 }
 
 function overlay(moving){
   ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,W,H);ox.font="11px JetBrains Mono, monospace";ox.textBaseline="middle";
   var t0=view.y-H/2*view.s,t1=view.y+H/2*view.s,info=zerosAndZ(t0,t1,!moving),zs=info.zs;
-  document.getElementById("zlab").style.display=d3?"none":"";var vw=d4?d4Wide():W*view.s;document.getElementById("alt").textContent=(hiMode()?"Riemann–Siegel · ":"Euler–Maclaurin · ")+"height "+fmtT(view.y-bandOff()*view.s)+" · "+(d4?"4D: σ "+(view.x-vw/2).toFixed(1)+" to "+(view.x+vw/2).toFixed(1)+", t ± "+(H*view.s/2).toFixed(1):"view "+(vw>=1?vw.toFixed(1):vw.toExponential(1))+" wide");
+  document.getElementById("zlab").style.display=d3?"none":"";var vw=d4?d4Wide():W*view.s;document.getElementById("alt").textContent=(hiMode()?"Riemann–Siegel · ":"Euler–Maclaurin · ")+"height "+fmtT(view.y-bandOff()*view.s)+" · "+(d4?"4D · σ "+(view.x-vw/2).toFixed(1)+"…"+(view.x+vw/2).toFixed(1)+" · t ±"+(H*view.s/2).toFixed(0):"view "+(vw>=1?vw.toFixed(1):vw.toExponential(1))+" wide");
   if(!d3){
     var xs=toPx(0.5,0)[0],span=t1-t0,stp=Math.pow(10,Math.floor(Math.log10(span/6)));if(span/stp>14)stp*=5;else if(span/stp>7)stp*=2;
     for(var t=Math.ceil(t0/stp)*stp;t<=t1;t+=stp){var y=toPx(0,t)[1];ox.globalAlpha=.55;ox.fillStyle="#F3EFE6";ox.fillRect(xs-4,y,8,1);ox.globalAlpha=.75;ox.fillText((stp<1?t.toFixed(Math.min(9,Math.ceil(-Math.log10(stp)))):fmtT(t))+"i",xs+8,y);}
@@ -600,7 +604,7 @@ document.getElementById("zn").addEventListener("keydown",function(e){if(e.key===
 document.getElementById("home").addEventListener("click",function(){setFly(false);v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
 window.addEventListener("resize",function(){resize();clampView();});
 (function(){var rd=document.getElementById("why"),ct=document.getElementById("ctl"),last="";
-  function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0;v=Math.max(0,Math.round(window.innerHeight-top+sh+8))+"px";}
+  function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0,p4=document.getElementById("p4"),ph=0;if(!p4.hidden){p4.style.bottom=Math.round(window.innerHeight-top+sh)+"px";ph=p4.getBoundingClientRect().height;}v=Math.max(0,Math.round(window.innerHeight-top+sh+ph+8))+"px";}
     if(v!==last){rd.style.bottom=v;last=v;}requestAnimationFrame(place);}requestAnimationFrame(place);})();
 
 var prev=performance.now(),settled=false;
