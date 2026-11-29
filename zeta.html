@@ -114,6 +114,7 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
     <button id="son" aria-pressed="false">Primes</button>
     <button id="gap" aria-pressed="false">Gaps</button>
     <button id="snd" aria-pressed="false">Sound</button>
+    <a id="tori" class="lnk" target="_blank" rel="noopener" href="https://claude.ai/artifact/Soa6dvjP7jLGes15fjM9Gu" title="The space of tori: where these zeros echo">Space of tori ↗</a>
     <button id="hd" aria-pressed="false" hidden>Sensor</button>
     <span class="sep" aria-hidden="true"></span>
     <input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t">
@@ -712,6 +713,7 @@ function sndFrame(now){if(!SZ.on||!SZ.ctx||now-SZ.last<40)return;SZ.last=now;var
     v.o.frequency.setTargetAtTime(f,T,0.05);v.g.gain.setTargetAtTime(a,T,0.08);});
   Object.keys(SZ.voices).forEach(function(key){if(seen[key])return;var v=SZ.voices[key];v.g.gain.setTargetAtTime(0,T,0.1);try{v.o.stop(T+0.6);}catch(e){}delete SZ.voices[key];});}
 window.__snd={voices:function(){return Object.keys(SZ.voices).map(function(k){return SZ.voices[k].o.frequency.value.toFixed(2);});},zs:function(){return SZ.zs.length;}};
+(function(){var l=document.getElementById("tori");if(location.hostname==="fibonacciai.github.io")l.href="tori.html";})();
 window.__crit={view:view,cam:cam,logzeta:logzeta,set:function(x,y,s){view.x=x;view.y=y;view.s=s;clampView();dirty=true;render(performance.now()+1e4);},
   draw:function(){render(performance.now()+1e4);},toggle:function(name){document.getElementById(name).click();render(performance.now()+1e4);}};
 resize();home();clampView();requestAnimationFrame(frame);
