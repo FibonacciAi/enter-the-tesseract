@@ -28,6 +28,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #read{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);padding:9px 12px;font-size:12px;line-height:1.55;max-width:calc(100vw - 32px)}
 #read b{color:var(--ink);font-weight:500}
 #read .m{color:var(--mute)}
+#read .why{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;line-height:1.45;color:var(--ink);max-width:min(560px,calc(100vw - 60px))}
+#read .why b{color:var(--gold);font-weight:600}
 #ctl{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(560px,calc(100vw - 32px));pointer-events:auto;padding:6px}
 button,input{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px}
 button{cursor:pointer}
@@ -470,6 +472,30 @@ function drawGaps(t1){var T=Math.min(Math.max(t1,15),ZMAX);gapStats(T);
   ox.fillStyle="rgba(243,239,230,.8)";ox.textAlign="right";ox.fillText(gp.n>5?"variance "+gp.vr.toFixed(3)+" (GUE 0.178, random 1)":"fly up for more zeros",x0+wd-10,y0+42);ox.textAlign="left";}
 function fmtT(t,d){var a=Math.abs(t);if(d!==undefined&&a<1e5)return t.toFixed(a<100?d:a<1e4?2:1);if(a>=1e5)return (t/1e3).toFixed(a>=1e6?0:1)+"k";return +t.toFixed(a<10?2:a<100?1:0)+"";}
 function fmt(x){var a=Math.abs(x);if(a!==0&&(a<1e-3||a>=1e5))return x.toExponential(4);return x.toFixed(a<10?6:a<1000?4:2);}
+/* ---------- what is this spot? plain-language explanation of any point ---------- */
+function f2(x){return Math.abs(x)>=100?x.toFixed(0):Math.abs(x)>=10?x.toFixed(1):x.toFixed(2);}
+function explain(s,mag){
+  var sg=s[0],t=s[1],at=Math.abs(t),tol=Math.max(0.12,16*view.s),below=t<-tol?" Below the real axis everything is the mirror image of the point above.":"";
+  if(Math.hypot(sg-1,t)<Math.max(tol,0.25))return "<b>The pole at s = 1.</b> Here ζ(s) ≈ 1/(s − 1), so it shoots to infinity: 1 + ½ + ⅓ + … never stops growing. In the prime formula this point is the source of the main term x, the bulk of the primes. Colours wind the opposite way to a zero.";
+  if(at<tol&&sg<-1){var n=Math.round(-sg/2);if(n>=1&&Math.abs(sg+2*n)<Math.max(tol,0.2))return "<b>Trivial zero at s = −"+(2*n)+".</b> It comes from the sine in the functional equation, sin(πs/2) = 0, not from the primes. They sit exactly 2 apart forever and say nothing about primes. Colours wind once around it.";}
+  if(at<tol){
+    if(Math.abs(sg+1)<0.15)return "<b>ζ(−1) = −1/12.</b> The value behind the famous “1 + 2 + 3 + … = −1/12”: the series diverges, and −1/12 is what its continuation gives. Physics really uses it: the Casimir effect and the 26 dimensions of bosonic string theory.";
+    if(Math.abs(sg+3)<0.15)return "<b>ζ(−3) = 1/120.</b> This number sets the Casimir force: two uncharged metal plates in a vacuum pull together, and the 1/120 comes straight from here. Measured in the lab since 1997.";
+    if(Math.abs(sg)<0.12)return "<b>ζ(0) = −½.</b> Formally “1 + 1 + 1 + … = −½”. The real meaning is the continuation across the mirror.";
+    if(Math.abs(sg-2)<0.12)return "<b>ζ(2) = π²/6 ≈ 1.6449.</b> The sum of 1/n²: Euler's solution of the Basel problem (1734). It's also 1 over the chance that two random whole numbers share no factor.";
+    if(Math.abs(sg-3)<0.12)return "<b>ζ(3) ≈ 1.2021</b>, Apéry's constant. It sets how many photons the Big Bang left behind: about 411 per cubic centimetre today.";
+    if(Math.abs(sg-4)<0.12)return "<b>ζ(4) = π⁴/90.</b> It sets how brightly hot things glow (the Stefan–Boltzmann law).";
+  }
+  if(at<=ZMAX+1&&Math.abs(sg-0.5)<Math.max(tol,0.2)){var k=zeroIndexBelow(at+tol);if(k>0&&Math.abs(ZEROS[k-1]-at)<Math.max(tol,0.2))
+    return "<b>Zero #"+k+"</b>, at ½ "+(t<0?"− ":"+ ")+ZEROS[k-1].toFixed(6)+"i. A nontrivial zero: one note in the chord whose beats are the primes. It sits exactly on the critical line, as the Riemann Hypothesis says. Colours wind once around it."+below;}
+  if(Math.abs(sg-0.5)<tol){var rate=at>2*Math.PI?0.5*Math.log(at/(2*Math.PI)):0,sp=rate>0?Math.PI/rate:0;
+    return "<b>The critical line</b>, Re s = ½. Here ζ = Z(t)·e^(−iθ(t)) with Z real: the wave on the right. Every zero is a sign change of Z."+(rate>0?" The screw θ turns "+f2(rate)+" radians per unit of height, so zeros sit about "+f2(sp)+" apart here.":"")+below;}
+  if(sg>1){var a2=Math.pow(2,-sg),a3=Math.pow(3,-sg);
+    if(sg>6)return "<b>Far right: ζ ≈ 1.</b> The sum 1 + 2⁻ˢ + 3⁻ˢ + … is almost just its first term (the 2⁻ˢ term is only "+(a2*100).toFixed(a2<0.01?3:1)+"%), so the colour is the red of a positive real number."+below;
+    return "<b>Prime territory.</b> Here ζ = ∏ 1/(1 − p⁻ˢ) over all primes, and a product like that can never be 0. The soft bands are the primes themselves: 2⁻ˢ is the biggest ("+(a2*100).toFixed(1)+"% here) and repeats every 2π/log 2 ≈ 9.06 in height; 3⁻ˢ ("+(a3*100).toFixed(1)+"%) every 5.72."+(sg<1.4?" So close to Re s = 1 the product barely holds together, and ζ can swing large or small.":"")+below;}
+  if(sg>0)return "<b>The critical strip</b>, between 0 and 1. Neither the prime product nor the mirror formula works directly here; the two sides are glued together. Every nontrivial zero lives in this strip, and RH (now proven in Lean) puts them all on the gold line. This spot is "+f2(Math.abs(sg-0.5))+" off it."+below;
+  var amp=at>2*Math.PI?Math.pow(at/(2*Math.PI),0.5-sg):null;
+  return "<b>The mirror side.</b> The sum 1 + 2⁻ˢ + … makes no sense here, so ζ is defined by reflection: the functional equation ties this point to 1 − s = "+f2(1-sg)+(t>0?" − ":" + ")+f2(at)+"i on the calm right side. Same information, magnified by the Γ factor"+(amp?" (about ×"+(amp>=1e4?amp.toExponential(1):f2(amp))+" here)":"")+". The rainbow stripes are its phase spinning: the Archimedes screw. Along the real axis it alternates sign between the trivial zeros."+below;}
 function readout(shown,t0,t1){
   var el=document.getElementById("read"),s=pointer&&!d3?toS(pointer[0],pointer[1]):[view.x,view.y],L=logzeta(s),mag=Math.exp(L[0]);
   var re=mag*Math.cos(L[1]),im=mag*Math.sin(L[1]),deg=((((L[1]*180/Math.PI)+180)%360)+360)%360-180,T=Math.max(Math.abs(t0),Math.abs(t1));
@@ -477,15 +503,20 @@ function readout(shown,t0,t1){
   el.innerHTML="<b>s</b> = "+fmt(s[0])+(s[1]<0?" − ":" + ")+(Math.abs(s[1])<1e5?fmt(Math.abs(s[1])):Math.abs(s[1]).toFixed(3))+"i"+
     "<br><b>ζ(s)</b> = "+(isFinite(mag)?fmt(re)+(im<0?" − ":" + ")+fmt(Math.abs(im))+"i":"∞")+
     '<br><span class="m">|ζ| '+(isFinite(mag)?fmt(mag):"∞")+" · arg "+deg.toFixed(1)+"°</span>"+
-    '<br><span class="m">'+shown+" zeros in view, all on the line · "+cnt+"</span>";}
+    '<br><span class="m">'+shown+" zeros in view, all on the line · "+cnt+"</span>"+
+    '<span class="why">'+(probe||hintShown?explain(s,mag):'<b>Hold and drag</b> anywhere to ask what that spot is.')+'</span>';}
 
 /* ---------- interaction ---------- */
-var pts={},pinch=null,dragFrom=null;
+var pts={},pinch=null,dragFrom=null,probe=false,hintShown=false,holdT=0,downP=null;
 function bump(){lastMove=performance.now();dirty=true;}
-ov.addEventListener("pointerdown",function(e){ov.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];pointer=[e.clientX,e.clientY];
+ov.addEventListener("pointerdown",function(e){ov.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];pointer=[e.clientX,e.clientY];hintShown=true;
+  clearTimeout(holdT);downP=[e.clientX,e.clientY];if(!d3&&Object.keys(pts).length===1)holdT=setTimeout(function(){probe=true;dragFrom=null;dirty=true;if(navigator.vibrate)try{navigator.vibrate(8);}catch(_){}},300);
   var ids=Object.keys(pts);if(ids.length===1)dragFrom={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y},c:{yaw:cam.yaw,pitch:cam.pitch}};
   if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,dist:cam.dist,m:toS((a[0]+b[0])/2,(a[1]+b[1])/2),m3:view.y,my:(a[1]+b[1])/2};dragFrom=null;}});
-ov.addEventListener("pointermove",function(e){pointer=[e.clientX,e.clientY];if(!pts[e.pointerId]){dirty=true;return;}pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
+ov.addEventListener("pointermove",function(e){pointer=[e.clientX,e.clientY];if(e.pointerType==="mouse")hintShown=true;if(!pts[e.pointerId]){dirty=true;return;}pts[e.pointerId]=[e.clientX,e.clientY];
+  if(probe){dirty=true;return;}
+  if(downP&&Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)clearTimeout(holdT);
+  var ids=Object.keys(pts);if(ids.length>1)clearTimeout(holdT);
   if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),ratio=pinch.d/Math.max(d,1);
     if(d3){view.s=pinch.s*ratio;view.y=pinch.m3+((a[1]+b[1])/2-pinch.my)*view.s;}
     else{var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;view.s=pinch.s*ratio;view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}}
@@ -493,7 +524,7 @@ ov.addEventListener("pointermove",function(e){pointer=[e.clientX,e.clientY];if(!
     if(d3){cam.yaw=dragFrom.c.yaw-dx*0.008;cam.pitch=Math.min(1.45,Math.max(0.1,dragFrom.c.pitch+dy*0.006));}
     else{view.x=dragFrom.v.x-dx*view.s;view.y=dragFrom.v.y+dy*view.s;}}
   clampView();bump();});
-function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length)dragFrom=null;}
+function up(e){clearTimeout(holdT);probe=false;dirty=true;delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length)dragFrom=null;}
 ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);
 ov.addEventListener("wheel",function(e){e.preventDefault();if(d3){view.s*=Math.exp(e.deltaY*0.0016);clampView();bump();return;}
   var before=toS(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0016);clampView();var after=toS(e.clientX,e.clientY);view.x+=before[0]-after[0];view.y+=before[1]-after[1];clampView();bump();},{passive:false});
