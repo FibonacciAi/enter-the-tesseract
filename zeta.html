@@ -31,6 +31,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ctl{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(560px,calc(100vw - 32px));pointer-events:auto;padding:6px}
 button,input{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px}
 button{cursor:pointer}
+a.lnk{display:inline-flex;align-items:center;box-sizing:border-box;font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px;text-decoration:none;cursor:pointer}a.lnk:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 button[aria-pressed="true"]{background:var(--gold);color:#1A1405;border-color:var(--gold)}
 input{width:112px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
@@ -581,10 +582,11 @@ function frame(now){var dt=Math.min(0.05,(now-prev)/1000);prev=now;
     hdB.setAttribute("aria-pressed","false");if(!keepMsg)say("Sensor off",1200);}
   var FIB="https://fibonacciai.github.io/enter-the-tesseract/zeta.html",hosted=location.hostname==="fibonacciai.github.io"||location.hostname==="localhost"||!!window.HEAD_LIB;
   function fibURL(){return FIB+"?x="+view.x.toFixed(4)+"&y="+view.y.toPrecision(10)+"&s="+view.s.toPrecision(4)+"&d="+(d4?4:d3?3:2)+"&m="+mode+"&sensor=1";}
-  hdB.addEventListener("click",function(){
-    if(!hosted){var w=null;try{w=window.open(fibURL(),"_blank","noopener");}catch(e){}
-      if(!w)say("Open fibonacciai.github.io/enter-the-tesseract/zeta.html to use the sensor.",6000);return;}
-    if(on)stop();else start();});
+  if(!hosted){ // inside a viewer: Sensor is a plain link to the hosted copy, carrying the current view
+    var ln=document.createElement("a");ln.id="hd";ln.className="lnk";ln.textContent="Sensor";ln.target="_blank";ln.rel="noopener";ln.href=FIB;
+    function upd(){ln.href=fibURL();}["pointerdown","touchstart","mouseenter","focus"].forEach(function(ev){ln.addEventListener(ev,upd,{passive:true});});
+    hdB.replaceWith(ln);hdB=ln;
+  }else hdB.addEventListener("click",function(){if(on)stop();else start();});
   (function(){var q=new URLSearchParams(location.search);if(!q.has("y"))return;
     var x=parseFloat(q.get("x")),y=parseFloat(q.get("y")),sc=parseFloat(q.get("s")),d=q.get("d"),m=parseInt(q.get("m"),10);
     setTimeout(function(){if(isFinite(x)&&isFinite(y)&&isFinite(sc)){view.x=x;view.y=y;view.s=sc;clampView();}
