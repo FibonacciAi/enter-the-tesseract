@@ -1,0 +1,39 @@
+{
+ "allow": [
+  {
+   "rule": "SEC-PAIR",
+   "path": "index.html",
+   "reason": "Math.random only in bundled React (fiber property-name suffix), gameplay/visual randomness and vendored SDK ids; the page creates no pairing codes, tokens or secrets",
+   "expires": "2027-05-31",
+   "owner": "tesseract-void (approved by owner 2026-11-28)"
+  },
+  {
+   "rule": "SEC-REDIRECT",
+   "path": "index.html",
+   "reason": "vendored @google/genai SDK and MediaPipe loaders: credentialed fetches go only to fixed googleapis.com origins (key is the viewer's own, from their localStorage); MediaPipe fetches carry no credentials",
+   "expires": "2027-05-31",
+   "owner": "tesseract-void (approved by owner 2026-11-28)"
+  },
+  {
+   "rule": "SEC-COMPARE",
+   "path": "index.html",
+   "reason": "vendored minified SDK compares a property name (tokenCount), not a secret or MAC",
+   "expires": "2027-05-31",
+   "owner": "tesseract-void (approved by owner 2026-11-28)"
+  },
+  {
+   "rule": "SEC-SECRET-LOG",
+   "path": "index.html",
+   "reason": "vendored @google/genai SDK builds the Gemini Live websocket URL with ?key= as Google's API requires; the key is the viewer's own, typed into their browser; no key ships in the file",
+   "expires": "2027-05-31",
+   "owner": "tesseract-void (approved by owner 2026-11-28)"
+  },
+  {
+   "rule": "SEC-TLS",
+   "path": "index.html",
+   "reason": "http://dummy.com is only a URL-parsing base in the vendored SDK (never fetched); http://www.w3.org/... are SVG/XML namespace identifiers, not network endpoints",
+   "expires": "2027-05-31",
+   "owner": "tesseract-void (approved by owner 2026-11-28)"
+  }
+ ]
+}
