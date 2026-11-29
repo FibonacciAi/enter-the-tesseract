@@ -234,7 +234,7 @@ void main(){
 in vec2 g; uniform vec2 uO,uSz,uAsp; uniform float uK; uniform mat4 uR4; uniform mat4 uMVP;
 out vec2 vS; out vec4 v4; out vec3 vW; out vec2 vG;
 void main(){
-  vG=g;vec2 s=uO+g*uSz;vec2 L=lz(s);float m=exp(L.x);float r=1.6*tanh(m/1.6);
+  vG=g;vec2 s=uO+g*uSz;vec2 L=lz(s);float m=exp(L.x);float r=1.6*tanh(min(m/1.6,9.0));
   vec4 p=vec4((g.x-0.5)*2.0*uAsp.x,(g.y-0.5)*2.0*uAsp.y,r*cos(L.y),r*sin(L.y));
   vec4 q=uR4*p;vS=s;v4=q;vec3 w=vec3(q.x,q.z*uK,-q.y);vW=w;gl_Position=uMVP*vec4(w,1.0);
 }
@@ -244,7 +244,7 @@ in vec2 vS; in vec4 v4; in vec3 vW; in vec2 vG; uniform vec3 uEye;
 uniform vec2 uO,uSz,uAsp; uniform float uK; uniform mat4 uR4;
 out vec4 o;
 /* exact surface point for any grid coordinate, so colour, contours and normals are smooth at any zoom */
-vec4 P4(vec2 gg){vec2 L=lz(uO+gg*uSz);float r=1.6*tanh(exp(L.x)/1.6);
+vec4 P4(vec2 gg){vec2 L=lz(uO+gg*uSz);float r=1.6*tanh(min(exp(min(L.x,20.0))/1.6,9.0));
   return uR4*vec4((gg.x-0.5)*2.0*uAsp.x,(gg.y-0.5)*2.0*uAsp.y,r*cos(L.y),r*sin(L.y));}
 vec3 W4(vec4 q){return vec3(q.x,q.z*uK,-q.y);}
 void main(){
@@ -367,9 +367,9 @@ function clampView(){var hi=view.y>HI;view.s=Math.min(Math.max(view.s,hi?(view.y
   var half=H*view.s*0.5;view.y=Math.min(TMAX-half,Math.max(TMIN+half,view.y));
   if(hi){view.x=Math.min(12,Math.max(-11,view.x));view.s=Math.min(view.s,24/W);}else view.x=Math.min(SMAX,Math.max(-SMAX,view.x));
   if(d3&&!d4)view.s=Math.min(view.s,(hi?32:120)/W);
-  if(d4)view.s=Math.min(view.s,d4Tall()/H);}
+  if(d4){view.s=Math.min(view.s,d4Tall()/H);view.s=Math.max(view.s,(view.y>HI?0.6:1.5)/H);}}
 /* 4D zoom-out limit: as tall as the mesh can follow zeta's twisting at this height */
-function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));return Math.max(20,(window.D4MAX||128)*k);}
+function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));var left=Math.max(0,-(view.x-d4Wide()/2));k/=1+left/8;return Math.max(16,(window.D4MAX||128)*k);}
 function d4Wide(){return Math.min(W*view.s,window.D4W||24);}
 function toS(px,py){return [view.x+(px-W/2)*view.s,view.y-(py-H/2)*view.s];}
 function toPx(sx,sy){return [W/2+(sx-view.x)/view.s,H/2-(sy-view.y)/view.s];}
@@ -493,7 +493,7 @@ function drawSonar(t1){
   ox.globalAlpha=1;ox.strokeStyle="#F2C14E";ox.lineWidth=1.3;ox.beginPath();
   for(var i=0;i<n;i++){var xx=x0+(son.xs[i]-1.5)/(X-1.5)*wd,yy=base-Math.max(-0.6,Math.min(Math.log(X)*1.15,ys[i]))*sc;if(i)ox.lineTo(xx,yy);else ox.moveTo(xx,yy);}
   ox.stroke();ox.fillStyle="#F3EFE6";ox.globalAlpha=.85;
-  ox.fillText(W<700?"Prime sonar · "+son.n+" zeros up to "+T.toFixed(0):"Prime sonar: −Σ cos(γ log x) over the "+son.n+" zeros below height "+T.toFixed(0)+". Spikes rise at primes and prime powers; fly up to sharpen them.",x0+8,y0+11);
+  ox.fillText(W<700?"Prime sonar · "+son.n+(son.n===1?" zero":" zeros")+" up to "+T.toFixed(0):"Prime sonar: −Σ cos(γ log x) over the "+son.n+(son.n===1?" zero":" zeros")+" below height "+T.toFixed(0)+". Spikes rise at primes and prime powers; fly up to sharpen them.",x0+8,y0+11);
   ox.globalAlpha=1;
 }
 
