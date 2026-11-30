@@ -25,6 +25,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 canvas.drag{cursor:grabbing}
 .chrome{transition:opacity .5s ease}
 .chrome.off{opacity:0;pointer-events:none}
+.chrome.dim{opacity:.1}
+.chrome.dim:hover,.chrome.dim:focus-within{opacity:1}
 .cap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));
   max-width:min(36ch,calc(100vw - 32px));padding:14px 16px 13px;border-radius:14px;background:var(--glass);
   border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;gap:6px}
@@ -61,19 +63,27 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 <div id="nogl" class="nogl" hidden>This page needs WebGL2, which this browser did not provide.</div>
 
 <section class="chrome cap" id="cap" aria-live="polite">
-  <h1 id="ttl">Your <i>seeing</i></h1>
+  <h1 id="ttl">The <i>hypercube</i></h1>
   <div class="eq" id="eq">cortex: cos 6u</div>
   <p id="txt"></p>
   <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
 </section>
-<div class="chrome hint" id="hint">drag to steer · scroll to zoom<br>tap for the next form · H hides<br>it brightens where you look</div>
+<div class="chrome hint" id="hint"></div>
 
 <div class="chrome bar" id="bar">
   <div class="row">
     <div class="seg" role="group" aria-label="Space">
-      <button id="mSee" aria-pressed="true">Your seeing</button>
+      <button id="mHyp" aria-pressed="true">Hypercube</button>
+      <button id="mSee" aria-pressed="false">Your seeing</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
     </div>
+    <div class="seg" role="group" aria-label="Dimensions" id="dims">
+      <button id="d4" aria-pressed="false">4D</button>
+      <button id="d5" aria-pressed="true">5D</button>
+    </div>
+    <button id="bShape">Cubes</button>
+    <button id="bRest" aria-pressed="false">Rest</button>
+    <button id="bCol" aria-pressed="false">Colour</button>
     <button id="bSnd" aria-pressed="false">Sound</button>
     <button id="bStill" aria-pressed="false">Still</button>
     <button id="bFull">Fullscreen</button>
@@ -106,6 +116,19 @@ uniform float uFade;
 uniform vec2 uEye;     // where you are looking (pointer), screen units
 uniform float uSeen;   // how strongly the field is looking back
 uniform float uCalm;   // 1 = settled, 0 = unresolved
+// hypercube: the 3D slice you live in, inside a lattice of 4- or 5-cubes
+uniform vec4 uM0,uM1,uM2;   // slice axes, first four coordinates
+uniform vec3 uM5;           // slice axes, fifth coordinate
+uniform vec4 uQ;            // where you are, first four coordinates
+uniform float uQ5;          // fifth coordinate (time drifts along it)
+uniform float uN5;          // 1 in 5D, 0 in 4D
+uniform mat3 uCam;
+uniform float uFov;
+uniform float uIso;
+uniform float uCol;   // 0 colourless, 1 colour shows lean
+uniform float uThru;  // a wall is passing through you
+uniform int uSA,uSB; uniform float uSF;  // shape crossfade
+uniform float uBeat;  // the rhythm, in beats
 
 const float PI=3.14159265359, TAU=6.28318530718;
 
@@ -225,10 +248,112 @@ vec3 kaleido(vec2 p){
   return col;
 }
 
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+
+// shapes, each centred on every lattice corner (dq = offset from the nearest corner, in 4 or 5 dimensions)
+float shapeF(int k, vec4 q, float q5, vec4 dq, float d5, out float edge){
+  edge=0.0;
+  if(k==0){ // chambers: the walls between cells, faceted (a triangle wave instead of a cosine)
+    vec4 cq;
+    cq=mix(cos(TAU*q),1.0-4.0*abs(fract(q+0.5)-0.5),0.8);
+    float c5=mix(cos(TAU*q5),1.0-4.0*abs(fract(q5+0.5)-0.5),0.8)*uN5;
+    return ((cq.x+cq.y+cq.z+cq.w+c5)*(5.0/(4.0+uN5))-uIso)*0.11;
+  }
+  if(k==1){ // spheres: a ball in 4D or 5D; each slice of it is a sphere that swells and shrinks
+    return sqrt(dot(dq,dq)+uN5*d5*d5)-0.43;
+  }
+  if(k==2){ // tori: a ring in one plane, its tube spun through every other direction
+    return length(vec2(length(dq.xy)-0.29,length(vec3(dq.z,0.4*dq.w,0.4*d5*uN5))))-0.11;
+  }
+  if(k==3){ // cubes: a tesseract or penteract; its slices are cubes when the slice lines up, other polyhedra when it doesn't
+    vec4 ad=abs(dq); float a5=abs(d5)*uN5;
+    float m1=max(max(ad.x,ad.y),max(max(ad.z,ad.w),a5));
+    float s=ad.x+ad.y+ad.z+ad.w+a5;
+    float m2=max(max(min(ad.x,ad.y),min(ad.z,ad.w)),min(max(ad.x,ad.y),max(ad.z,max(ad.w,a5))));
+    edge=1.0-smoothstep(0.0,0.04,m1-m2);
+    return m1-0.30;
+  }
+  // shells: a logarithmic spiral sheet, the conch's curve, turning as you move through the hidden directions
+  float r=max(length(dq.xy),1e-3), th=atan(dq.y,dq.x);
+  float ph=log(r)*5.0-th+TAU*(dq.w+uN5*d5)*1.5;
+  ph=ph-TAU*floor(ph/TAU+0.5);
+  float sheet=r*abs(ph)/5.0-0.016;
+  return max(sheet,max(r-0.46,abs(dq.z)-0.30+0.25*r));
+}
+
+float fieldF(vec3 p,out float edge){
+  vec4 q=uQ+uM0*p.x+uM1*p.y+uM2*p.z;
+  float q5=uQ5+dot(uM5,p);
+  vec4 dq=q-floor(q+0.5); float d5=q5-floor(q5+0.5);
+  float e1,e2;
+  float f=mix(shapeF(uSA,q,q5,dq,d5,e1),shapeF(uSB,q,q5,dq,d5,e2),uSF);
+  edge=mix(e1,e2,uSF);
+  // you are the undulation: each beat starts at you and travels outward through everything
+  float r=length(p);
+  f+=0.045*sin(TAU*(uBeat-r*0.45))*exp(-r*0.12);
+  return f;
+}
+
+// gradient in all 4 or 5 dimensions, to tell how much a wall bends out of your three
+vec4 g4; float g5v;
+float lean5(vec3 p){
+  vec4 q=uQ+uM0*p.x+uM1*p.y+uM2*p.z; float q5=uQ5+dot(uM5,p);
+  float e, h=0.004;
+  vec4 dq=q-floor(q+0.5); float d5=q5-floor(q5+0.5);
+  float f0=mix(shapeF(uSA,q,q5,dq,d5,e),shapeF(uSB,q,q5,dq,d5,e),uSF);
+  for(int i=0;i<4;i++){vec4 qq=q; qq[i]+=h; vec4 dd=qq-floor(qq+0.5);
+    g4[i]=(mix(shapeF(uSA,qq,q5,dd,d5,e),shapeF(uSB,qq,q5,dd,d5,e),uSF)-f0)/h;}
+  float qq5=q5+h, dd5=qq5-floor(qq5+0.5);
+  g5v=uN5*(mix(shapeF(uSA,q,qq5,dq,dd5,e),shapeF(uSB,q,qq5,dq,dd5,e),uSF)-f0)/h;
+  vec3 gs=vec3(dot(g4,uM0)+g5v*uM5.x,dot(g4,uM1)+g5v*uM5.y,dot(g4,uM2)+g5v*uM5.z);
+  return 1.0-clamp(dot(gs,gs)/(dot(g4,g4)+g5v*g5v+1e-6),0.0,1.0);
+}
+
+vec3 hyper(vec2 fc){
+  vec2 uv=fc/(0.5*min(uRes.x,uRes.y));
+  vec3 rd=normalize(uCam*vec3(uv,uFov));
+  vec3 acc=vec3(0.0); float tr=1.0;
+  float t=0.02+0.02*hash(gl_FragCoord.xy+fract(uT*7.0));
+  float edge;
+  float prev=fieldF(rd*t,edge);
+  float beat=0.5+0.5*sin(TAU*uBeat);
+  for(int i=0;i<96;i++){
+    float dt=0.022+0.026*t;
+    float tn=t+dt;
+    float F=fieldF(rd*tn,edge);
+    if(sign(F)!=sign(prev)){
+      float lo=t,hi=tn,flo=prev;
+      for(int k=0;k<4;k++){float m=0.5*(lo+hi);float fm=fieldF(rd*m,edge);if(sign(fm)==sign(flo)){lo=m;flo=fm;}else hi=m;}
+      float th=0.5*(lo+hi);
+      vec3 hp=rd*th; float e0;
+      float f0=fieldF(hp,edge), hh=0.003;
+      vec3 n=normalize(vec3(fieldF(hp+vec3(hh,0,0),e0)-f0,fieldF(hp+vec3(0,hh,0),e0)-f0,fieldF(hp+vec3(0,0,hh),e0)-f0)+1e-7);
+      float c=abs(dot(n,rd));
+      float lean=uCol>0.01?lean5(hp):0.0;
+      vec3 wall=mix(vec3(0.42,0.36,1.0),vec3(1.0,0.66,0.30),smoothstep(0.2,0.8,lean));
+      // colourless: only a razor-thin edge of light where the surface turns away from you, and along creases
+      float rim=mix(pow(1.0-c,9.0)*1.6+edge*0.9,0.10+1.25*pow(1.0-c,2.5)+edge*0.5,uCol);
+      wall=mix(vec3(0.80,0.82,0.88),wall,uCol);
+      float fog=exp(-th*mix(0.2,0.15,uCol));
+      acc+=tr*fog*wall*rim*(0.85+0.3*beat);
+      tr*=mix(0.80,0.62,uCol);
+      if(tr<0.04) break;
+    }
+    prev=F; t=tn;
+    if(t>14.0) break;
+  }
+  acc+=tr*mix(vec3(0.0),vec3(0.010,0.010,0.026),uCol);
+  acc+=uThru*vec3(0.05,0.05,0.06)*(1.0-0.6*length(uv));   // a wall is inside you
+  acc=1.0-exp(-acc*1.15);
+  acc=mix(acc*vec3(0.88,0.95,1.1),acc*vec3(1.06,1.0,0.92),uCalm);
+  return acc;
+}
+
 void main(){
   vec2 fc=gl_FragCoord.xy-0.5*uRes;
   vec3 col;
   if(uMode==0) col=seeing(fc/(0.5*min(uRes.x,uRes.y)));
+  else if(uMode==2) col=hyper(fc);
   else col=kaleido(fc/(0.5*length(uRes)));
   col=pow(col*uFade,vec3(0.92));
   o=vec4(col,1.0);
@@ -240,27 +365,39 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLo
 gl.useProgram(pr);
 var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uSpin','uFade','uEye','uSeen','uCalm'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
 
 // ---------- content ----------
 var FORMS=[
   {n:'tunnel',calm:0.9,felt:'mirror-symmetric · settled',  eq:'cortex: cos 6u',                         t:'Straight stripes across your visual cortex. The eye wires the cortex to the world through a logarithm, so those stripes come back to you as rings, and their drift becomes falling down a tunnel.'},
-  {n:'spiral',calm:0.2,felt:'it twists one way only · uneasy',  eq:'cortex: cos(4u + 5v)',                    t:'The same stripes, tilted. A tilt in the cortex is a spiral in what you see. The 5 has to be a whole number, because going once around you must bring the wave back to where it started.'},
+  {n:'spiral',calm:0.2,felt:'it twists one way only · correct, not at rest',  eq:'cortex: cos(4u + 5v)',                    t:'The same stripes, tilted. A tilt in the cortex is a spiral in what you see. The 5 has to be a whole number, because going once around you must bring the wave back to where it started.'},
   {n:'funnel',calm:0.85,felt:'mirror-symmetric · settled',  eq:'cortex: cos 9v',                          t:'Stripes the other way round. Lines along the cortex become rays out of the centre, a funnel of light pointing back at you.'},
   {n:'honeycomb',calm:1.0,felt:'sixfold symmetric · the most at rest',eq:'cortex: Σ cos(k·w), three k at 120°',    t:'Three waves at equal angles make a hexagon in the cortex. Through the eye’s wiring the hexagons bend into a honeycomb that grows as it leaves the centre.'},
   {n:'lattice',calm:0.95,felt:'fourfold symmetric · settled', eq:'cortex: cos 6u + cos 6v',                 t:'Two waves at right angles make squares. Around you they become a checkerboard whose cells stay the same shape at every distance, only larger.'},
-  {n:'cobweb',calm:0.12,felt:'two twists that disagree · very not right',  eq:'cortex: cos(5u + 7v) + cos(5u − 4v)',      t:'Two crossing spirals. Where they meet they knot into a web. Klüver collected these four families (tunnels, spirals, lattices, cobwebs) from people’s reports in the 1920s.'}
+  {n:'cobweb',calm:0.12,felt:'two twists that disagree · correct, not at rest',  eq:'cortex: cos(5u + 7v) + cos(5u − 4v)',      t:'Two crossing spirals. Where they meet they knot into a web. Klüver collected these four families (tunnels, spirals, lattices, cobwebs) from people’s reports in the 1920s.'}
 ];
 var ftxt=document.getElementById('ftxt'),fdot=document.getElementById('fdot');
 var KAL={eq:'flying the golden loop · trace 3 · length 1.925',
   t:'You are inside the space of tori. Every triangle is the same torus seen from another angle; blue lines are the rectangular mirror, pink the rhombic ones. The loop you fly closes after 1.925 units and starts again, forever. Drag toward a glowing corner to rest at a still point.'};
 
+var HYP={
+  t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
+  t4:'Darkness, and a lattice in four dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
+  col:' Colour on: violet surfaces lie in your three dimensions, gold ones bend out of them.'};
+var HINT=['drag to steer · tap for the next form<br>it brightens where you look · H hides','drag to steer · scroll to zoom<br>it brightens where you look · H hides','drag to look around · tap for the next shape<br>Rest lines the slice up with the cube · H hides'];
+var SHAPE_TXT={
+  Cubes:'Cubes: a tesseract or penteract on every lattice point. This hypercubic lattice is the one lattice gauge theory puts spacetime on to compute the strong force. Cut straight, a tesseract shows a cube; cut across its long diagonal it shows an octahedron at the middle, and every tilt between gives another exact polyhedron.',
+  Chambers:'Chambers: the walls are where the lattice\u2019s lowest standing wave, \u03a3 cos 2\u03c0x\u1d62, is zero, sharpened by its odd overtones. They are Chladni figures in four or five dimensions: vibration and shape are the same object here.',
+  Tori:'Tori: a ring with its tube spun through the hidden directions. In physics every stable, regular motion lives on a torus (KAM theory): planetary orbits and the field lines in a fusion reactor both wind around nested tori.',
+  Spheres:'Spheres: a ball in four or five dimensions. Crossing your 3D slice it appears as a point, swells to a sphere, shrinks and vanishes: how anything higher-dimensional would pass through our space.',
+  Shells:'Shells: the logarithmic spiral r = e^{\u03b8/5}, the conch\u2019s growth curve, which keeps its shape as it grows. It is also a straight line in the log-polar map your eye uses, the same map behind Your seeing.'};
 var ttl=document.getElementById('ttl'),eq=document.getElementById('eq'),txt=document.getElementById('txt');
 
 // ---------- state ----------
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var still=false;
-var mode=0;
+var thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
+var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
 var T=0, Toff=0, S=0, spin=0, zoom=1;
 var C=[0,0], Ct=[0,0], pan=[0,0], pant=[0,0];
 var fade=1, fadeTarget=1, pendingMode=-1;
@@ -291,6 +428,8 @@ function setCaption(){
       eq.textContent=FORMS[cur].n+' · '+FORMS[cur].eq+' · u = log r, v = angle';
       txt.textContent=FORMS[cur].t;
       setFelt('f'+cur,'felt: '+FORMS[cur].felt,FORMS[cur].calm);}
+  } else if(mode===2){
+    if(lastForm!==-3){lastForm=-3;ttl.innerHTML='The <i>hypercube</i>';txt.textContent=(N5?HYP.t5:HYP.t4)+' '+(SHAPE_TXT[shapeLabel]||'')+(colourT?HYP.col:'');}
   } else if(lastForm!==-2){lastForm=-2;
     ttl.innerHTML='The <i>kaleidoscope</i>';
     eq.textContent=KAL.eq; txt.textContent=KAL.t;}
@@ -298,13 +437,26 @@ function setCaption(){
 
 function setMode(m,instant){
   if(m===mode&&!instant)return;
+  document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
   document.getElementById('mSee').setAttribute('aria-pressed',m===0);
+  ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
+  document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
-  try{history.replaceState(null,'',m===0?'#seeing':'#kaleidoscope');}catch(e){}
-  if(instant){mode=m;lastForm=-1;setCaption();return;}
+  try{history.replaceState(null,'',['#seeing','#kaleidoscope','#hypercube'][m]);}catch(e){}
+  if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
 }
 document.getElementById('mSee').onclick=function(){setMode(0);};
+document.getElementById('mHyp').onclick=function(){setMode(2);};
+function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';}
+document.getElementById('d4').onclick=function(){setDims(4);};
+document.getElementById('d5').onclick=function(){setDims(5);};
+var colour=0, colourT=0;
+document.getElementById('bCol').onclick=function(){colourT=1-colourT;this.setAttribute('aria-pressed',!!colourT);lastForm=-1;};
+var SHAPES=['Cubes','Chambers','Tori','Spheres','Shells'], SID=[3,0,2,1,4], SPER=26, SXF=7, Soff=0, shapeLabel='';
+function nextShape(){var ph=T+Soff, i=Math.floor(ph/SPER), f=ph-i*SPER; if(f<SPER-SXF) Soff+=(SPER-SXF)-f; else Soff+=SPER-f+(SPER-SXF);}
+document.getElementById('bShape').onclick=nextShape;
+document.getElementById('bRest').onclick=function(){restT=1-restT;this.setAttribute('aria-pressed',!!restT);};
 document.getElementById('mKal').onclick=function(){setMode(1);};
 document.getElementById('bStill').onclick=function(){still=!still;this.setAttribute('aria-pressed',still);};
 document.getElementById('bFull').onclick=function(){
@@ -324,8 +476,23 @@ var AC=null, master=null, sounding=false;
 var NOTES=[9.5337,12.1730,13.7798,14.3585];
 // settled: the same root with pure ratios 1, 5/4, 3/2, 2. unresolved: the space's real notes, which clash (13.78 and 14.36 beat at about 10 Hz)
 var JUST=[1,1.25,1.5,2];
-var OSC=[];
-function retune(){if(!AC||!sounding)return;var r0=18*NOTES[0];
+var OSC=[], CUBE=[], CF0=41.2, busM=null, busC=null, subG=null, nG=null;
+function retune(){if(!AC||!sounding)return;var r0=18*NOTES[0], now=AC.currentTime;
+  var inCube=mode===2;
+  busM.gain.setTargetAtTime(inCube?0:1,now,0.5);
+  if(inCube){
+    var slant=clamp((1-cubeAlign)/0.45,0,1);
+    var pulse=0.55+0.45*Math.pow(0.5+0.5*Math.sin(2*Math.PI*beat),3);   // the drone swells on each beat
+    busC.gain.setTargetAtTime(pulse,now,0.06);
+    CUBE.forEach(function(c,k){
+      if(k===4&&!N5){c[1].gain.setTargetAtTime(0,now,0.3);return;}
+      var f=CF0*(k+1)*(1+0.045*slant*(k%2?1:-1)*(0.5+0.25*k));
+      c[0].frequency.setTargetAtTime(f,now,0.3);
+      c[1].gain.setTargetAtTime(0.17*cubeShare[k]/(1+0.35*k),now,0.3);
+    });
+    subG.gain.setTargetAtTime(0.15+0.5*thru,now,0.2);
+    nG.gain.setTargetAtTime(0.9*thru,now,0.2);
+  } else busC.gain.setTargetAtTime(0,now,0.5);
   OSC.forEach(function(o,k){var f=18*NOTES[k]+(r0*JUST[k]-18*NOTES[k])*calm;o.frequency.setTargetAtTime(f,AC.currentTime,0.25);});}
 function startSound(){
   if(!AC){
@@ -338,6 +505,12 @@ function startSound(){
     var wet=AC.createGain(); wet.gain.value=0.5;
     master.connect(lpf); lpf.connect(AC.destination);
     lpf.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(AC.destination);
+    busM=AC.createGain(); busM.connect(master); busC=AC.createGain(); busC.gain.value=0; busC.connect(master);
+    // the cube's drone: one partial per lattice axis on a low fundamental; a sub swell when a wall passes through you
+    for(var k=0;k<5;k++){var o=AC.createOscillator();o.type='sine';o.frequency.value=CF0*(k+1);var g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(busC);o.start();CUBE.push([o,g]);}
+    var sub=AC.createOscillator();sub.type='sine';sub.frequency.value=CF0*0.5;subG=AC.createGain();subG.gain.value=0;sub.connect(subG);subG.connect(busC);sub.start();
+    var nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(var z=0;z<nd.length;z++)nd[z]=Math.random()*2-1;
+    var ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;var nf=AC.createBiquadFilter();nf.type='lowpass';nf.frequency.value=70;nG=AC.createGain();nG.gain.value=0;ns.connect(nf);nf.connect(nG);nG.connect(busC);ns.start();
     NOTES.forEach(function(r,k){
       var o=AC.createOscillator(); o.type='sine'; o.frequency.value=18*r;
       var g=AC.createGain(); g.gain.value=0.0;
@@ -346,7 +519,7 @@ function startSound(){
       lfo.connect(lg); lg.connect(g.gain);
       var base=AC.createConstantSource?AC.createConstantSource():null;
       if(base){base.offset.value=0.06; base.connect(g.gain); base.start();} else g.gain.value=0.06;
-      o.connect(g); g.connect(master); o.start(); lfo.start(); OSC.push(o);
+      o.connect(g); g.connect(busM); o.start(); lfo.start(); OSC.push(o);
     });
   }
   if(AC.state==='suspended')AC.resume();
@@ -367,18 +540,19 @@ var ptrs={}, down=null, pinch0=0, zoom0=1;
 cv.addEventListener('pointerdown',function(e){
   cv.setPointerCapture(e.pointerId); ptrs[e.pointerId]=[e.clientX,e.clientY];
   var ks=Object.keys(ptrs);
-  if(ks.length===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,c0:Ct.slice(),p0:pant.slice()};cv.classList.add('drag');}
+  if(ks.length===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,c0:Ct.slice(),p0:pant.slice(),yw:yaw,pt:pitch};cv.classList.add('drag');}
   else if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;if(down)down.moved=true;}
 });
 cv.addEventListener('pointermove',function(e){
   if(!ptrs[e.pointerId])return; ptrs[e.pointerId]=[e.clientX,e.clientY];
   var ks=Object.keys(ptrs);
-  if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0>0)zoom=clamp(zoom0*d/pinch0,0.55,1.8);return;}
+  if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0>0){zoom=clamp(zoom0*d/pinch0,0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);}return;}
   if(!down)return;
   var dx=e.clientX-down.x, dy=e.clientY-down.y;
   if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;
   var m=Math.min(innerWidth,innerHeight)/2;
-  if(mode===0){Ct=[down.c0[0]+dx/m,down.c0[1]-dy/m];}
+  if(mode===2){yaw=down.yw-dx/m*1.2;pitch=clamp(down.pt-dy/m*1.2,-1.5,1.5);}
+  else if(mode===0){Ct=[down.c0[0]+dx/m,down.c0[1]-dy/m];}
   else{
     var h=Math.hypot(innerWidth,innerHeight)/2;
     var px=down.p0[0]+dx/h*0.9, py=down.p0[1]-dy/h*0.9, l=Math.hypot(px,py);
@@ -391,25 +565,26 @@ function up(e){
   if(Object.keys(ptrs).length)return;
   cv.classList.remove('drag');
   if(down&&!down.moved&&performance.now()-down.t<350){
-    if(hidden)setHidden(false); else if(mode===0)nextForm();
+    if(hidden)setHidden(false); else if(mode===0)nextForm(); else if(mode===2)nextShape();
   }
   down=null;
 }
+addEventListener('pointermove',function(){lastAct=performance.now();});addEventListener('keydown',function(){lastAct=performance.now();});addEventListener('pointerdown',function(){lastAct=performance.now();});
 function look(e){var r=cv.getBoundingClientRect();eyeT=[(e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2];seenT=1;lastMove=performance.now();}
 cv.addEventListener('pointermove',look);cv.addEventListener('pointerdown',look);
 cv.addEventListener('pointerleave',function(){seenT=0;});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',function(e){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*0.0012),0.55,1.8);},{passive:false});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*0.0012),0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);},{passive:false});
 addEventListener('keydown',function(e){
   if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   var k=e.key.toLowerCase();
   if(k==='h')setHidden(!hidden);
-  else if(k==='m')setMode(1-mode);
+  else if(k==='m')setMode((mode+1)%3);
   else if(k==='s')document.getElementById('bSnd').click();
-  else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();}
+  else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();else if(mode===2)nextShape();}
   else if(k==='escape'&&hidden)setHidden(false);
 });
-function onHash(){var h=location.hash.replace('#','');if(h==='kaleidoscope')setMode(1,true);else if(h==='seeing')setMode(0,true);}
+function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='seeing'?0:2),true);}
 addEventListener('hashchange',onHash);
 
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
@@ -417,13 +592,13 @@ function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 // ---------- render ----------
 function resize(){
   var dpr=Math.min(window.devicePixelRatio||1,2);
-  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=2.6e6;
+  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:2.6e6;
   if(px>cap)dpr*=Math.sqrt(cap/px);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   gl.viewport(0,0,cv.width,cv.height);
 }
-addEventListener('resize',resize);resize();
-onHash(); setCaption();
+addEventListener('resize',resize);
+onHash(); resize(); setCaption();
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
 
 var last=performance.now();
@@ -438,7 +613,7 @@ function frame(now){
   pan=[pan[0]+(pant[0]-pan[0])*k,pan[1]+(pant[1]-pan[1])*k];
   // mode crossfade through dark
   fade+=(fadeTarget-fade)*(1-Math.exp(-dt*9));
-  if(pendingMode>=0&&fade<0.03){mode=pendingMode;pendingMode=-1;fadeTarget=1;lastForm=-1;}
+  if(pendingMode>=0&&fade<0.03){mode=pendingMode;pendingMode=-1;fadeTarget=1;lastForm=-1;resize();}
   var ph=((T+Toff)%(PER*FORMS.length)+PER*FORMS.length)%(PER*FORMS.length);
   var i=Math.floor(ph/PER), f=ph-i*PER;
   gl.uniform2f(U.uRes,cv.width,cv.height);
@@ -452,26 +627,77 @@ function frame(now){
   gl.uniform1f(U.uS,S);
   gl.uniform1f(U.uSpin,spin);
   gl.uniform1f(U.uFade,fade);
+  // ---- hypercube slice: rotate the three slice axes through the hidden directions ----
+  rest+=(restT-rest)*(1-Math.exp(-dt*0.8));
+  var wander=1-rest, A=[
+    [0,3, 0.9*Math.sin(0.050*T)+0.5*Math.sin(0.083*T+1.3)],
+    [2,3, 0.8*Math.sin(0.041*T+2.0)+0.4*Math.sin(0.071*T)],
+    [1,3, 0.7*Math.sin(0.033*T+4.1)],
+    [1,4, 0.9*Math.sin(0.046*T+0.7)+0.4*Math.sin(0.090*T+2.2)],
+    [0,4, 0.7*Math.sin(0.037*T+3.3)],
+    [3,4, 0.8*Math.sin(0.029*T+1.1)]];
+  var V=[[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0]];
+  A.forEach(function(r){var a=r[0],b=r[1];if(!N5&&(a===4||b===4))return;var ang=r[2]*wander,c=Math.cos(ang),s2=Math.sin(ang);
+    V.forEach(function(v){var x=v[a],y=v[b];v[a]=c*x-s2*y;v[b]=s2*x+c*y;});});
+  var align=0,hid=0;V.forEach(function(v){var mx=0;for(var q=0;q<5;q++)mx=Math.max(mx,v[q]*v[q]);align+=mx;hid+=v[3]*v[3]+v[4]*v[4];});
+  align/=3;hid/=3;
+  gl.uniform4f(U.uM0,V[0][0],V[0][1],V[0][2],V[0][3]);
+  gl.uniform4f(U.uM1,V[1][0],V[1][1],V[1][2],V[1][3]);
+  gl.uniform4f(U.uM2,V[2][0],V[2][1],V[2][2],V[2][3]);
+  gl.uniform3f(U.uM5,V[0][4],V[1][4],V[2][4]);
+  // you drift through the hidden directions, so shapes pass through you
+  var Qw=0.5+(N5?0.011:0.026)*T, Q5=0.5+0.021*T;
+  gl.uniform4f(U.uQ,0.5,0.5,0.5,Qw);
+  gl.uniform1f(U.uQ5,Q5);gl.uniform1f(U.uN5,N5);
+  var iso=0.9*Math.sin(0.11*T);
+  var Fe=(3*Math.cos(Math.PI)+Math.cos(2*Math.PI*Qw)+N5*Math.cos(2*Math.PI*Q5))*(5/(4+N5))-iso;
+  thru=Math.exp(-Fe*Fe*3);
+  colour+=(colourT-colour)*(1-Math.exp(-dt*3));
+  gl.uniform1f(U.uCol,colour);gl.uniform1f(U.uThru,thru);
+  // the rhythm: slow to moderate, about 51 beats a minute, drifting a little
+  beat+=dt*(still?0:1)*BPM/60*(1+0.06*Math.sin(0.05*T));
+  gl.uniform1f(U.uBeat,beat%1000);
+  var sph=T+Soff, si=Math.floor(sph/SPER), sf=sph-si*SPER;
+  var sA=((si%5)+5)%5, sB=(sA+1)%5, sF=clamp((sf-(SPER-SXF))/SXF,0,1);
+  gl.uniform1i(U.uSA,SID[sA]);gl.uniform1i(U.uSB,SID[sB]);gl.uniform1f(U.uSF,sF*sF*(3-2*sF));
+  var sl=sF>0.5?SHAPES[sB]:SHAPES[sA];
+  if(sl!==shapeLabel){shapeLabel=sl;document.getElementById('bShape').textContent=sl;hypKey='';lastForm=-1;}
+  cubeAlign=align; cubeShare=[0,0,0,0,0];V.forEach(function(v){for(var q=0;q<5;q++)cubeShare[q]+=v[q]*v[q];});
+  var ay=yaw+0.02*T, cy=Math.cos(ay),sy=Math.sin(ay),cp=Math.cos(pitch),spp=Math.sin(pitch);
+  gl.uniformMatrix3fv(U.uCam,false,[cy,0,-sy, sy*spp,cp,cy*spp, sy*cp,-spp,cy*cp]);
+  gl.uniform1f(U.uFov,fov);
+  gl.uniform1f(U.uIso,iso);
   // how this place feels: symmetry as the measure
   var cT;
-  if(mode===0){cT=FORMS[i].calm+(FORMS[(i+1)%FORMS.length].calm-FORMS[i].calm)*clamp((f-(PER-XF))/XF,0,1);}
+  if(mode===2){
+    cT=clamp((align-0.55)/0.43,0,1);
+    var tilt=Math.round(Math.asin(Math.sqrt(clamp(hid,0,1)))*180/Math.PI);
+    var key=(N5?'5':'4')+tilt;
+    if(key!==hypKey){hypKey=key;eq.textContent=(N5?'5D · ':'4D · ')+shapeLabel.toLowerCase()+' · 51 bpm · slice tilted '+tilt+'° into the hidden '+(N5?'axes':'axis');}
+    if(cT>0.8)setFelt('ha','felt: correct, and at rest · the slice lines up with the cube',1);
+    else if(cT>0.45)setFelt('hn','felt: correct, settling · close to lining up',0.5);
+    else setFelt('hx','felt: still correct, not at rest · the slice cuts on a slant',0.1);
+  }
+  else if(mode===0){cT=FORMS[i].calm+(FORMS[(i+1)%FORMS.length].calm-FORMS[i].calm)*clamp((f-(PER-XF))/XF,0,1);}
   else{
     var t=here(), di=hdist(t,[0,1]), dr=hdist(t,[0.5,0.8660254]);
     cT=Math.max(Math.exp(-di*di/0.18),Math.exp(-dr*dr/0.18));
-    if(t[1]>2.2) setFelt('cusp','felt: toward a cusp, the torus stretching thin · unresolved',0.1);
+    if(t[1]>2.2) setFelt('cusp','felt: still correct, not at rest · toward a cusp',0.1);
     else if(di<0.22) setFelt('i','felt: the square torus · still under a half-turn · settled',1);
     else if(dr<0.22) setFelt('r','felt: the hexagonal torus · still under a third-turn · settled',1);
     else if(Math.min(di,dr)<0.6) setFelt('n','felt: near a still point · settling',0.5);
-    else setFelt('x','felt: no symmetry here · unresolved',0.1);
+    else setFelt('x','felt: still correct, not at rest · no symmetry here',0.1);
   }
   calm+=(cT-calm)*(1-Math.exp(-dt*2));
   if(now-lastMove>2500&&!down)seenT=0;
   seen+=(seenT-seen)*(1-Math.exp(-dt*3));
   eye=[eye[0]+(eyeT[0]-eye[0])*k,eye[1]+(eyeT[1]-eye[1])*k];
-  var nrm=mode===0?0.5*Math.min(cv.width,cv.height):0.5*Math.hypot(cv.width,cv.height);
+  var nrm=mode!==1?0.5*Math.min(cv.width,cv.height):0.5*Math.hypot(cv.width,cv.height);
   gl.uniform2f(U.uEye,eye[0]*cv.width/2/nrm,eye[1]*cv.height/2/nrm);
   gl.uniform1f(U.uSeen,seen);gl.uniform1f(U.uCalm,calm);
   gl.drawArrays(gl.TRIANGLES,0,3);
+  var dim=mode===2&&!hidden&&now-lastAct>9000;
+  ['cap','bar','hint'].forEach(function(id){document.getElementById(id).classList.toggle('dim',dim);});
   retune();
   setCaption();
   requestAnimationFrame(frame);
