@@ -81,21 +81,22 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </nav>
 <div class="view-deck">
 <section class="instrument-view" data-view="voices" data-alias="space cap3" aria-label="Voices">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Chord Space</h1><p>Turn the prism. Tap a chord to hear where it sits among the 220 three-note combinations.</p>
-</div>
-</div>
-<div class="scene-visual">
-<figure class="instrument-figure">
-<canvas tabindex="0" id="space" aria-label="Chord space in 3D (triads as a twisted prism, drag or use arrow keys to rotate) or 4D (seventh chords in a tetrahedron, with transposition as the fourth axis)">
-</canvas>
-<div class="row"><button id="m3" type="button" aria-pressed="true">3D · triads</button><button id="m4" type="button" aria-pressed="false">4D · sevenths</button>
-      <label class="now" for="lev" id="levl" hidden>4th axis</label><input id="lev" type="range" min="0" max="300" value="0" hidden style="flex:1 1 160px;accent-color:#f2c14e"><button id="spin" type="button" aria-pressed="true">Turn</button><span class="now" id="picked3">drag to rotate · tap a dot to hear it</span>
-</div>
-</figure>
-</div>
+<div class="scene-stage music-room prism-room">
+  <div class="scene-copy"><div class="scene-intro">
+    <h1>Chord Space</h1><p id="prism-hint">Drag to turn. Tap a point to play its chord.</p>
+  </div></div>
+  <div class="scene-visual"><figure class="instrument-figure">
+    <canvas tabindex="0" id="space" aria-label="Chord space in 3D or 4D. Arrow keys rotate, and Enter plays the selected chord." aria-describedby="prism-hint"></canvas>
+    <div class="prism-modes" role="group" aria-label="Geometry controls">
+      <div class="mode-switch"><button id="m3" type="button" aria-pressed="true">3D · triads</button><button id="m4" type="button" aria-pressed="false">4D · sevenths</button></div>
+      <button id="spin" type="button" aria-pressed="true">Turn</button>
+      <label class="fourth-axis" for="lev" id="levl" hidden>4th axis</label><input id="lev" type="range" min="0" max="300" value="0" hidden>
+    </div>
+    <figcaption class="play-strip">
+      <div class="note-reading" id="picked3" aria-live="polite" aria-atomic="true"><strong id="chord-title">C major</strong><span id="chord-pitches">C · E · G</span></div>
+      <div class="play-actions"><button id="play-picked" class="listen-button" type="button"><i aria-hidden="true"></i>Play chord</button><button id="cycle-next" class="step-button" type="button">Next in cycle <span aria-hidden="true">→</span></button></div>
+    </figcaption>
+  </figure></div>
 </div>
 </section>
 <section class="instrument-view" data-view="shape" data-alias="tri picked" aria-label="Shape">
@@ -489,16 +490,49 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 var NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);var px=Math.round(r.width*d),py=Math.round(r.height*d);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py;}var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
 /* ---- sound ---- */
-var AC=null;
-function play(pcs,dur){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A();}if(AC.state==="suspended")AC.resume();}catch(e){return;}
-  var t=AC.currentTime;pcs.forEach(function(pc,i){var o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=261.63*Math.pow(2,pc/12);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.03);g.gain.setTargetAtTime(0,t+(dur||0.8)*0.6,0.25);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(dur||0.8)+1);});}
+var AC=null, chordBus=null, playRequest=0;
+async function play(pcs,dur=.8){
+  var token=++playRequest;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    await AC.resume();
+    if(token!==playRequest)return;
+    var t=AC.currentTime+.015, bus=AC.createGain(), voices=pcs.length;
+    if(chordBus)chordBus.gain.setTargetAtTime(0,AC.currentTime,.01);
+    bus.connect(AC.destination);chordBus=bus;
+    for(var pc of pcs){
+      const osc=AC.createOscillator(),gain=AC.createGain();
+      osc.type="triangle";osc.frequency.value=261.63*2**(pc/12);
+      gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.12,t+.03);
+      gain.gain.setTargetAtTime(0,t+dur*.6,.25);
+      osc.connect(gain).connect(bus);osc.start(t);osc.stop(t+dur+1);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();if(--voices===0){bus.disconnect();if(chordBus===bus)chordBus=null;}};
+    }
+  }catch{
+    if(token===playRequest){
+      const reading=document.querySelector('[data-active] :is(#chord-pitches,#picked,#step)');
+      if(reading)reading.textContent="Audio is unavailable in this browser.";
+    }
+  }
+}
 /* ---- chord triangle ---- */
 var TRI={pts:[]};
-function kindOf(a,b,c){var s=[a,b,c],r=[s.join(),[b,c,a].join(),[c,a,b].join()];
-  function has(v){return r.indexOf(v.join())>=0;}
-  if(has([4,4,4]))return "augmented";if(has([4,3,5]))return "major";if(has([3,4,5]))return "minor";if(has([3,3,6]))return "diminished";
-  if(a===0||b===0||c===0)return a+b===0||b+c===0||a+c===0?"unison":"doubled";return "other";}
+var chordPatterns={
+  "4,4,4":"augmented","4,3,5":"major","3,4,5":"minor","3,3,6":"diminished",
+  "3,3,3,3":"diminished 7th","4,3,3,2":"dominant 7th","3,3,4,2":"half-diminished 7th",
+  "3,4,3,2":"minor 7th","4,3,4,1":"major 7th"
+};
+function identifyGaps(gaps){
+  for(var i=0;i<gaps.length;i++){
+    var pattern=gaps.slice(i).concat(gaps.slice(0,i)).join();
+    if(chordPatterns[pattern])return {kind:chordPatterns[pattern],rootIndex:i};
+  }
+  return {kind:"other",rootIndex:null};
+}
+function kindOf(a,b,c){
+  if(a===0||b===0||c===0)return a+b===0||b+c===0||a+c===0?"unison":"doubled";
+  return identifyGaps([a,b,c]).kind;
+}
 function drawTri(){var cv=document.getElementById("tri"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var m=26,side=Math.min(w-2*m,(h-2*m)*2/Math.sqrt(3)),cx=w/2,top=(h-side*Math.sqrt(3)/2)/2;
   var A=[cx,top],B=[cx-side/2,top+side*Math.sqrt(3)/2],C=[cx+side/2,top+side*Math.sqrt(3)/2];
@@ -551,49 +585,66 @@ function drawPair(){var cv=document.getElementById("pair"),f=fit(cv),x=f.x,w=f.w
   x.fillStyle="#807e96";x.textAlign="left";x.fillText("chords  (2, 3, 6)  flat",L0[0],h-6);x.fillText("tori  (2, 3, ∞)  hyperbolic",half+12,h-6);}
 
 /* ---- 3D / 4D chord space ---- */
-var SM={mode:3,yaw:0.6,pitch:0.35,spin:true,lev:0,pts:[]};
-function typ3(g){var r=[g,[g[1],g[2],g[0]],[g[2],g[0],g[1]]].map(function(v){return v.join();});
-  function h(v){return r.indexOf(v.join())>=0;}
-  return h([4,4,4])?"augmented":h([4,3,5])?"major":h([3,4,5])?"minor":h([3,3,6])?"diminished":"other";}
-function typ4(g){var r=[0,1,2,3].map(function(k){return [g[k],g[(k+1)%4],g[(k+2)%4],g[(k+3)%4]].join();});
-  function h(v){return r.indexOf(v.join())>=0;}
-  return h([3,3,3,3])?"diminished 7th":h([4,3,3,2])?"dominant 7th":h([3,3,4,2])?"half-diminished 7th":h([3,4,3,2])?"minor 7th":h([4,3,4,1])?"major 7th":"other";}
+var motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
+var SM={mode:3,yaw:0.6,pitch:0.35,spin:!motionPreference.matches,lev:0,pts:[]};
 var COL={"augmented":"#f2c14e","major":"#f0828f","minor":"#f0828f","diminished":"#62d6c4","other":"rgba(188,186,201,.38)",
   "diminished 7th":"#f2c14e","dominant 7th":"#f0828f","half-diminished 7th":"#a99bf0","minor 7th":"#62d6c4","major 7th":"#62d6c4"};
 function chords(n){var out=[];(function rec(st,a){if(a.length===n){out.push(a.slice());return;}for(var i=st;i<12;i++){a.push(i);rec(i+1,a);a.pop();}})(0,[]);
   return out.map(function(c){var v=c.slice(),per=12/n,m=v.reduce(function(s,x){return s+x;},0)/n;
     while(m>=per){var top=v.pop()-12;v.unshift(top);m-=12/n;}   /* rotate voices until the mean sits in [0, 12/n) */
-    var g=[];for(var k=0;k<n-1;k++)g.push(v[k+1]-v[k]);g.push(12-(v[n-1]-v[0]));return {pcs:c,g:g,m:m,k:n===3?typ3(g):typ4(g)};});}
+    var g=[];for(var k=0;k<n-1;k++)g.push(v[k+1]-v[k]);g.push(12-(v[n-1]-v[0]));var spelled=identifyGaps(c.map((pc,i)=>(c[(i+1)%n]-pc+12)%12));
+    return {pcs:c,g:g,m:m,k:spelled.kind,root:c[spelled.rootIndex]};});}
 var C3=chords(3),C4=chords(4);
+var cycleChords=CYC.map(function(step){
+  var key=step[1].slice().sort(function(a,b){return a-b;}).join();
+  return C3.find(function(c){return c.pcs.join()===key;});
+});
+var selectedChord={3:cycleChords[0],4:null};
+function chordTitle(c){
+  if(c.k==="other")return c.pcs.length===3?"Three-note chord":"Four-note chord";
+  return NAMES[c.root]+" "+c.k;
+}
+function updateSelection(c){
+  selectedChord[SM.mode]=c;
+  document.getElementById("chord-title").textContent=c?chordTitle(c):"Four-note chords";
+  document.getElementById("chord-pitches").textContent=c?c.pcs.map(p=>NAMES[p]).join(" · "):"Tap a point to choose";
+  document.getElementById("play-picked").disabled=!c;
+  var next=document.getElementById("cycle-next");
+  next.firstChild.textContent=SM.mode===4?"Next chord ":cycleChords.includes(c)?"Next in cycle ":"Start cycle ";
+}
+
 var TRI3=[[0,1],[-Math.sqrt(3)/2,-0.5],[Math.sqrt(3)/2,-0.5]],TET=[[0,0,1],[0.9428,0,-0.3333],[-0.4714,0.8165,-0.3333],[-0.4714,-0.8165,-0.3333]];
 // A 120-degree twist matches the cyclic permutation when the top of the prism is glued to its base.
 function prismPoint(x,z,t){
   var theta=2*Math.PI*t/3,cs=Math.cos(theta),sn=Math.sin(theta);
-  return [1.3*(x*cs-z*sn),(t-.5)*2.2,1.3*(x*sn+z*cs)];
+  return [1.3*(x*cs-z*sn),(t-.5)*3.05,1.3*(x*sn+z*cs)];
 }
 function pos(c){if(SM.mode===3){var x=0,z=0;c.g.forEach(function(gg,i){x+=gg/12*TRI3[i][0];z+=gg/12*TRI3[i][1];});return prismPoint(x,z,c.m/4);}
   var p=[0,0,0];c.g.forEach(function(gg,i){for(var d=0;d<3;d++)p[d]+=gg/12*TET[i][d];});return [p[0]*1.5,p[2]*1.5,p[1]*1.5];}
-var FRAME3={scale:1,mx:0,my:0};
+var FRAME3={scale:1,mx:0,my:0},cameraRoll=0;
 function projectUnits(p){
   var cy=Math.cos(SM.yaw),sy=Math.sin(SM.yaw),cp=Math.cos(SM.pitch),sp=Math.sin(SM.pitch);
   var x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=cp*p[1]-sp*z;z=sp*p[1]+cp*z;
-  var f=3.6/(3.6+z);return [x*f,y*f,z,f];
+  var f=3.6/(3.6+z),cr=Math.cos(cameraRoll),sr=Math.sin(cameraRoll);
+  return [(x*cr-y*sr)*f,(x*sr+y*cr)*f,z,f];
 }
 function fitChordFrame(w,h){
+  cameraRoll=SM.mode===3?(w>h*1.2?-.64:.04):0;
   var boundary=[];
   if(SM.mode===3){
     for(var k=0;k<=24;k++)for(var v of TRI3)boundary.push(projectUnits(prismPoint(v[0],v[1],k/24)));
   }else for(var v of TET)boundary.push(projectUnits([v[0]*1.5,v[2]*1.5,v[1]*1.5]));
   var xs=boundary.map(p=>p[0]),ys=boundary.map(p=>p[1]);
   var left=Math.min(...xs),right=Math.max(...xs),lower=Math.min(...ys),upper=Math.max(...ys);
-  FRAME3={scale:Math.max(1,Math.min((w-36)/(right-left),(h-32)/(upper-lower))),
+  FRAME3={scale:Math.max(1,Math.min((w-36)/(right-left),(h-44)/(upper-lower))),
           mx:(left+right)/2,my:(lower+upper)/2};
 }
 function proj(p,w,h){var q=projectUnits(p);return [w/2+(q[0]-FRAME3.mx)*FRAME3.scale,h/2-(q[1]-FRAME3.my)*FRAME3.scale,q[2],q[3]];}
+function inSlice(c){return Math.abs(((c.m-SM.lev)%3+4.5)%3-1.5)<.5;}
 function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w=fr.w,h=fr.h;fitChordFrame(w,h);x.clearRect(0,0,w,h);
   x.strokeStyle="rgba(222,214,255,.28)";x.lineWidth=1.2;
   function seg(a,b){var p=proj(a,w,h),q=proj(b,w,h);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();}
-  var list=SM.mode===3?C3:C4,lev=SM.lev;
+  var list=SM.mode===3?C3:C4;
   if(SM.mode===3){
     function thread(a,b,u){
       var x0=a[0]*(1-u)+b[0]*u,z0=a[1]*(1-u)+b[1]*u;
@@ -601,41 +652,121 @@ function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w
       for(var n=0;n<=40;n++){var q=proj(prismPoint(x0,z0,n/40),w,h);if(n)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);}
       x.stroke();
     }
+    // Translucent bands follow the same ruled surface as the selectable points.
+    var faces=[];
+    for(var edge=0;edge<3;edge++){
+      var va=TRI3[edge],vb=TRI3[(edge+1)%3];
+      for(var band=0;band<24;band++){
+        var lo=band/24,hi=(band+1)/24;
+        var corners=[[va,lo],[vb,lo],[vb,hi],[va,hi]].map(function(pair){
+          return proj(prismPoint(pair[0][0],pair[0][1],pair[1]),w,h);
+        });
+        faces.push({corners:corners,depth:corners.reduce((sum,v)=>sum+v[2],0)/4,edge:edge});
+      }
+    }
+    faces.sort((a,b)=>b.depth-a.depth).forEach(function(face){
+      var p=face.corners;x.beginPath();x.moveTo(p[0][0],p[0][1]);
+      for(var j=1;j<p.length;j++)x.lineTo(p[j][0],p[j][1]);
+      x.closePath();x.fillStyle=["rgba(71,190,174,.055)","rgba(113,134,210,.045)","rgba(57,169,181,.09)"][face.edge];x.fill();
+    });
     for(var e=0;e<3;e++){
       var a=TRI3[e],b=TRI3[(e+1)%3];
       for(var k=0;k<9;k++){x.lineWidth=k===0?1.45:.75;x.strokeStyle=k===0?"#7dc7be":"rgba(95,194,184,.34)";thread(a,b,k/9);}
       for(var k=0;k<=12;k++){var t=k/12;x.strokeStyle=k===0||k===12?"#79b9b4":"rgba(103,167,174,.25)";x.lineWidth=k===0||k===12?1.3:.7;seg(prismPoint(a[0],a[1],t),prismPoint(b[0],b[1],t));}
     }
-    x.strokeStyle="rgba(255,190,110,.73)";x.lineWidth=1.25;seg([0,-1.1,0],[0,1.1,0]);
+    x.strokeStyle="rgba(255,190,110,.73)";x.lineWidth=1.25;seg(prismPoint(0,0,0),prismPoint(0,0,1));
   }
   else{var V=TET.map(function(v){return [v[0]*1.5,v[2]*1.5,v[1]*1.5];});for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)seg(V[i],V[j]);}
-  var drawn=list.map(function(c){var p=pos(c),q=proj(p,w,h);var vis=true;
-    if(SM.mode===4){var d=Math.abs(((c.m-lev)%3+4.5)%3-1.5);vis=d<0.5;}return {c:c,q:q,vis:vis};}).filter(function(d){return d.vis;});
+  var drawn=(SM.mode===3?list:list.filter(inSlice)).map(function(c){
+    return {c:c,q:proj(pos(c),w,h)};
+  });
   drawn.sort(function(a,b){return b.q[2]-a.q[2];});
   if(SM.mode===3){/* hexatonic helix: the 6 triads of C E G# ring, in voice-leading order */
-    var ring=[[0,4,7],[0,3,7],[0,3,8],[11,3,8],[11,4,8],[11,4,7]].map(function(t){var k=t.slice().sort(function(a,b){return a-b;}).join();return C3.filter(function(c){return c.pcs.join()===k;})[0];});
-    x.strokeStyle="rgba(250,157,154,.92)";x.lineWidth=1.6;x.beginPath();ring.forEach(function(c,i){var q=proj(pos(c),w,h);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();x.stroke();}
+    x.strokeStyle="rgba(250,157,154,.92)";x.lineWidth=1.6;x.beginPath();cycleChords.forEach(function(c,i){var q=proj(pos(c),w,h);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();x.stroke();}
   SM.pts=drawn;drawn.forEach(function(d){var k=d.c.k,r=(k==="other"?2.6:(k==="augmented"||k==="diminished 7th")?7:5)*d.q[3];x.beginPath();x.arc(d.q[0],d.q[1],r,0,7);x.fillStyle=COL[k];x.fill();});
+  var picked=drawn.find(d=>d.c===selectedChord[SM.mode]);
+  if(picked){
+    var px=picked.q[0],py=picked.q[1],radius=Math.max(10,picked.q[3]*9);
+    var glow=x.createRadialGradient(px,py,1,px,py,radius*2.6);
+    glow.addColorStop(0,"rgba(255,204,136,.48)");glow.addColorStop(1,"rgba(255,195,107,0)");
+    x.fillStyle=glow;x.fillRect(px-radius*2.6,py-radius*2.6,radius*5.2,radius*5.2);
+    x.beginPath();x.arc(px,py,radius,0,2*Math.PI);x.lineWidth=2;x.strokeStyle="#ffe7b7";x.stroke();
+  }
   if(SM.captionMode===SM.mode)return;SM.captionMode=SM.mode;
   document.getElementById("cap3").innerHTML=SM.mode===3?"<b>3D: every three-note chord.</b> Across: its shape (the chord triangle). Up: where it sits in pitch. The top and bottom are glued with a third-turn twist. The gold axis is the four augmented triads; the major and minor triads (pink) wind around it, and the pink loop is one hexatonic cycle (C, Cm, A♭, A♭m, E, Em). Teal: diminished triads.":
     "<b>4D: every four-note chord.</b> Three dimensions show its shape inside a tetrahedron; the slider is the fourth, where it sits in pitch (glued with a quarter-turn). The gold centre is the diminished 7th, the still point. Pink: dominant 7ths; violet: half-diminished; both sit one semitone from the centre. Teal: major and minor 7ths, two away.";}
-var drag3=null;var sp3=document.getElementById("space");
+var drag3=null, sp3=document.getElementById("space"), spinButton=document.getElementById("spin");
+function setSpin(on){
+  SM.spin=on;
+  spinButton.setAttribute("aria-pressed",String(on));
+  spinButton.textContent=on?"Pause turn":"Turn";
+}
+function auditionChord(chord){
+  if(!chord)return;
+  if(SM.mode===4)setSpin(false);
+  updateSelection(chord);drawSpace();play(chord.pcs,1.0);
+}
 sp3.addEventListener("keydown",function(e){
   var d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
   if(d){e.preventDefault();SM.yaw+=d[0];SM.pitch=Math.max(-1.4,Math.min(1.4,SM.pitch+d[1]));drawSpace();}
+  if(e.key==="Enter" || e.key===" "){e.preventDefault();if(!e.repeat)auditionChord(selectedChord[SM.mode]||SM.pts[0]?.c);}
 });
-sp3.addEventListener("pointerdown",function(e){sp3.setPointerCapture(e.pointerId);drag3={x:e.clientX,y:e.clientY,yaw:SM.yaw,pitch:SM.pitch,moved:false};});
-sp3.addEventListener("pointermove",function(e){if(!drag3)return;var dx=e.clientX-drag3.x,dy=e.clientY-drag3.y;if(Math.abs(dx)+Math.abs(dy)>4)drag3.moved=true;SM.yaw=drag3.yaw+dx*0.01;SM.pitch=Math.max(-1.4,Math.min(1.4,drag3.pitch+dy*0.01));drawSpace();});
-sp3.addEventListener("pointerup",function(e){if(drag3&&!drag3.moved){var r=sp3.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
-  SM.pts.forEach(function(d){var dd=Math.hypot(d.q[0]-mx,d.q[1]-my);if(dd<bd){bd=dd;best=d;}});
-  if(best&&bd<16){play(best.c.pcs,1.0);document.getElementById("picked3").textContent=best.c.pcs.map(function(p){return NAMES[p];}).join(" ")+" · "+best.c.k;}}drag3=null;});
-function setMode3(m){SM.mode=m;document.getElementById("m3").setAttribute("aria-pressed",String(m===3));document.getElementById("m4").setAttribute("aria-pressed",String(m===4));
-  document.getElementById("lev").hidden=document.getElementById("levl").hidden=(m!==4);drawSpace();}
-document.getElementById("m3").onclick=function(){setMode3(3);};document.getElementById("m4").onclick=function(){setMode3(4);};
-document.getElementById("lev").addEventListener("input",function(){SM.lev=this.value/100;drawSpace();});
-document.getElementById("spin").onclick=function(){SM.spin=!SM.spin;this.setAttribute("aria-pressed",String(SM.spin));};
-var rm3=matchMedia("(prefers-reduced-motion: reduce)").matches;
-(function loop3(){if(SM.spin&&!drag3&&!rm3&&!sp3.closest("[inert]")){SM.yaw+=0.004;if(SM.mode===4){SM.lev=(SM.lev+0.004)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}drawSpace();}requestAnimationFrame(loop3);})();
+sp3.addEventListener("pointerdown",function(e){
+  if(!e.isPrimary || e.button!==0)return;
+  sp3.setPointerCapture(e.pointerId);
+  drag3={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:SM.yaw,pitch:SM.pitch,moved:false};
+});
+sp3.addEventListener("pointermove",function(e){
+  if(drag3?.id!==e.pointerId)return;
+  var dx=e.clientX-drag3.x,dy=e.clientY-drag3.y;
+  if(Math.hypot(dx,dy)>5)drag3.moved=true;
+  if(drag3.moved){SM.yaw=drag3.yaw+dx*.01;SM.pitch=Math.max(-1.4,Math.min(1.4,drag3.pitch+dy*.01));drawSpace();}
+});
+sp3.addEventListener("pointerup",function(e){
+  if(drag3?.id!==e.pointerId)return;
+  if(!drag3.moved){
+    var r=sp3.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=e.pointerType==="touch"?22:16;
+    SM.pts.forEach(function(d){var dd=Math.hypot(d.q[0]-mx,d.q[1]-my);if(dd<=bd){bd=dd;best=d;}});
+    if(best)auditionChord(best.c);
+  }
+  drag3=null;
+});
+sp3.addEventListener("lostpointercapture",function(e){if(drag3?.id===e.pointerId)drag3=null;});
+function setMode3(m){
+  SM.mode=m;
+  if(m===4 && selectedChord[4])setSpin(false);
+  document.getElementById("m3").setAttribute("aria-pressed",String(m===3));
+  document.getElementById("m4").setAttribute("aria-pressed",String(m===4));
+  document.getElementById("lev").hidden=document.getElementById("levl").hidden=m!==4;
+  updateSelection(selectedChord[m]);drawSpace();
+}
+document.getElementById("m3").onclick=()=>setMode3(3);
+document.getElementById("m4").onclick=()=>setMode3(4);
+document.getElementById("lev").addEventListener("input",function(){
+  setSpin(false);SM.lev=this.value/100;drawSpace();
+  if(selectedChord[4] && !inSlice(selectedChord[4]))updateSelection(null);
+});
+document.getElementById("play-picked").onclick=()=>auditionChord(selectedChord[SM.mode]);
+document.getElementById("cycle-next").onclick=function(){
+  var sequence=SM.mode===3?cycleChords:C4.filter(inSlice);
+  if(sequence.length)auditionChord(sequence[(sequence.indexOf(selectedChord[SM.mode])+1)%sequence.length]);
+};
+spinButton.onclick=function(){
+  if(!SM.spin && SM.mode===4)updateSelection(null);
+  setSpin(!SM.spin);
+};
+setSpin(SM.spin);
+motionPreference.addEventListener("change",e=>setSpin(!e.matches));
+var lastTurn=0;
+(function loop3(now){
+  var dt=lastTurn?Math.min(50,now-lastTurn):0;lastTurn=now;
+  if(SM.spin&&!drag3&&!document.hidden&&!sp3.closest("[inert]")){
+    SM.yaw+=dt*.00024;
+    if(SM.mode===4){SM.lev=(SM.lev+dt*.00024)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}
+    drawSpace();
+  }
+  requestAnimationFrame(loop3);
+})(0);
 
 function draw(){drawTri();drawClock();drawPair();drawSpace();}addEventListener("resize",draw);draw();
 })();

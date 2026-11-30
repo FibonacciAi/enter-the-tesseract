@@ -30,7 +30,7 @@
     let bankTarget=null;
     function placeBank() {
       if(!bank || !bankTarget)return;
-      const parent=bankTarget.querySelector(innerWidth>660 && !root.classList.contains('focus-mode')?'.scene-intro':'.scene-visual');
+      const parent=bankTarget.querySelector('.scene-visual');
       if(parent && bank.parentElement!==parent)parent.append(bank);
     }
     window.addEventListener('resize',placeBank);

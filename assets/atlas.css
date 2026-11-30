@@ -256,3 +256,239 @@
 .focus-mode .lab-maps canvas{max-height:clamp(240px,60svh,660px)}
 .focus-mode .instrument-figure{padding-top:25px}
 @media(max-width:660px){.atlas-page .view-rail:has(.focus-toggle){gap:10px}.atlas-page .view-rail .focus-toggle{padding:4px 9px;font-size:12px}.focus-mode .scene-stage canvas:is(#space,#tri,#clock,#tn,#mp){height:60svh}.focus-mode .scene-copy{top:15px}.focus-mode .scene-visual .tuning-bank{display:block}.focus-mode .tuning-bank h2{display:none}}
+
+/* The first views of the two instruments share a stage and a compact playback strip. */
+.atlas-page .music-room {
+  position:relative;
+  display:block;
+  min-height:0;
+  isolation:isolate;
+  padding:0;
+}
+.music-room::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 calc(0px - var(--measure));
+  pointer-events:none;
+  background:radial-gradient(ellipse at 58% 49%,#14343a93,transparent 61%),
+             radial-gradient(ellipse at 85% 56%,#291c3880,transparent 60%),#080e14;
+}
+.atlas-page .music-room .scene-copy {
+  position:relative;
+  z-index:1;
+  top:auto;
+  padding:clamp(14px,2vh,26px) 0 2px;
+  pointer-events:none;
+}
+.atlas-page .music-room .scene-intro h1 {
+  max-width:none;
+  font-size:clamp(34px,3.9vw,61px);
+  line-height:1.01;
+  letter-spacing:-.065em;
+}
+.atlas-page .music-room .scene-intro p {
+  display:block;
+  margin:5px 0 0;
+  max-width:40ch;
+  color:#b0c4c6;
+  font-size:clamp(13px,1.05vw,16px);
+  line-height:1.35;
+}
+.atlas-page .music-room .scene-visual {position:static;max-width:none;margin:0}
+.music-room .scene-visual::before {content:none}
+.atlas-page .music-room .instrument-figure {padding:0}
+.atlas-page .music-room canvas:is(#space,#tn) {
+  width:100%;
+  max-width:none;
+  height:clamp(315px,calc(100svh - 302px),850px);
+}
+.atlas-page .music-room #space {touch-action:none;cursor:grab}
+.atlas-page .music-room #space:active {cursor:grabbing}
+.atlas-page .music-room #tn {cursor:crosshair}
+.prism-modes,.mode-switch,.play-actions {display:flex;align-items:center;gap:7px}
+.atlas-page .music-room .prism-modes {
+  position:absolute;
+  top:clamp(20px,3vh,36px);
+  right:0;
+  z-index:2;
+  padding:0;
+  justify-content:flex-end;
+}
+.prism-modes .mode-switch {
+  gap:0;
+  padding:2px;
+  border:1px solid #475b61;
+  border-radius:20px;
+  background:#0d171d;
+}
+.atlas-page .prism-modes .mode-switch button {
+  min-height:32px;
+  padding:5px 13px;
+  border:0;
+  border-radius:16px;
+  background:transparent;
+  color:#c9d7d8;
+}
+.atlas-page .prism-modes .mode-switch button[aria-pressed="true"] {background:#ceeae1;color:#0b2020}
+.atlas-page .prism-modes #spin {
+  border:1px solid #465a60;
+  border-radius:18px;
+  background:#101a21;
+  color:#d6e3e1;
+  min-height:36px;
+}
+.prism-modes .fourth-axis {color:#c4d9d6;font-size:13px}
+.prism-modes #lev {width:clamp(58px,8vw,120px);accent-color:var(--gold)}
+.atlas-page .music-room .play-strip {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:10px 24px;
+  min-height:72px;
+  margin:0;
+  padding:10px 0 14px;
+  border:0;
+  border-top:1px solid #39515880;
+  color:var(--ink);
+}
+.note-reading {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px}
+.note-reading strong {color:#f3f5ea;font-size:clamp(22px,2.35vw,37px);font-weight:500;line-height:1.08;letter-spacing:-.045em}
+.note-reading span {color:#aed7cf;font-size:14px;line-height:1.3;letter-spacing:.02em}
+.atlas-page .music-room button.listen-button {
+  gap:8px;
+  min-height:42px;
+  padding-inline:16px;
+  border:1px solid #ffbf82;
+  border-radius:22px;
+  background:#ffc58b;
+  color:#25180d;
+}
+.listen-button i {width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
+.atlas-page .music-room button.listen-button:hover {background:#ffdbaf;color:#20160e}
+.atlas-page .music-room button.step-button {gap:8px;min-height:42px;border:0;background:none;color:#e0e9e4}
+.step-button span {color:var(--gold)}
+.lattice-room::before {background:radial-gradient(ellipse at 44% 54%,#173a3b97,transparent 73%),#080e14}
+.atlas-page .lattice-room #tn {height:clamp(275px,calc(100svh - 293px),820px)}
+.atlas-page .lattice-room .play-strip {justify-content:flex-start;padding-right:min(44vw,390px)}
+.atlas-page .lattice-room .scene-visual .tuning-bank {
+  position:absolute;
+  right:0;
+  bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0;
+  margin:0;
+  border:0;
+}
+.atlas-page .scene-visual .tuning-bank h2 {font-size:13px;font-weight:500;color:#b6c7c8;margin:0}
+.atlas-page #tunings {display:flex;flex-wrap:wrap;gap:3px;margin:0}
+.atlas-page #tunings button {min-width:34px;min-height:38px;padding:5px 8px;border-color:transparent;background:#132129}
+.atlas-page #tunings button[aria-pressed="true"] {color:#101c1c;background:#a7dfd4;border-color:#a7dfd4}
+.atlas-page .page-footer .periods,.atlas-page .fold-body #periods {margin:7px 0}
+.focus-mode .music-room::before {inset-inline:calc(0px - clamp(14px,3vw,54px))}
+.focus-mode .music-room .scene-copy {padding-top:12px}
+.focus-mode .music-room .scene-intro h1 {font-size:25px}
+.focus-mode .music-room .scene-intro p {display:none}
+.focus-mode .prism-room .prism-modes {top:8px;right:104px}
+.focus-mode .music-room canvas:is(#space,#tn) {height:clamp(255px,calc(100svh - 184px),1100px)}
+@media (max-width:700px) {
+  .atlas-page .music-room .scene-copy {padding:15px 0 0}
+  .atlas-page .music-room .scene-intro h1 {font-size:clamp(29px,7.6vw,42px)}
+  .atlas-page .music-room .scene-intro p {font-size:13px;margin-top:4px}
+  .atlas-page .music-room canvas:is(#space,#tn) {height:clamp(245px,calc(100svh - 295px),680px)}
+  .atlas-page .music-room .prism-modes {
+    position:static;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    min-height:43px;
+    padding:0 0 6px;
+  }
+  .atlas-page .prism-modes .mode-switch button {min-height:29px;font-size:12px;padding:5px 10px}
+  .atlas-page .prism-modes #spin {min-height:33px;font-size:12px}
+  .prism-modes .fourth-axis {font-size:12px}
+  .atlas-page .music-room .play-strip {gap:6px 8px;min-height:64px;padding:9px 0}
+  .note-reading {display:grid;gap:2px}
+  .note-reading strong {font-size:22px}
+  .note-reading span {font-size:12px}
+  .play-actions {gap:3px}
+  .atlas-page .music-room button.step-button,.atlas-page .music-room button.listen-button {font-size:12px;min-height:38px;padding:7px 10px}
+  .atlas-page .lattice-room #tn {height:clamp(225px,calc(100svh - 297px),660px);margin:8px auto 3px}
+  .atlas-page .lattice-room .play-strip {justify-content:space-between}
+  .atlas-page .lattice-room .scene-visual .tuning-bank {position:static;flex-wrap:wrap;padding:5px 0 10px}
+  .atlas-page .scene-visual .tuning-bank h2 {font-size:12px}
+  .atlas-page #tunings button {min-width:32px;min-height:34px}
+  .focus-mode .music-room canvas:is(#space,#tn) {height:clamp(220px,calc(100svh - 225px),830px)}
+}
+@media (max-height:490px) and (orientation:landscape) {
+  .atlas-page .music-room .scene-copy {padding-top:6px}
+  .atlas-page .music-room .scene-intro h1 {font-size:24px}
+  .atlas-page .music-room .scene-intro p {font-size:12px}
+  .atlas-page .music-room canvas:is(#space,#tn) {height:clamp(135px,calc(100svh - 206px),300px)}
+  .atlas-page .music-room .play-strip {min-height:43px;padding:5px 0}
+  .atlas-page .prism-room .prism-modes {top:4px}
+  .focus-mode .music-room canvas:is(#space,#tn) {height:calc(100svh - 137px)}
+}
+
+/* Project the opening tesseract directly into the landing scene. */
+.atlas-page .flight-landing {
+  background:radial-gradient(ellipse at 67% 50%,#18373c 0%,#101f29 25%,transparent 63%),#080e14;
+}
+.atlas-page .flight-stage {
+  position:relative;
+  display:grid;
+  grid-template:1fr / 1fr;
+  min-height:0;
+  padding:0;
+  gap:0;
+  isolation:isolate;
+}
+.atlas-page .flight-figure {
+  grid-area:1 / 1;
+  align-self:stretch;
+  width:100%;
+}
+.atlas-page #flight-object {height:clamp(400px,calc(100svh - 188px),950px)}
+.atlas-page .flight-copy {
+  grid-area:1 / 1;
+  z-index:1;
+  align-self:center;
+  justify-self:start;
+  width:min(38%,570px);
+  pointer-events:none;
+}
+.atlas-page .flight-copy h1 {font-size:clamp(55px,6.8vw,118px)}
+.atlas-page .flight-copy p {font-size:clamp(15px,1.35vw,21px);max-width:30ch}
+.atlas-page .flight-copy .flight-actions {pointer-events:auto;width:fit-content}
+.atlas-page .flight-figure figcaption {
+  border:0;
+  justify-content:flex-end;
+  gap:12px;
+  min-height:40px;
+  padding:3px 0 8px;
+}
+@media (max-width:780px) {
+  .atlas-page .flight-landing {background:radial-gradient(ellipse at 48% 48%,#18343a,transparent 65%),#080e14}
+  .atlas-page .flight-stage {grid-template:auto auto auto auto auto / minmax(0,1fr);padding:17px 0 16px}
+  .atlas-page .flight-copy {display:contents}
+  .atlas-page .flight-copy h1 {grid-row:1;font-size:clamp(36px,7.4vw,60px);max-width:none}
+  .atlas-page .flight-copy h1 br {display:none}
+  .atlas-page .flight-figure {grid-row:2;grid-column:1}
+  .atlas-page #flight-object {height:clamp(230px,calc(100svh - 315px),560px)}
+  .atlas-page .flight-figure figcaption {min-height:34px;padding:0 0 6px}
+  .atlas-page .flight-copy p {grid-row:3;margin:4px 0 0;max-width:43ch;font-size:15px}
+  .atlas-page .flight-copy .flight-actions {grid-row:4;gap:16px;margin:12px 0 0}
+  .atlas-page .flight-copy .flight-notice {grid-row:5}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .atlas-page .flight-stage {display:grid;grid-template:1fr / 1fr;min-height:0;padding:0}
+  .atlas-page .flight-figure {grid-area:1 / 1}
+  .atlas-page #flight-object {height:clamp(165px,calc(100svh - 150px),360px)}
+  .atlas-page .flight-copy {display:block;grid-area:1 / 1;width:42%}
+  .atlas-page .flight-copy h1 {font-size:clamp(28px,4.8vw,45px)}
+  .atlas-page .flight-copy p {font-size:12px;line-height:1.3;margin:5px 0}
+  .atlas-page .flight-copy .flight-actions {margin:6px 0;gap:10px}
+  .atlas-page .flight-figure figcaption {min-height:28px}
+}

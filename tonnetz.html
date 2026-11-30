@@ -57,18 +57,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 </nav>
 <div class="view-deck">
 <section class="instrument-view" data-view="lattice" data-alias="tn periods" aria-label="Lattice">
-<div class="scene-stage ">
+<div class="scene-stage music-room lattice-room">
 <div class="scene-copy">
 <div class="scene-intro">
-<h1>Tonnetz</h1><p>Follow a fifth across the lattice. A return to the same pitch outlines the cell that repeats.</p>
+<h1>Tonnetz</h1><p>Tap a note. Its repeats light up across the lattice.</p>
 </div>
 </div>
 <div class="scene-visual">
 <figure class="instrument-figure">
-<canvas id="tn" aria-label="Triangular pitch grid with its repeat cell">
+<canvas id="tn" tabindex="0" aria-label="Playable pitch lattice. Left and right move by fifths, up and down by major thirds. Enter plays the selected pitch.">
 </canvas>
-<div id="periods" class="periods">
-</div>
+<figcaption class="play-strip">
+  <div class="note-reading" id="pitch-reading" aria-live="polite" aria-atomic="true"><strong id="pitch-title">C</strong><span id="pitch-frequency">261.6 Hz</span></div>
+  <div class="play-actions"><button id="play-pitch" class="listen-button" type="button"><i aria-hidden="true"></i>Play pitch</button></div>
+</figcaption>
 </figure>
 </div>
 </div>
@@ -92,14 +94,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 </section>
 </div>
 <div class="tuning-bank">
-<h2 id="choose-tuning">Divisions of the octave</h2>
+<h2 id="choose-tuning">Notes per octave</h2>
 <div id="tunings" role="group" aria-labelledby="choose-tuning">
-</div><p id="tuning-reading" aria-live="polite"></p>
+</div>
 </div>
 <div class="view-notes" data-notes-for="lattice">
 <details class="fold">
 <summary>Read this view</summary>
-<div class="fold-body"><p><b>The repeat cell.</b> Gold dots are the starting pitch class. Teal and rose edges trace two independent routes back to it. The grid shows note names in 12-tone tuning and step numbers in the others.</p>
+<div class="fold-body"><p id="tuning-reading"></p><div id="periods" class="periods"></div>
+<p>Tap a note to hear its pitch above middle C. Matching rings show every visible copy. On a keyboard, use left and right for fifths, up and down for major thirds, and Enter to play.</p><p><b>The repeat cell.</b> Gold dots mark the starting pitch class. Teal and rose edges trace two independent routes back to it. The grid shows note names in 12-tone tuning and step numbers in the others.</p>
 </div>
 </details>
 </div>
@@ -148,7 +151,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   const root3 = Math.sqrt(3);
   const names = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
   let tuning = data.presets.find(row => row.n===12);
-  let hitPoints = [];
+  let hitPoints = [], gridNotes = [], gridRadius = 0, selectedPitch = 0;
+  function pitchLabel(){return tuning.n===12?names[selectedPitch]:'Step '+selectedPitch;}
+  function pitchRatio(){return 2**(selectedPitch/tuning.n);}
+  function updatePitch(){
+    get('pitch-title').textContent=pitchLabel();
+    get('pitch-frequency').textContent=(261.63*pitchRatio()).toFixed(1)+' Hz';
+  }
   const coord = ([a,b]) => [a+.5*b,root3/2*b];
   const signed = x => (x<0?'−':'+')+Math.abs(x).toFixed(1);
   function fit(canvas) {
@@ -160,6 +169,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   }
   function drawGrid() {
     const {ctx,w,h}=fit(get('tn'));
+    if(w<2||h<2)return;
     const [v1,v2]=tuning.periods.map(p=>p.v);
     const corners=[[0,0],v1,[v1[0]+v2[0],v1[1]+v2[1]],v2].map(coord);
     const xs=corners.map(v=>v[0]), ys=corners.map(v=>v[1]);
@@ -183,14 +193,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
         if(p[0]>=7&&p[0]<=w-7&&p[1]>=7&&p[1]<=h-7)nodes.push([p,mod(a*tuning.f+b*tuning.t,tuning.n)]);
       }
     }
-    ctx.lineWidth=1;ctx.strokeStyle='rgba(222,214,255,.2)';ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(131,181,183,.26)';ctx.stroke();
+    gridNotes=nodes;gridRadius=Math.max(10,Math.min(scale*.46,32));
     for(const [v,color] of [[v1,'#62d6c4'],[v2,'#f0828f']]){
       ctx.beginPath();ctx.moveTo(...pixel(0,0));ctx.lineTo(...node(...v));ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
     }
     ctx.font='600 '+Math.max(8,Math.min(16,scale*.30))+'px Atlas, "Atlas Symbols", system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
     for(const [[x,y],pc] of nodes){
-      ctx.beginPath();ctx.arc(x,y,Math.max(5,scale*.22),0,2*Math.PI);
+      const radius=Math.max(5,Math.min(24,scale*.22));
+      if(pc===selectedPitch){
+        ctx.beginPath();ctx.arc(x,y,radius+3.5,0,2*Math.PI);
+        ctx.strokeStyle='#9ae8dc';ctx.lineWidth=1.6;ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);
       ctx.fillStyle=pc===0?'#f2c14e':'#171b28';ctx.fill();ctx.lineWidth=.8;
       ctx.strokeStyle=pc===0?'#f2c14e':'#696b7d';ctx.stroke();
       ctx.fillStyle=pc===0?'#07080d':'#eeeef2';ctx.fillText(tuning.n===12?names[pc]:pc,x,y);
@@ -198,6 +214,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   }
   function drawMap() {
     const {ctx,w,h}=fit(get('mp'));
+    if(w<2||h<2)return;
     const scale=Math.min(w/2.38,(h-28)/2.22), floor=h-11;
     const p=([x,y])=>[w*.5+x*scale,floor-y*scale];
     // Draw images of the actual modular triangle edges under determinant-one matrices.
@@ -261,7 +278,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   }
   function draw(){drawGrid();drawMap();}
   function select(n){
+    if(n!==tuning.n)selectedPitch=0;
     tuning=data.presets.find(row=>row.n===n);
+    updatePitch();
     for(const button of get('tunings').children)button.setAttribute('aria-pressed',String(Number(button.value)===n));
     get('tuning-reading').textContent=n+'-tone tuning · '+n+' pitch classes per repeat cell · Fifth '+tuning.f+' steps · Major third '+tuning.t+' steps.';
     get('periods').replaceChildren(...tuning.periods.map((period,index)=>{
@@ -282,7 +301,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   }
   for(const row of data.presets){
     const button=document.createElement('button');button.type='button';button.value=row.n;
-    button.textContent=row.n+'-tone';button.onclick=()=>select(row.n);get('tunings').append(button);
+    button.textContent=String(row.n);button.setAttribute('aria-label',row.n+'-tone');button.onclick=()=>select(row.n);get('tunings').append(button);
   }
   get('mp').addEventListener('click',event=>{
     const rect=event.currentTarget.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
@@ -290,27 +309,55 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
     if(near&&near[0]<=14)select(near[1]);
   });
   let audio,voice,request=0;
-  async function hear(just){
-    const token=++request,intervals=just?[1.5,1.25]:[2**(tuning.f/tuning.n),2**(tuning.t/tuning.n)];
-    const title=just?'Just reference':tuning.n+'-tone tuning';
+  async function sound(groups,message){
+    const token=++request;
     try{
       audio??=new (window.AudioContext||window.webkitAudioContext)();
       await audio.resume();if(token!==request)return;
       if(voice)voice.gain.setTargetAtTime(0,audio.currentTime,.008);
       const bus=audio.createGain();bus.connect(audio.destination);voice=bus;
-      const now=audio.currentTime+.02;let remaining=4;
-      intervals.forEach((ratio,index)=>{
+      const now=audio.currentTime+.02;
+      let remaining=groups.reduce((total,group)=>total+group.length,0);
+      for(const [index,group] of groups.entries()){
         const start=now+index*.75;
-        for(const hz of [261.63,261.63*ratio]){
-          const osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.value=hz;
-          gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.07,start+.025);gain.gain.exponentialRampToValueAtTime(.00005,start+.62);
+        for(const ratio of group){
+          const osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.value=261.63*ratio;
+          gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.075,start+.025);gain.gain.exponentialRampToValueAtTime(.00005,start+.62);
           osc.connect(gain).connect(bus);osc.start(start);osc.stop(start+.64);
           osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();if(voice===bus){voice=null;get('listen-state').textContent='';}}};
         }
-      });
-      get('listen-state').textContent=title+' · fifth, then third';
-    }catch{if(token===request)get('listen-state').textContent='Audio is unavailable in this browser.';}
+      }
+      get('listen-state').textContent=message;
+    }catch{
+      if(token===request){
+        if(message)get('listen-state').textContent='Audio is unavailable in this browser.';
+        else get('pitch-frequency').textContent='Audio is unavailable in this browser.';
+      }
+    }
   }
+  function hear(just){
+    const intervals=just?[1.5,1.25]:[2**(tuning.f/tuning.n),2**(tuning.t/tuning.n)];
+    const title=just?'Just reference':tuning.n+'-tone tuning';
+    sound(intervals.map(ratio=>[1,ratio]),title+' · fifth, then third');
+  }
+  function choosePitch(pc){
+    selectedPitch=mod(pc,tuning.n);
+    updatePitch();drawGrid();sound([[pitchRatio()]],'');
+  }
+  get('tn').addEventListener('click',event=>{
+    const box=event.currentTarget.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+    let best=null,nearest=gridRadius;
+    for(const [[px,py],pc] of gridNotes){
+      const distance=Math.hypot(x-px,y-py);
+      if(distance<=nearest){nearest=distance;best=pc;}
+    }
+    if(best!==null)choosePitch(best);
+  });
+  get('tn').addEventListener('keydown',e=>{
+    const steps={ArrowLeft:-tuning.f,ArrowRight:tuning.f,ArrowUp:tuning.t,ArrowDown:-tuning.t,Enter:0,' ':0};
+    if(Object.hasOwn(steps,e.key)){e.preventDefault();if(!e.repeat)choosePitch(selectedPitch+steps[e.key]);}
+  });
+  get('play-pitch').onclick=()=>choosePitch(selectedPitch);
   get('hear-tuning').onclick=()=>hear(false);get('hear-just').onclick=()=>hear(true);
   addEventListener('resize',draw);select(12);
 })();

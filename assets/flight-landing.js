@@ -8,25 +8,32 @@
     const verts=Array.from({length:16},(_,n)=>Array.from({length:4},(_,k)=>(n>>k&1)?1:-1));
     const edges=[];
     for(let n=0;n<16;n++)for(let a=0;a<4;a++)if(!(n&(1<<a)))edges.push([n,n|(1<<a),a]);
-    function point([x,y,z,v]){
+    function project([x,y,z,v]){
       const cw=Math.cos(phase),sw=Math.sin(phase),cx=Math.cos(yaw),sx=Math.sin(yaw),
         cp=Math.cos(pitch),sp=Math.sin(pitch),xw=x*cw-v*sw,vw=x*sw+v*cw;
       const four=3.85/(3.85-vw),xx=xw*four,yy=y*four,zz=z*four;
       const az=zz*cx-xx*sx,ax=xx*cx+zz*sx,ay=yy*cp-az*sp,depth=yy*sp+az*cp;
-      const scale=Math.min(w*.197,h*.214)*3.9/(4.75-depth);
-      return [w*.5+ax*scale,h*.49-ay*scale,depth,vw];
+      const perspective=3.9/(4.75-depth);
+      return [ax*perspective,-ay*perspective,depth,vw];
     }
     function line(a,b,color,width){
       ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
     }
     function paint(){
       ctx.clearRect(0,0,w,h);
-      const mid=verts.slice(0,8).map(v=>v.slice());
+      const projected=verts.map(project);
+      const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      const wide=w>=720, viewportWidth=w*(wide ? .63 : .92);
+      const scale=Math.min(viewportWidth/(right-left),h*.84/(bottom-top));
+      const cx=w*(wide ? .666 : .5),cy=h*.49,mx=(left+right)/2,my=(top+bottom)/2;
+      function screen([x,y,z,v]){return [cx+(x-mx)*scale,cy+(y-my)*scale,z,v];}
+      const mid=verts.slice(0,8);
       for(let j=1;j<8;j++){
-        const slice=mid.map(v=>point([v[0],v[1],v[2],-1+j/4]));
+        const slice=mid.map(v=>screen(project([v[0],v[1],v[2],-1+j/4])));
         for(const [a,b,axis] of edges)if(a<8&&b<8)line(slice[a],slice[b],axis===1?'rgba(69,175,170,.37)':'rgba(66,135,146,.22)',.85);
       }
-      const p=verts.map(point);
+      const p=projected.map(screen);
       for(const [a,b,axis] of edges.slice().sort((a,b)=>p[a[0]][2]+p[a[1]][2]-p[b[0]][2]-p[b[1]][2])){
         const color=axis===3?'rgba(247,179,108,.85)':p[a][3]+p[b][3]>0?'#9fe9db':'#3f9298';
         line(p[a],p[b],color,axis===3?1.5:1.7);
@@ -72,7 +79,7 @@
             e('a',{id:'collection-guide',href:'research/index.html'},'Explore the collection')),
           notice&&e('p',{className:'flight-notice',role:'status'},notice)),
         e('figure',{className:'flight-figure'},e('canvas',{ref:canvas,id:'flight-object',tabIndex:0,'aria-label':'Rotating four-dimensional lattice. Drag or use arrow keys to turn it.'}),
-          e('figcaption',null,e('span',null,'Tesseract · 4D projection'),e('button',{type:'button'},'Pause rotation')))),
+          e('figcaption',null,e('span',null,'Drag to rotate'),e('button',{type:'button'},'Pause rotation')))),
       e('details',{className:'flight-help'},e('summary',null,'Flight controls'),
         e('div',null,e('p',null,isTouch?'Drag to steer. Hold Boost to speed up.':'Point to steer or use the arrow keys. Shift boosts. Space charges the rift drive.'),
           isTouch&&tiltAvailable&&e('label',null,e('input',{type:'checkbox',checked:tilt,onChange:ev=>setTilt(ev.target.checked)}),' Enable tilt in manual flight'),
