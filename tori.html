@@ -62,14 +62,14 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 #kbtns button{height:28px;padding:0 9px;font-size:12px}#kbtns button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 #force-lab{margin:18px 0}#force-lab a{color:var(--gold)}#force-lab label{display:inline-flex;align-items:center;gap:8px}#probe-step{width:min(30vw,155px)}
 #energy-profile{width:min(100%,640px);height:auto;align-self:center}#immerse-status:empty{display:none}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script><style>.torus-entrances{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}.torus-flight{color:#bde2d9;text-underline-offset:4px;font:550 15px/1.4 var(--ui),sans-serif}</style>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script>
 </head>
 <body>
-<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
 <summary>Explore <span aria-hidden="true"></span>
 </summary>
-<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html" aria-current="page">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+<nav aria-label="Explore the collection"><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html" aria-current="page">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
 </nav>
 </details>
 </header>
@@ -83,7 +83,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 <div class="scene-stage ">
 <div class="scene-copy">
 <div class="scene-intro">
-<h1>Space of Tori</h1><p>Move the point to reshape a torus, or step inside the repeating geometry.</p><div class="torus-entrances"><button id="immerse" type="button" class="scene-primary">Immerse</button><a class="torus-flight" href="index.html?world=space-of-tori">Enter flight ↗</a></div>
+<h1>Space of Tori</h1><p>Move the point to reshape a torus, or step inside the repeating geometry.</p><button id="immerse" type="button" class="scene-primary">Immerse</button>
 <div class="layer-links"><button type="button" data-layer="kzatlas">Atlas</button><button type="button" data-layer="kzforce">Force</button><button type="button" data-layer="kzspecb">Notes &amp; echoes</button>
 </div><span class="stat" id="immerse-status" role="status"></span>
 </div>

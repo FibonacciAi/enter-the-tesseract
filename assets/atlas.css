@@ -45,7 +45,7 @@
 .scene-visual::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 49% 48%,#10232a85,transparent 69%);pointer-events:none}
 .atlas-page .scene-stage canvas:is(#space,#tri,#clock,#tn,#mp,#hp,#half-turn-map,#curvature-plot){height:clamp(290px,48svh,570px);width:100%;aspect-ratio:auto}
 .atlas-page .scene-stage canvas:is(#tri,#clock){max-width:650px;margin-inline:auto}
-.atlas-page :is(.scene-stage,.workbench,.scene-dock) button:not(.scene-primary),.atlas-page .scene-key button,.atlas-page .flight-figure button,.atlas-page .sensor-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;font:500 13px/1.2 var(--ui);border:1px solid #35464c;border-radius:3px;background:#121c22;color:#d7e2e1;padding:7px 11px;cursor:pointer}
+.atlas-page :is(.scene-stage,.workbench,.scene-dock) button:not(.scene-primary),.atlas-page .scene-key button,.atlas-page .flight-figure button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;font:500 13px/1.2 var(--ui);border:1px solid #35464c;border-radius:3px;background:#121c22;color:#d7e2e1;padding:7px 11px;cursor:pointer}
 .atlas-page :is(.scene-stage,.workbench,.scene-dock) button[aria-pressed="true"],.atlas-page #tunings button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:#22231f}
 .atlas-page :is(.scene-stage,.workbench,.scene-dock) button:hover,.atlas-page .flight-figure button:hover{border-color:var(--mint);color:#f3faf7}
 .atlas-page button:disabled{opacity:.52;cursor:default}

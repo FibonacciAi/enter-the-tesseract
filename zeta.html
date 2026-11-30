@@ -2,7 +2,6 @@
 <html lang="en" class="atlas-page page-zeta">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="assets/zeta-zeros.js"></script>
-<script>window.HEAD_MODELS=["mediapipe/face_landmarker.task","https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"];</script>
 <title>Critical Line Deep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -17,8 +16,6 @@ body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov{touch-action:none;cursor:crosshair}
 .hud{position:fixed;pointer-events:none;font-family:var(--mono)}
-#hv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
-#toast{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);padding:8px 12px;border-radius:10px;background:rgba(10,12,20,.82);border:1px solid var(--line);font-size:12px;max-width:min(360px,calc(100vw - 32px));text-align:center;opacity:0;transition:opacity .3s}#toast.on{opacity:1}
 .panel{background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #head{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));padding:10px 14px;max-width:min(430px,calc(100vw - 130px))}
 #head h1{font:700 19px/1.1 var(--display);margin:0;letter-spacing:-.01em}
@@ -86,14 +83,14 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 @media (max-width:900px){#btns{justify-content:flex-start}#ctl #read{flex:none}#btns button,#btns input{height:30px;padding:0 9px}#btns input{width:96px}.sep{display:none}}
 #head a,#err a{pointer-events:auto;color:var(--gold)}
 #err{background:#080a10;z-index:5}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script><style>#btns .zeta-flight{color:#ffce91;border-color:#967442;background:#30281e;text-decoration:none;white-space:nowrap}</style>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script>
 </head>
 <body>
-<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
 <summary>Explore <span aria-hidden="true"></span>
 </summary>
-<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html" aria-current="page">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+<nav aria-label="Explore the collection"><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html" aria-current="page">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
 </nav>
 </details>
 </header>
@@ -117,17 +114,15 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 <div class="hud panel" id="ctl">
   <div id="read" aria-live="off">
 </div>
-  <div id="btns"><a class="lnk zeta-flight" href="index.html?world=critical-line">Enter flight ↗</a><button id="fly" aria-pressed="false">Fly up</button><button id="d3" aria-pressed="false">3D</button><button id="d4" aria-pressed="false">4D</button><input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t"><button id="go">Go</button><a id="portrait-link" class="lnk" href="portraits.html">Portraits · #1–10</a>
+  <div id="btns"><button id="fly" aria-pressed="false">Fly up</button><button id="d3" aria-pressed="false">3D</button><button id="d4" aria-pressed="false">4D</button><input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t"><button id="go">Go</button><a id="portrait-link" class="lnk" href="portraits.html">Portraits · #1–10</a>
 <details class="scene-tools ">
 <summary>Controls</summary>
-<div class="tool-pop"><button id="mode" aria-label="Change colouring">Phase</button><button id="cam" aria-pressed="false">Close-up</button><button id="warp" title="Jump to the next power of ten">Warp ×10</button><button id="son" aria-pressed="false">Primes</button><button id="gap" aria-pressed="false">Gaps</button><button id="snd" aria-pressed="false">Sound</button><button id="hd" aria-pressed="false" hidden>Sensor</button><button id="home">Reset</button><a id="tori" class="lnk" href="tori.html" title="Explore the echoes of the zeros on the space of tori">Space of tori</a>
+<div class="tool-pop"><button id="mode" aria-label="Change colouring">Phase</button><button id="cam" aria-pressed="false">Close-up</button><button id="warp" title="Jump to the next power of ten">Warp ×10</button><button id="son" aria-pressed="false">Primes</button><button id="gap" aria-pressed="false">Gaps</button><button id="snd" aria-pressed="false">Sound</button><button id="home">Reset</button><a id="tori" class="lnk" href="tori.html" title="Explore the echoes of the zeros on the space of tori">Space of tori</a>
 </div>
 </details>
 </div>
 </div>
 <div class="hud" id="why" role="status">
-</div><video id="hv" playsinline muted aria-hidden="true"></video>
-<div class="hud" id="toast" role="status" aria-live="polite">
 </div>
 <div id="err">
 <div>This view requires WebGL 2.<br><a id="portrait-fallback" href="portraits.html">Open the portrait viewer</a>
@@ -608,7 +603,9 @@ function setFly(v){flying=v;flyB.setAttribute("aria-pressed",String(v));flyB.tex
 flyB.addEventListener("click",function(){setFly(!flying);});
 document.getElementById("warp").addEventListener("click",function(){var targets=[100,1000,1e4,1e5,1e6-200],nt=20;for(var i=0;i<targets.length;i++)if(targets[i]>view.y-bandOff()*view.s+1){nt=targets[i];break;}
   view.x=0.5;if(nt>HI)view.s=Math.min(view.s,10/W*2.2);centreOn(nt);clampView();bump();});
-document.getElementById("mode").addEventListener("click",function(){mode=(mode+1)%3;this.textContent=MODES[mode];dirty=true;});
+const colouringButton=document.getElementById("mode");
+function setColouring(value){mode=value;colouringButton.textContent=MODES[mode];dirty=true;}
+colouringButton.addEventListener("click",()=>setColouring((mode+1)%MODES.length));
 var d3B=document.getElementById("d3");
 var v2=null;function enter3(){if(!v2)v2={x:view.x,s:view.s};}function leave3(){if(v2){view.x=v2.x;view.s=v2.s;v2=null;clampView();}}
 d3B.addEventListener("click",function(){if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3&&W*view.s>40){view.s=40/W;clampView();}bump();});
@@ -649,66 +646,6 @@ function frame(now){sndFrame(now);var dt=Math.min(0.05,(now-prev)/1000);prev=now
   if(dirty||(!moving&&!settled)){render(now);dirty=false;settled=!moving;}
   requestAnimationFrame(frame);}
 
-/* ---------- head control (spatial control, after Enter the Tesseract) ---------- */
-(function(){
-  var hdB=document.getElementById("hd"),vid=document.getElementById("hv"),toast=document.getElementById("toast"),tt=0;
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
-  hdB.hidden=false;
-  var VER="0.10.21",LIB=window.HEAD_LIB||"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+VER+"/vision_bundle.mjs",
-      WASM=window.HEAD_WASM||"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+VER+"/wasm",
-      MODELS=window.HEAD_MODELS||["https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task","https://fibonacciai.github.io/enter-the-tesseract/mediapipe/face_landmarker.task"];
-  var on=false,stream=null,fl=null,raf=0,lastT=-1,neutral=null,acc=[],sm=null,flip=1,base=null,lastFace=0,prevNow=0;
-  function say(t,ms){toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("on");},ms||2600);}
-  function rebase(){base={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,a:rot4.a,s:view.s};neutral=null;acc=[];sm=null;say("Sensor on · hold still…",1500);}
-  function pose(d){ // facial transformation matrix, column-major
-    var fx=d[8],fy=d[9],fz=d[10],rx=d[0],ry=d[1];
-    return {yaw:Math.atan2(fx,fz),pitch:Math.asin(Math.max(-1,Math.min(1,fy))),roll:Math.atan2(ry,rx),z:-d[14]};}
-  function dead(v,w){return Math.abs(v)<w?0:v-Math.sign(v)*w;}
-  function apply(p,now){
-    if(!neutral){acc.push(p);if(acc.length<12)return;var n={yaw:0,pitch:0,roll:0,z:0};acc.forEach(function(q){n.yaw+=q.yaw/acc.length;n.pitch+=q.pitch/acc.length;n.roll+=q.roll/acc.length;n.z+=q.z/acc.length;});neutral=n;say("Locked on · turn, nod, lean"+(d4?", tilt your head":""));return;}
-    var t={yaw:p.yaw-neutral.yaw,pitch:p.pitch-neutral.pitch,roll:p.roll-neutral.roll,z:p.z-neutral.z};
-    if(!sm)sm=t;else{for(var k in t)sm[k]+=0.3*(t[k]-sm[k]);}
-    var dt=Math.min(0.05,(now-(prevNow||now))/1000);prevNow=now;
-    var dy=dead(sm.yaw,0.025)*flip,dp=dead(sm.pitch,0.025),dr=dead(sm.roll,0.03),dz=dead(sm.z,0.6);
-    if(d3){cam.yaw=base.yaw-1.8*dy;cam.pitch=Math.min(1.45,Math.max(0.1,base.pitch+1.4*dp));cam.dist=Math.min(8,Math.max(0.9,base.dist*Math.exp(dz/18)));
-      if(d4){rot4.a=base.a+1.6*dr;var a=((rot4.a%Math.PI)+Math.PI)%Math.PI;document.getElementById("r1").value=Math.round(a/Math.PI*1000);}}
-    else{view.s=base.s*Math.exp(dz/12);view.x-=dy*dt*W*view.s*0.9;view.y+=dp*dt*H*view.s*0.9;clampView();}
-    bump();}
-  function loop(){if(!on)return;raf=requestAnimationFrame(loop);if(!fl||vid.readyState<2)return;var now=performance.now();if(vid.currentTime===lastT)return;lastT=vid.currentTime;
-    var r;try{r=fl.detectForVideo(vid,now);}catch(e){return;}
-    var M=r&&r.facialTransformationMatrixes&&r.facialTransformationMatrixes[0];
-    if(M){lastFace=now;apply(pose(M.data),now);}else if(now-lastFace>800){if(sm||lastFace===0){say("Sensor lost you · look at the screen",2000);lastFace=now;}sm=null;prevNow=0;}}
-  async function make(mp,fs,model,delegate){return mp.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate:delegate},runningMode:"VIDEO",numFaces:1,outputFacialTransformationMatrixes:true});}
-  async function start(){
-    on=true;hdB.setAttribute("aria-pressed","true");say("Starting sensor…");
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});}
-    catch(e){say("The sensor isn't available in this view. Open fibonacciai.github.io/enter-the-tesseract/zeta.html in your browser.",6000);on=false;hdB.setAttribute("aria-pressed","false");return;}
-    vid.srcObject=stream;try{await vid.play();}catch(e){}
-    say("Starting sensor…");
-    try{var mp=await import(LIB);var fs=await mp.FilesetResolver.forVisionTasks(WASM);
-      for(var i=0;i<MODELS.length&&!fl;i++){for(var dl of ["GPU","CPU"]){try{fl=await make(mp,fs,MODELS[i],dl);break;}catch(e){}}}
-      if(!fl)throw new Error("model");}
-    catch(e){say("The sensor couldn't start here.",4000);stop(true);return;}
-    if(!on){fl.close();fl=null;return;}
-    rebase();loop();}
-  function stop(keepMsg){on=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}vid.srcObject=null;if(fl){try{fl.close();}catch(e){}fl=null;}
-    hdB.setAttribute("aria-pressed","false");if(!keepMsg)say("Sensor off",1200);}
-  var FIB="https://fibonacciai.github.io/enter-the-tesseract/zeta.html",hosted=location.hostname==="fibonacciai.github.io"||location.hostname==="localhost"||!!window.HEAD_LIB;
-  function fibURL(){return FIB+"?x="+view.x.toFixed(4)+"&y="+view.y.toPrecision(10)+"&s="+view.s.toPrecision(4)+"&d="+(d4?4:d3?3:2)+"&m="+mode+"&sensor=1";}
-  if(!hosted){ // inside a viewer: Sensor is a plain link to the hosted copy, carrying the current view
-    var ln=document.createElement("a");ln.id="hd";ln.className="lnk";ln.textContent="Sensor";ln.target="_blank";ln.rel="noopener";ln.href=FIB;
-    function upd(){ln.href=fibURL();}["pointerdown","touchstart","mouseenter","focus"].forEach(function(ev){ln.addEventListener(ev,upd,{passive:true});});
-    hdB.replaceWith(ln);hdB=ln;
-  }else hdB.addEventListener("click",function(){if(on)stop();else start();});
-  (function(){var q=new URLSearchParams(location.search);if(!q.has("y"))return;
-    var x=parseFloat(q.get("x")),y=parseFloat(q.get("y")),sc=parseFloat(q.get("s")),d=q.get("d"),m=parseInt(q.get("m"),10);
-    setTimeout(function(){if(isFinite(x)&&isFinite(y)&&isFinite(sc)){view.x=x;view.y=y;view.s=sc;clampView();}
-      if(m>=0&&m<3&&m!==mode){for(var k=0;k<3&&mode!==m;k++)document.getElementById("mode").click();}
-      if(d==="3"||d==="4"){if(!d3)d3B.click();if(d==="4"&&!d4)d4B.click();}
-      bump();if(q.get("sensor")==="1")say("Tap Sensor to start",4000);},60);})();
-  d3B.addEventListener("click",function(){if(on&&fl)rebase();});d4B.addEventListener("click",function(){if(on&&fl)rebase();});
-  window.__head={feed:function(d,now){if(!base)rebase();apply(pose(d),now||performance.now());},rebase:rebase};
-})();
 (function(){var moved=false;["pointerdown","wheel","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,function(){moved=true;},{passive:true,once:true});});
   if(!requestedZero&&!/[?&]y=/.test(location.search))setTimeout(function(){if(!moved){home();clampView();}},250);})();
 /* keep the HUD out of the way: fade after 4 s idle, H hides it all, i shows the description */
@@ -742,7 +679,19 @@ window.__snd={voices:function(){return Object.keys(SZ.voices).map(function(k){re
 window.__crit={view:view,cam:cam,logzeta:logzeta,set:function(x,y,s){view.x=x;view.y=y;view.s=s;clampView();dirty=true;render(performance.now()+1e4);},
   draw:function(){render(performance.now()+1e4);},toggle:function(name){document.getElementById(name).click();render(performance.now()+1e4);}};
 resize();home();clampView();
-if(requestedZero&&!new URLSearchParams(location.search).has("y")){
+const savedView=new URLSearchParams(location.search);
+if(savedView.has("y")){
+  const x=parseFloat(savedView.get("x")), y=parseFloat(savedView.get("y")), scale=parseFloat(savedView.get("s"));
+  if(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(scale)){
+    view.x=x;view.y=y;view.s=scale;clampView();
+  }
+  const colouring=Number.parseInt(savedView.get("m"),10);
+  if(colouring>=0&&colouring<MODES.length)setColouring(colouring);
+  const dimension=savedView.get("d");
+  if(dimension==="3"||dimension==="4")d3B.click();
+  if(dimension==="4")d4B.click();
+  bump();
+} else if(requestedZero){
   document.getElementById("zn").value="#"+requestedZero;
   go();
 }
