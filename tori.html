@@ -316,7 +316,11 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
     <div id="kzbtns">
       <button id="kzdive" type="button" class="entry-primary">Dive to a cusp</button>
       <div class="dive-dimensions" role="group" aria-label="Projection"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button></div>
-      <details class="scene-tools"><summary>More</summary><div class="tool-pop"><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button></div>
+      <details class="scene-tools"><summary>More</summary><div class="tool-pop">
+        <label id="surface-sizing" for="surface-size" hidden>Surface size <span id="surface-size-value" aria-hidden="true">100%</span>
+          <input id="surface-size" type="range" min="65" max="150" step="5" value="100" aria-valuetext="100%">
+        </label>
+        <button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button></div>
 </details><button id="kzx" type="button">Exit</button>
 </div>
   </div>
@@ -704,36 +708,92 @@ function lookAt(e,c,u){var z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],zl=Math.hypot(z[0],
 function R4(){var ca=Math.cos(rot4.a),sa=Math.sin(rot4.a),cb=Math.cos(rot4.b),sb=Math.sin(rot4.b);
   var A=[[1,0,0,0],[0,1,0,0],[0,0,ca,-sa],[0,0,sa,ca]],B=[[cb,0,0,-sb],[0,1,0,0],[0,0,1,0],[sb,0,0,cb]],M=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
   for(var i=0;i<4;i++)for(var j=0;j<4;j++)for(var k=0;k<4;k++)M[i][j]+=B[i][k]*A[k][j];var f=[];for(var c=0;c<4;c++)for(var r=0;r<4;r++)f.push(M[r][c]);return f;}
+const diveToolbar=document.getElementById('kzbar'), rotationStrip=document.getElementById('kz4');
+const surfaceSize=document.getElementById('surface-size');
+function updateSurfaceSize() {
+  const value=surfaceSize.value+'%';
+  surfaceSize.setAttribute('aria-valuetext',value);
+  document.getElementById('surface-size-value').textContent=value;
+  dirty=true;
+}
+surfaceSize.addEventListener('input',updateSurfaceSize);
+let stageHeight=1, meshColumns=0, meshRows=0, meshVertices, meshIndices;
+function fitDiveStage() {
+  if(kz.hidden || !H)return;
+  const barTop=diveToolbar.getBoundingClientRect().top;
+  if(!rotationStrip.hidden)rotationStrip.style.bottom=(H-barTop)+'px';
+  const available=Math.max(1, Math.min(H, barTop-(rotationStrip.hidden?0:rotationStrip.offsetHeight)));
+  if(stageHeight!==available){stageHeight=available;dirty=true;}
+}
+const stageObserver=new ResizeObserver(fitDiveStage);
+stageObserver.observe(diveToolbar);
+stageObserver.observe(rotationStrip);
 function init3(){function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   P3=gl.createProgram();gl.attachShader(P3,sh(gl.VERTEX_SHADER,VS3));gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P3);if(!gl.getProgramParameter(P3,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P3));
   ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
-  var G=340,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
-  q=0;for(j=0;j<G;j++)for(i=0;i<G;i++){var a=j*(G+1)+i,b=a+1,c=a+G+1,d=c+1;gi[q++]=a;gi[q++]=b;gi[q++]=c;gi[q++]=b;gi[q++]=d;gi[q++]=c;}NI=gi.length;
-  vao=gl.createVertexArray();gl.bindVertexArray(vao);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,gv,gl.STATIC_DRAW);var lg=gl.getAttribLocation(P3,"g");gl.enableVertexAttribArray(lg);gl.vertexAttribPointer(lg,2,gl.FLOAT,false,0,0);
-  var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,gi,gl.STATIC_DRAW);gl.bindVertexArray(null);}
-function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0,dprw,dprh);gl.enable(gl.DEPTH_TEST);gl.clearColor(0.016,0.02,0.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(P3);gl.bindVertexArray(vao);var sw=Math.min(W*view.s,dim===4?4:6),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
-  var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];EYE=e;MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
-  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw,sh)/340);var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,1,sh/sw);
+  vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  meshVertices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,meshVertices);
+  const position=gl.getAttribLocation(P3,"g");
+  gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+  meshIndices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,meshIndices);
+  gl.bindVertexArray(null);
+}
+function fitSurfaceMesh(width,depth) {
+  // Keep about 340² cells and allocate samples in proportion to the domain axes.
+  const columns=16*Math.round(340*Math.sqrt(width/depth)/16);
+  if(columns===meshColumns)return;
+  meshColumns=columns;meshRows=Math.round(340*340/columns);
+  const stride=columns+1;
+  const positions=new Float32Array(stride*(meshRows+1)*2);
+  const triangles=new Uint32Array(columns*meshRows*6);
+  let vertex=0,element=0;
+  for(let row=0;row<=meshRows;row++){
+    for(let col=0;col<=columns;col++){
+      positions[vertex++]=col/columns;positions[vertex++]=row/meshRows;
+      if(row===meshRows || col===columns)continue;
+      const a=row*stride+col,b=a+1,c=a+stride,d=c+1;
+      triangles[element++]=a;triangles[element++]=b;triangles[element++]=c;
+      triangles[element++]=b;triangles[element++]=d;triangles[element++]=c;
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,meshVertices);gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,triangles,gl.STATIC_DRAW);
+  NI=triangles.length;
+}
+function draw3(){
+  if(!P3)init3();
+  const pixels=Math.max(1,Math.round(stageHeight*cv.height/H));
+  gl.viewport(0,cv.height-pixels,cv.width,pixels);
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(.016,.02,.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(P3);gl.bindVertexArray(vao);
+  // Sample farther left and right on wide screens, keeping the two shape axes at equal scale.
+  const width=Math.max(1,Math.min(2.1,W/H/1.18)),depth=Math.max(.7,Math.min(1.4,H/W));
+  const span=Math.min(W*view.s,dim===4?4:6),sw=span*width,sh=span*depth;
+  fitSurfaceMesh(width,depth);
+  const focal=Math.min(W*2.35,stageHeight*(dim===4?1.70:1.36))*surfaceSize.valueAsNumber/100;
+  const fov=2*Math.atan(stageHeight/(2*focal));
+  var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];
+  EYE=e;MVP=mmul(persp(fov,W/stageHeight,.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
+  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw/meshColumns,sh/meshRows));var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,width,depth);
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
   gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
 function setDim(d){dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
-  if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
+  document.getElementById('surface-sizing').hidden=d===2;
+  fitDiveStage();if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
 function init(){gl=cv.getContext("webgl2",{antialias:false});if(!gl)return false;
   function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);var l=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   ["uR","uC","uS","uMode","uMir","uRot","uDual"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});return true;}
-function resize(){dpr=Math.min(3,(window.devicePixelRatio||1)*1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);dirty=true;}
+function resize(){dpr=Math.min(3,(window.devicePixelRatio||1)*1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);fitDiveStage();dirty=true;}
 function clamp(){view.s=Math.min(Math.max(view.s,1e-7),0.05);view.y=Math.max(view.y,-H*view.s*0.3);
   if(typeof dim!=="undefined"&&dim>2){var sw3=Math.min(W*view.s,dim===4?4:6),sh3=sw3*Math.min(1.4,Math.max(0.7,H/W));view.y=Math.max(view.y,0.3*sh3);}}
 function toT(cx,cy){return [view.x+(cx-W/2)*view.s,view.y-(cy-H/2)*view.s];}
-function render(){if(!dirty||kz.hidden)return;dirty=false;if(dim>2){gl.useProgram(prog);draw3();readout();placeStrip();return;}gl.useProgram(prog);gl.viewport(0,0,cv.width,cv.height);
+function render(){if(!dirty||kz.hidden)return;dirty=false;if(dim>2){draw3();readout();return;}gl.useProgram(prog);gl.viewport(0,0,cv.width,cv.height);
   gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform2f(U.uC,view.x,view.y);gl.uniform1f(U.uS,view.s/dpr);gl.uniform1i(U.uMode,colMode);gl.uniform1i(U.uMir,mir?1:0);gl.uniform1f(U.uRot,dualRot);gl.uniform1i(U.uDual,dualOn?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
   document.getElementById("kzalt").textContent="centre "+view.x.toFixed(view.s<1e-4?6:3)+" + "+view.y.toFixed(view.s<1e-4?6:3)+"i · view "+(W*view.s).toPrecision(3)+" wide";
-  readout();placeStrip();}
-function placeStrip(){var st=document.getElementById("kz4");if(st.hidden)return;var bar=document.getElementById("kzbar").getBoundingClientRect();st.style.bottom=(innerHeight-bar.top)+"px";}
+  readout();}
 function reduce(t){var x=t[0],y=t[1],st=0;for(var i=0;i<300;i++){var n=Math.round(x);x-=n;var r=x*x+y*y;if(r<1-1e-12){x=-x/r;y=y/r;st++;}else break;}return [x,y,st];}
 function fmtJ(re,im){var m=Math.hypot(re,im);if(m<1e-6)return "0";if(m>1e7)return re.toExponential(3)+(im<0?" − ":" + ")+Math.abs(im).toExponential(2)+"i";return re.toFixed(2)+(im<0?" − ":" + ")+Math.abs(im).toFixed(2)+"i";}
 var HEEG=[[1,0,1,"12³","1728"],[2,0,Math.SQRT2,"20³","8000"],[3,0.5,Math.sqrt(3)/2,"0","0"],[7,0.5,Math.sqrt(7)/2,"−15³","−3375"],[11,0.5,Math.sqrt(11)/2,"−32³","−32768"],[19,0.5,Math.sqrt(19)/2,"−96³","−884736"],[43,0.5,Math.sqrt(43)/2,"−960³","−884736000"],[67,0.5,Math.sqrt(67)/2,"−5280³","−147197952000"],[163,0.5,Math.sqrt(163)/2,"−640320³","−262537412640768000"]];
@@ -958,7 +1018,7 @@ document.getElementById("kz163").addEventListener("click",function(){document.ge
   if(dim!==2){var y=Math.sqrt(163)/2;flyTo(0.5,y,Math.max(1.2/W,1.6/H),1800);setTimeout(function(){focus=true;dirty=true;},1850);return;}
   var top=7.0,bot=0.6,s0=(top-bot)/(H*0.78);flyTo(0.25,(top+bot)/2,Math.max(s0,1.6/W),1600);
   setTimeout(function(){focus=true;probe=null;dirty=true;},1650);});
-document.getElementById("kzhome").addEventListener("click",function(){document.getElementById("dive-title").textContent="Torus atlas";dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
+document.getElementById("kzhome").addEventListener("click",function(){surfaceSize.value=100;updateSurfaceSize();document.getElementById("dive-title").textContent="Torus atlas";dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
 document.getElementById("kzd2").addEventListener("click",function(){setDim(2);});document.getElementById("kzd3").addEventListener("click",function(){setDim(3);});document.getElementById("kzd4").addEventListener("click",function(){setDim(4);});
 document.getElementById("kzr1").addEventListener("input",function(){rot4.a=this.value/1000*Math.PI;dirty=true;});document.getElementById("kzr2").addEventListener("input",function(){rot4.b=this.value/1000*Math.PI/2;dirty=true;});
 document.getElementById("kzspin").addEventListener("click",function(){spin=!spin;this.setAttribute("aria-pressed",String(spin));});
@@ -1014,12 +1074,9 @@ document.querySelectorAll('[data-dive]').forEach(b=>{
   b.disabled=false;
 });
 document.getElementById('dive-status').textContent='';
-const initialDive=new URLSearchParams(location.search).get('dive');
-if(!location.hash&&['3','4'].includes(initialDive))window.addEventListener('DOMContentLoaded',()=>{
-  openImmersive(null,Number(initialDive),document.querySelector('[data-dive="'+initialDive+'"]'));
-});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!kz.hidden&&wasFullscreen)exit();wasFullscreen=!!document.fullscreenElement;});
 var wasFullscreen=false;
+window.addEventListener('pageshow',event=>{if(event.persisted&&!kz.hidden)exit();});
 window.addEventListener("resize",function(){if(!kz.hidden)resize();});
 var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(!kz.hidden&&dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
   else if(dim>2&&!kz.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
