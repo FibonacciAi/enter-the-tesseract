@@ -68,22 +68,27 @@
     resize();change(auto);
     return ()=>{cancelAnimationFrame(raf);ro.disconnect();motion.removeEventListener('change',pref);};
   }
-  window.TesseractLanding=function Landing({React:r,onCamera:onSensor,onManual,isTouch,tiltAvailable,cameraAvailable,notice}){
+  window.TesseractLanding=function Landing({React:r,onCamera:onSensor,onManual,isTouch,tiltAvailable,cameraAvailable,notice,presets,activePreset,onSelectPreset}){
     const e=r.createElement,canvas=r.useRef(null),[tilt,setTilt]=r.useState(false);
-    r.useEffect(()=>drawFlight(canvas.current),[]);
-    return e('main',{className:'flight-landing',id:'main'},
+    const world=presets[activePreset], tesseract=world.name==='Tesseract';
+    r.useEffect(()=>{if(canvas.current)return drawFlight(canvas.current);},[tesseract]);
+    return e('section',{className:'flight-landing',id:'main','aria-label':'Flight entrance','data-preview':tesseract?'lattice':'shader','data-world':world.slug||'tesseract'},
+      e('nav',{className:'flight-worlds','aria-label':'Flight worlds'},
+        presets.map((preset,index)=>(index===0 || preset.slug) && e('button',{
+          key:preset.name,type:'button','aria-pressed':index===activePreset,onClick:()=>onSelectPreset(index)
+        },preset.name))),
       e('section',{className:'flight-stage'},
-        e('div',{className:'flight-copy'},e('h1',null,'Enter the ',e('br'),'Tesseract'),
-          e('p',null,'Fly through a lattice of worldlines. Recover the memory fragments drifting inside.'),
-          e('div',{className:'flight-actions'},e('button',{className:'scene-primary',onClick:()=>onManual(tilt)},'Enter flight ',e('span',{'aria-hidden':true},'↗')),
-            e('a',{id:'collection-guide',href:'research/index.html'},'Explore the collection')),
+        e('div',{className:'flight-copy'},e('h1',null,tesseract?'Enter the Tesseract':world.name),
+          e('p',null,tesseract?'Fly through a lattice of worldlines. Recover the memory fragments drifting inside.':world.blurb),
+          e('div',{className:'flight-actions'},
+            e('button',{type:'button',className:'scene-primary',onClick:onSensor,disabled:!cameraAvailable||!!notice},e('i',{className:'sensor-glyph','aria-hidden':true}),'Enter with Sensor'),
+            e('button',{type:'button',className:'flight-manual',onClick:()=>onManual(tilt),disabled:!!notice},'Fly manually',e('span',{'aria-hidden':true},'↗'))),
           notice&&e('p',{className:'flight-notice',role:'status'},notice)),
-        e('figure',{className:'flight-figure'},e('canvas',{ref:canvas,id:'flight-object',tabIndex:0,'aria-label':'Rotating four-dimensional lattice. Drag or use arrow keys to turn it.'}),
+        tesseract&&e('figure',{className:'flight-figure'},e('canvas',{ref:canvas,id:'flight-object',tabIndex:0,'aria-label':'Rotating four-dimensional lattice. Drag or use arrow keys to turn it.'}),
           e('figcaption',null,e('span',null,'Drag to rotate'),e('button',{type:'button'},'Pause rotation')))),
-      e('details',{className:'flight-help'},e('summary',null,'Flight controls'),
-        e('div',null,e('p',null,isTouch?'Drag to steer. Hold Boost to speed up.':'Point to steer or use the arrow keys. Shift boosts. Space charges the rift drive.'),
+      e('footer',{className:'flight-footer'},e('a',{className:'flight-source',id:'collection-guide',href:world.explorer||'research/index.html'},world.explorer?'Original explorer ↗':'Explore the collection ↗'),e('details',{className:'flight-help'},e('summary',null,'Flight controls'),
+        e('div',null,e('p',null,isTouch?'Drag to steer. Hold Boost to speed up.':'Point to steer or use the arrow keys. Shift boosts. Press 7 for Critical Line or 8 for Space of Tori.'),
           isTouch&&tiltAvailable&&e('label',null,e('input',{type:'checkbox',checked:tilt,onChange:ev=>setTilt(ev.target.checked)}),' Enable tilt in manual flight'),
-          e('button',{className:'sensor-action',onClick:onSensor,disabled:!cameraAvailable},'Enter with Sensor'),
-          e('small',null,cameraAvailable?'Move your head to steer. Video stays on this device.':'Sensor requires a supported browser and HTTPS.'))));
+          e('small',null,cameraAvailable?'Move your head to steer. Video stays on this device.':'Sensor requires a supported browser and HTTPS.')))));
   };
 })();

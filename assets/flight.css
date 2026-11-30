@@ -1,0 +1,202 @@
+/* The simulator already paints behind the entrance. Leave a clear window onto its active shader. */
+.atlas-page .flight-worlds {
+  position:relative; z-index:2; width:fit-content; max-width:100%; margin:4px 0 0;
+  display:inline-flex; flex-wrap:wrap; gap:3px; padding:3px;
+  background:rgba(10,19,27,.86); border:1px solid #456165; border-radius:20px;
+}
+.atlas-page .flight-worlds button {
+  color:#d1dedc; font:550 14px/1.2 var(--ui); min-height:37px; padding:8px 14px;
+  border:0; border-radius:17px; background:transparent; cursor:pointer;
+}
+.atlas-page .flight-worlds button[aria-pressed="true"] {background:#b3e2d8; color:#0c2328}
+.atlas-page .flight-worlds button:hover {box-shadow:inset 0 0 0 1px #b3e2d8}
+.atlas-page .flight-landing[data-preview="shader"] {
+  background:linear-gradient(90deg,rgba(6,13,20,.96),rgba(6,13,20,.74) 29%,rgba(6,13,20,.13) 63%,transparent);
+}
+.atlas-page .flight-landing[data-preview="shader"] .flight-stage {min-height:clamp(340px,calc(100svh - 225px),870px)}
+.atlas-page .flight-copy {width:min(41%,560px)}
+.atlas-page .flight-copy h1 {text-wrap:balance}
+.atlas-page .flight-copy .flight-actions {gap:8px 12px}
+.atlas-page .flight-actions .flight-manual {
+  border:1px solid #9bb8b7; border-radius:7px; padding:10px 15px; min-height:42px;
+  font:550 15px/1.2 var(--ui); color:#e7eeeb; background:#102129; cursor:pointer;
+}
+.atlas-page .flight-source {display:inline-block; width:fit-content; margin-top:14px; pointer-events:auto; font:500 14px/1.4 var(--ui); color:#bad3d1; text-underline-offset:3px}
+.atlas-page .flight-actions button:disabled {opacity:.5;cursor:default}
+.flight-presets-open {max-height:42svh;overflow-y:auto}
+@media (max-width:780px) and (min-height:501px) {
+  .atlas-page .flight-worlds {margin-top:4px;gap:2px}
+  .atlas-page .flight-worlds button {padding:7px 10px;font-size:13px}
+  .atlas-page .flight-copy .flight-source {grid-row:5;align-self:start;margin-top:6px}
+  .atlas-page .flight-copy .flight-notice {grid-row:6}
+  .atlas-page .flight-landing[data-preview="shader"] {background:linear-gradient(0deg,#0a131c 5%,rgba(9,17,25,.89) 23%,transparent 62%)}
+  .atlas-page .flight-landing[data-preview="shader"] .flight-stage {min-height:calc(100svh - 190px);grid-template-rows:1fr auto auto auto auto auto;align-content:end}
+  .atlas-page .flight-landing[data-preview="shader"] .flight-copy h1 {grid-row:2}
+  .atlas-page .flight-landing[data-preview="shader"] .flight-copy p {text-shadow:0 1px 4px #000}
+  .atlas-page .flight-landing[data-preview="lattice"] #flight-object {height:clamp(190px,calc(100svh - 392px),510px)}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .atlas-page .flight-worlds button {font-size:12px;min-height:29px;padding:5px 9px}
+  .atlas-page .flight-landing[data-preview="shader"] .flight-stage {min-height:210px}
+}
+
+.atlas-page .flight-landing {
+  --world-color:#f4bf85;
+  padding-inline:clamp(18px,5vw,84px);
+}
+.atlas-page .flight-landing[data-world="space-of-tori"] {--world-color:#98dbcd}
+.atlas-page .flight-worlds {
+  border:0; border-bottom:1px solid #405455; border-radius:0;
+  background:none; padding:0; gap:clamp(10px,2vw,24px);
+}
+.atlas-page .flight-worlds button {
+  position:relative; min-height:44px; padding:0 2px; border-radius:0;
+  font:550 14px/1.2 var(--ui); color:#b0c0c6;
+}
+.atlas-page .flight-worlds button:hover {color:white;box-shadow:none}
+.atlas-page .flight-worlds button[aria-pressed="true"] {color:#fff;background:none}
+.atlas-page .flight-worlds button[aria-pressed="true"]::after {
+  content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--world-color);
+}
+.atlas-page .flight-stage .flight-copy {width:min(43%,540px)}
+.atlas-page .flight-copy h1 {line-height:.96;letter-spacing:-.065em}
+.atlas-page .flight-copy>p {line-height:1.5;color:#cfdddf;max-width:32ch}
+.atlas-page .flight-copy .flight-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;width:max-content;max-width:100%}
+.atlas-page .flight-actions button {white-space:nowrap}
+.atlas-page .flight-actions .scene-primary {
+  min-height:46px;border:1px solid var(--world-color);border-radius:5px;gap:11px;
+  color:#112126;background:var(--world-color);padding:11px 16px;font:650 15px/1.2 var(--ui);
+}
+.sensor-glyph {width:14px;height:14px;position:relative;display:inline-grid;place-items:center;
+  background:linear-gradient(currentColor,currentColor) 0 0/5px 1.5px,linear-gradient(currentColor,currentColor) 0 0/1.5px 5px,
+  linear-gradient(currentColor,currentColor) 100% 100%/5px 1.5px,linear-gradient(currentColor,currentColor) 100% 100%/1.5px 5px;
+  background-repeat:no-repeat;border-radius:1px;
+}
+.sensor-glyph::after {content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.atlas-page .flight-actions .flight-manual {
+  display:inline-flex;align-items:center;gap:7px;color:#e2edec;background:transparent;
+  border:0;border-bottom:1px solid #7b918e;border-radius:0;min-height:44px;padding:5px 0;font-size:14px;
+}
+.atlas-page .flight-actions .flight-manual:hover {border-color:white}
+.atlas-page .flight-footer {
+  position:relative;max-width:1500px;margin:auto;display:flex;flex-wrap:wrap-reverse;
+  align-items:baseline;justify-content:space-between;gap:0 24px;padding-top:2px;border-top:1px solid #3b4f51;
+}
+.atlas-page .flight-footer .flight-help {order:-1;max-width:min(65%,65ch);border:none;margin:0}
+.atlas-page .flight-footer .flight-help summary {width:fit-content;gap:18px;min-height:48px;display:flex;align-items:center;font:550 14px/1.3 var(--ui)}
+.atlas-page .flight-footer .flight-source {margin:0;padding:14px 0;color:#d8e4e3;font-size:13px}
+.atlas-page .flight-footer .flight-help>div {background:#0d1920;border-radius:5px;padding:12px 16px;margin-bottom:12px}
+.atlas-page .flight-notice {color:#ffcf96}
+.atlas-page :is(.flight-worlds,.flight-actions,.flight-footer,.flight-deck,.deck-show) :focus-visible,.deck-show:focus-visible {
+  outline:2px solid #fff;outline-offset:3px;
+}
+@media (max-width:780px) and (min-height:501px) {
+  .atlas-page .flight-stage .flight-copy {width:auto}
+  .atlas-page .flight-copy .flight-actions {gap:8px 14px}
+  .atlas-page .flight-landing[data-preview="shader"] .flight-stage {grid-template-rows:minmax(110px,1fr) auto auto auto;min-height:calc(100svh - 185px);gap:4px}
+  .atlas-page .flight-copy h1 {font-size:clamp(42px,10.6vw,65px)}
+  .atlas-page .flight-worlds {gap:19px}
+  .atlas-page .flight-worlds button {min-height:40px}
+  .atlas-page .flight-footer .flight-help {max-width:59%}
+  .atlas-page .flight-actions .scene-primary {padding:10px 13px}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .atlas-page .flight-worlds button {min-height:30px}
+  .atlas-page .flight-actions .scene-primary,.atlas-page .flight-actions .flight-manual {min-height:36px;font-size:12px}
+}
+
+.flight-deck,.deck-show,.flight-calibration,.deck-paused {font-family:var(--ui),system-ui,sans-serif}
+.flight-deck {
+  --deck-a:#c6e3ef;--edge:rgba(181,210,209,.26);
+  position:fixed;inset:0;z-index:20;pointer-events:none;color:#edf4f2;
+}
+.flight-deck[data-tone=gold] {--deck-a:#f2be7e}
+.flight-deck[data-tone=teal] {--deck-a:#9ae0d2}
+.deck-top,.deck-bottom {
+  position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.deck-top {top:max(18px,env(safe-area-inset-top))}
+.deck-bottom {bottom:max(18px,env(safe-area-inset-bottom));align-items:end}
+.deck-top::after,.deck-bottom::after {
+  content:"";position:absolute;inset:-28px -22px -22px;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(4,12,19,.70),transparent);
+}
+.deck-bottom::after {background:linear-gradient(to top,rgba(4,12,19,.74),transparent)}
+.deck-nav,.deck-actions,.deck-touch {display:flex;align-items:center;gap:5px;pointer-events:auto}
+.deck-nav,.deck-source,.deck-actions,.deck-touch,.deck-show {
+  background:rgba(10,22,30,.88);border:1px solid var(--edge,rgba(181,210,209,.26));border-radius:8px;
+}
+.flight-deck button,.deck-tools summary,.deck-show,.deck-picker select {
+  font:550 14px/1.2 var(--ui),system-ui,sans-serif;color:inherit;letter-spacing:0;cursor:pointer;
+}
+.flight-deck button,.deck-tools summary,.deck-show,.deck-picker select {min-height:42px}
+.flight-deck button,.deck-tools summary,.deck-picker select {border:none;background:transparent}
+.flight-deck button:hover,.deck-tools summary:hover,.deck-picker select:hover {background:rgba(189,226,223,.13)}
+.deck-nav {gap:0;max-width:72vw}
+.deck-back,.deck-step button,.deck-pause {display:grid;place-items:center;width:42px;padding:0;border-radius:7px}
+.flight-deck .deck-back {color:var(--deck-a);font-size:21px}
+.deck-picker {position:relative;min-width:0}
+.deck-picker::after {content:"";position:absolute;top:calc(50% - 3px);right:10px;width:6px;height:6px;border:solid var(--deck-a);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.deck-picker select {display:block;appearance:none;color:#edf4f2;padding:4px 26px 4px 4px;max-width:100%;font-size:16px}
+.deck-picker select option {background:#0e1c25;color:#edf4f2}
+.deck-step {display:flex;border-left:1px solid var(--edge)}
+.flight-deck .deck-step button {font-size:23px;width:36px;font-weight:400}
+.deck-source {display:inline-flex;align-items:center;gap:7px;padding:0 11px;min-height:34px;font-size:13px;font-weight:550;white-space:nowrap}
+.deck-source i {width:6px;height:6px;display:inline-block;background:#aebabc;border-radius:50%}
+.deck-source[data-state="green"] i {background:#99e8cf}
+.deck-source[data-state="amber"] i,.deck-source[data-state="red"] i {background:#ffbe7d}
+.deck-source span {color:#b4c6c9}
+.deck-telemetry {padding:3px 13px;border-left:2px solid var(--deck-a);text-shadow:0 1px 5px #061019;background:linear-gradient(90deg,rgba(8,18,25,.75),transparent)}
+.deck-telemetry small,.deck-telemetry output {display:block}
+.deck-telemetry small {font:550 11px/1.25 var(--ui);color:#c2d5d9;letter-spacing:.035em}
+.deck-telemetry output {font:550 19px/1.3 var(--ui);font-variant-numeric:tabular-nums;color:white;white-space:nowrap}
+.deck-actions,.deck-touch {gap:0;position:relative}
+.deck-pause span {display:block;width:8px;height:12px;border-inline:2px solid #e1eae9}
+.deck-tools {position:relative}
+.deck-tools summary {display:flex;align-items:center;gap:10px;padding:0 15px;list-style:none;border-left:1px solid var(--edge)}
+.deck-tools summary::-webkit-details-marker {display:none}
+.deck-tools summary::after {content:"";width:6px;height:6px;border:solid var(--deck-a);border-width:1.5px 1.5px 0 0;transform:rotate(-45deg) translateY(2px)}
+.deck-tools[open] summary::after {transform:rotate(135deg)}
+.deck-menu {position:absolute;bottom:calc(100% + 9px);right:0;background:#10212a;border:1px solid #41585e;border-radius:9px;overflow:auto;max-height:60svh;padding:4px;width:192px;box-shadow:0 9px 26px #050c1280}
+.deck-menu button {display:block;text-align:left;padding:9px 12px;width:100%;border-radius:5px}
+.deck-menu dl {display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 8px 5px;padding:8px 4px;border-block:1px solid var(--edge);font:500 12px/1.3 var(--ui)}
+.deck-menu dt {color:#b3c8cc}.deck-menu dd {margin:0;font-variant-numeric:tabular-nums}
+.deck-touch button {padding:0 13px;border-radius:7px;touch-action:none;color:var(--deck-a)}
+.deck-marker {position:absolute;transform:translate(-50%,-50%);border:1px solid #efbc76;border-radius:50%;font:550 11px var(--ui);padding:9px;color:#ffe0ab}
+.deck-show {position:fixed;z-index:20;bottom:max(15px,env(safe-area-inset-bottom));right:max(15px,env(safe-area-inset-right));color:#dfebea;padding:0 13px}
+.flight-calibration,.deck-paused {color:#e5eeec;background:rgba(6,16,24,.80)}
+.flight-calibration h2,.deck-paused>span:first-child {color:#e9f1ef;letter-spacing:-.045em;text-transform:none;font:600 clamp(31px,5vw,56px)/1.05 var(--ui);text-shadow:none}
+.flight-calibration h2 {margin-bottom:12px}
+.flight-calibration .glow-green,.flight-calibration .glow-amber {color:#a9dfd2;text-shadow:none}
+.flight-calibration .border-green-500,.flight-calibration .border-amber-400,.flight-calibration .border-amber-500 {border-color:#86b8b3}
+.flight-calibration .bg-green-500 {background:#9ad4ca}
+.flight-calibration button {min-height:44px;border:1px solid #69888c;color:#ecf4f3;font:550 14px/1.3 var(--ui);letter-spacing:0;padding:9px 16px}
+.deck-paused>span:last-child {font:500 15px/1.4 var(--ui);color:#bed0d1;letter-spacing:0}
+.deck-panel :is(button,textarea,input,select):focus-visible {outline:2px solid #b7ece0;outline-offset:2px}
+@media (max-width:620px) {
+  .deck-top,.deck-bottom {left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));gap:5px}
+  .deck-top {top:max(10px,env(safe-area-inset-top))}
+  .deck-bottom {bottom:max(10px,env(safe-area-inset-bottom));flex-wrap:wrap}
+  .deck-nav {max-width:71vw}.deck-source {font-size:11px;padding:0 7px;max-width:28vw;min-height:32px;gap:4px}
+  .deck-source span {overflow:hidden;text-overflow:ellipsis}
+  .deck-step button,.flight-deck .deck-step button {width:29px}.deck-back {width:32px}
+  .deck-picker select {font-size:14px}.deck-actions {margin-left:auto}
+  .deck-telemetry {position:absolute;bottom:53px;padding:3px 9px}
+  .deck-telemetry output {font-size:16px}.deck-source i {flex:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .flight-calibration * {animation:none!important}.flight-worlds * {transition:none!important}
+}
+
+.deck-marker[data-visible="false"] {display:grid;place-items:center;gap:2px;border:0;background:rgba(7,17,24,.72);border-radius:5px;padding:4px}
+.deck-marker i {display:inline-block;font:600 20px/1 var(--ui)}
+.deck-rift {position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);color:#ffdab0;background:#182229e0;padding:8px 12px;border-radius:5px;font:550 13px var(--ui)}
+@media(max-width:620px) {.deck-rift {bottom:104px}}
+
+.deck-panel>div {background:rgba(13,27,36,.98);border-inline:1px solid #395056;font-family:var(--ui),system-ui,sans-serif}
+.deck-panel h2 {font:600 25px/1.1 var(--ui);letter-spacing:-.035em;color:#f1f6f4}
+.deck-panel button[aria-label^="Close"] {display:grid;place-items:center;min-width:42px;min-height:42px;color:#d0dedf}
+.deck-panel textarea {font:13px/1.55 ui-monospace,monospace;color:#c9ebe3;background:#09171f}
+.deck-panel #presets-grid button {min-height:38px;font:550 13px/1.2 var(--ui);border-width:1px}
+@media (prefers-reduced-motion:reduce) {.deck-panel {transition:none}}
