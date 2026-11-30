@@ -20,6 +20,6 @@ tizita top 6%); some are deliberately uneven (pelog, Hijaz, Bhairav, harmonic mi
 (0–5 cents rms); slendro is that layout pulled toward even (28–39 cents; random 5-note pairs: median 127, 5th pct 58).
 
 ## Consonance landscape (`landscape.py`)
-Sethares roughness (6 harmonics, lowest note C4) over all three-note chords: the augmented triad is a local hill
-(0.84); the nearest valleys form a ring 1.30–1.35 semitones from it, containing the just major and minor triads and
-their inversions (0.59–0.66). Lattices settle at the still point (the 1/3 bowl at ρ); consonant chords ring it.
+The model fixes the bass at 261.63 Hz and sums pairwise roughness over six harmonics per note, with amplitudes decaying by a factor of 0.88. Ordered octave gaps are sampled in 0.1-semitone increments. The augmented triad scores 0.842, above root-position 12-TET major (0.683) and minor (0.707). Adjacent grid points score both higher and lower.
+
+Using the script’s eight-neighbor test and 0.8-semitone boundary exclusion, the closest minimum to (4,4,4) lies at (3.9,3.9,4.2), distance 0.245. Six further minima cluster at distances 1.296–1.349, near just major/minor voicings. Distance here is Euclidean distance between ordered gap triples. These radii describe discrete minima for this register and spectrum.
