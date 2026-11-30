@@ -618,7 +618,7 @@ function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt
     ox.fillStyle="rgba(255,244,214,"+(0.9*a)+")";ox.beginPath();ox.arc(X,Y,1.6,0,7);ox.fill();});
   var hd=document.getElementById("kzhead").getBoundingClientRect(),t=probe?toT(probe[0],probe[1]):[view.x,view.y];
   var lines=["Force: energy of a lattice of charges, by shape","W(τ) = −log(√y |η(τ)|²) · flow = −∇W",
-    "lowest at hexagonal ρ (0.5168) · saddle at square i (0.5273)",(t[1]>0?"here: W = "+Wen(t).toFixed(4)+(Wen(t)-0.516760<5e-4?"  ← the hexagonal minimum":""):"")];
+    "lowest at hexagonal ρ (0.5168) · saddle at square i (0.5273)","near ρ a perfectly round bowl, curvature exactly 1/3:","pull ∝ distance, so arrivals slow down (Hooke's law)",(t[1]>0?"here: W = "+Wen(t).toFixed(4)+(Wen(t)-0.516760<5e-4?"  ← the hexagonal minimum":""):"")];
   ox.font=(w<600?"10px":"11px")+" JetBrains Mono, monospace";var mw=0;lines.forEach(function(l){mw=Math.max(mw,ox.measureText(l).width);});
   var bx=w-mw-24,by=hd.bottom+8;if(bx<8)bx=8;ox.fillStyle="rgba(8,9,12,.82)";ox.fillRect(bx,by,mw+16,lines.length*15+8);
   lines.forEach(function(l,k){ox.fillStyle=k===0?"#F2C14E":"rgba(243,239,230,.85)";ox.fillText(l,bx+8,by+16+k*15);});}
