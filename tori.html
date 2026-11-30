@@ -512,21 +512,22 @@ var VS3=`#version 300 es
 precision highp float;precision highp int;in vec2 g;uniform vec2 uO,uSz,uAsp,uY;uniform mat4 uMVP,uR4;uniform int uDim;uniform float uK,uDX,uYref,uLc;
 out vec2 vT;out vec4 vQ;out vec3 vW;vec2 gR;`+JL+`
 void main(){vec2 t=uO+g*uSz;t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
-  float f=smoothstep(4.0,12.0,t.y/uDX)*min(1.0,t.y/uYref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
+  float tw=t.y/max(gR.y,0.866);   /* real width of the tile here: deep in a cusp (large reduced height) tiles are far thinner than t.y */
+  float f=smoothstep(4.0,12.0,tw/uDX)*min(1.0,t.y/uYref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
   if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
   else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
   vW=w;gl_Position=uMVP*vec4(w,1.);}`;
 var FS3=`#version 300 es
 precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir;uniform vec3 uEye;vec2 gR;`+JL+`
-void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,vT.y/px);
+void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
   vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 V=normalize(uEye-vW);if(dot(n,V)<0.)n=-n;
   float li=0.25+0.7*clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.,1.)+0.25*clamp(dot(n,normalize(vec3(0.6,0.3,-0.6))),0.,1.);
   float sp=pow(clamp(dot(n,normalize(normalize(vec3(-0.4,0.85,0.35))+V)),0.,1.),40.);
   if(uDim==4){float cc=clamp(vQ.w/1.1,-1.,1.);vec3 neg=vec3(0.22,0.48,1.),pos=vec3(1.,0.36,0.24),mid=vec3(0.96,0.95,0.92);c=cc<0.?mix(mid,neg,-cc):mix(mid,pos,cc);
     c*=li;c+=0.3*sp;float dh=abs(vQ.z)/max(fwidth(vQ.z),1e-6),dz=abs(vQ.w)/max(fwidth(vQ.w),1e-6);
-    c=mix(c,vec3(1.,0.78,0.25),1.-smoothstep(0.8,2.2,dh));c=mix(c,vec3(0.05,0.05,0.08),0.85*(1.-smoothstep(0.8,2.2,dz)));}
+    c=mix(c,vec3(1.,0.78,0.25),(1.-smoothstep(0.8,2.2,dh))*res);c=mix(c,vec3(0.05,0.05,0.08),0.85*(1.-smoothstep(0.8,2.2,dz))*res);}
   else{if(uMode==0){c=hsl(fract(J.y/TP),0.42+0.13*fract(J.x/1.4));}else{c=mix(vec3(0.10,0.12,0.20),vec3(0.83,0.70,0.40),mod(J.z,2.)*0.85+0.08);}c*=li;c+=0.25*sp;}
-  if(uDim==3)c=mix(vec3(0.20,0.19,0.24)*li,c,res);
+  if(uDim>=3)c=mix(vec3(0.20,0.19,0.24)*li,c,res);
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
