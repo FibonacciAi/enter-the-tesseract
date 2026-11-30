@@ -3,11 +3,11 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: two panels side by side (stacked on phones): the note grid, and the space of all tori with the Tonnetz marked. */
 :root{--bg:#07080d;--panel:#0d0f17;--ink:#eeedf4;--ink2:#bcbac9;--mute:#807e96;--edge:rgba(222,214,255,.13);--gold:#f2c14e;--teal:#62d6c4;--rose:#f0828f;
-  --display:'Instrument Serif',Georgia,serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
 main{max-width:1120px;margin:0 auto;display:grid;gap:18px}
 h1{margin:0;font:400 clamp(30px,5vw,46px)/1.05 var(--display);text-wrap:balance}
@@ -27,6 +27,8 @@ figcaption b{color:var(--ink);font-weight:600}
 .more{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute)}
 .more a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(242,193,78,.35)}
 .more a:hover{border-color:var(--gold)}
+h1 i,.cap h1 i,.card h1 i{font-style:normal}
+h1{letter-spacing:-.01em}
 </style>
 <main>
   <h1>The Tonnetz is a point on the <i>map of all tori</i></h1>

@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one fullscreen field you sit inside; a caption top-left and one control row at the bottom, both removable. */
 :root{
@@ -14,7 +14,7 @@
   --glass:rgba(8,9,18,.72);
   --edge:rgba(214,206,255,.16);
   --lit:#d9c9ff;
-  --display:'Instrument Serif','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -57,6 +57,8 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
   .hint{display:none}
   button{padding:9px 11px;font-size:12px}
 }
+h1 i,.cap h1 i,.card h1 i{font-style:normal}
+h1{letter-spacing:-.01em}
 </style>
 
 <canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>

@@ -3,19 +3,19 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a single readable column, like a short preprint; tables scroll on their own. */
 :root{--bg:#fbfaf7;--ink:#1d1c1a;--ink2:#46443f;--mute:#77746c;--rule:#e2ded4;--accent:#7a3f1d;--panel:#f2efe8;
-  --serif:'Source Serif 4','Iowan Old Style',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+  --serif:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Space Grotesk',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.62 var(--serif);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--serif);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
 main{max-width:44rem;margin:0 auto}
-h1{font-weight:600;font-size:1.9rem;line-height:1.2;margin:0 0 .4rem;text-wrap:balance}
+h1{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.2;margin:0 0 .4rem;text-wrap:balance}
 .meta{color:var(--mute);font:400 13px/1.5 var(--mono);margin-bottom:1.6rem}
 a{color:var(--accent)}
-h2{font-weight:600;font-size:1.15rem;margin:2rem 0 .5rem;color:var(--accent)}
+h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:2rem 0 .5rem;color:var(--accent)}
 p,li{color:var(--ink2)}
 code,.m{font-family:var(--mono);font-size:.86em;color:var(--ink)}
 .box{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;margin:1rem 0}

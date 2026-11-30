@@ -3,13 +3,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one fullscreen picture of the upper half-plane; a findings card top-left and a time strip along the bottom. */
 :root{
   --void:#05060a;--ink:#eeedf4;--ink2:#bdbbcc;--mute:#83819a;
   --glass:rgba(9,10,18,.84);--edge:rgba(220,212,255,.14);--gold:#f2c14e;--teal:#62d6c4;
-  --display:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -47,6 +47,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .legend{font:400 11px/1.4 var(--mono);color:var(--mute)}
 .load{position:fixed;inset:0;display:grid;place-items:center;font:500 13px var(--mono);color:var(--mute)}
 @media (max-width:640px){.card{max-height:42vh;padding:12px 13px}.card h1{font-size:23px}.card p{font-size:12.5px}}
+h1 i,.cap h1 i,.card h1 i{font-style:normal}
+h1{letter-spacing:-.01em}
 </style>
 
 <canvas id="cv" aria-label="The resonance state of a Riemann zero drawn over the upper half-plane; colour is phase, brightness is size"></canvas>
