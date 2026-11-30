@@ -154,7 +154,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
   <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button></div>
   <div id="kzbar">
     <div id="kzread"></div>
-    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
+    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
   </div>
 </div>
 <script>if(location.hostname==="fibonacciai.github.io")document.getElementById("toZeta").href="zeta.html";</script>
@@ -584,7 +584,36 @@ function drawDual(w,h){if(!dualOn||dim!==2)return;var src=probe?toT(probe[0],pro
   ox.stroke();ox.setLineDash([]);
   [[A,"#F2C14E","electric τ"],[B,"#4FD1C5","magnetic −1/τ"]].forEach(function(q){ox.beginPath();ox.arc(q[0][0],q[0][1],7,0,7);ox.fillStyle=q[1];ox.fill();ox.lineWidth=2;ox.strokeStyle="#08090c";ox.stroke();ox.font="11px JetBrains Mono, monospace";var mw=ox.measureText(q[2]).width;ox.fillStyle="rgba(8,9,12,.85)";ox.fillRect(q[0][0]+11,q[0][1]-9,mw+8,16);ox.fillStyle=q[1];ox.fillText(q[2],q[0][0]+15,q[0][1]+3);});
   ox.beginPath();ox.arc(I[0],I[1],4,0,7);ox.fillStyle="#FFF4D6";ox.fill();}
-function drawOverlay(){var w=W,h=H;if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);}ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,w,h);drawDual(w,h);if(dim!==2||!showSP)return;
+
+/* ---- Force: the energy of a lattice of charges (vortices, 2D crystals) as a function of its shape tau.
+   W(tau) = -log( sqrt(y) |eta(tau)|^2 ), the Kronecker-limit / renormalised energy (Sandier-Serfaty). It is the same in every tile.
+   Minimum at the hexagonal point rho (W = 0.51676), saddle at the square point i (W = 0.52734). Particles follow -grad W. ---- */
+var forceOn=false,FP=[],fLast=0;
+function Wen(t){var r=reduce(t),x=r[0],y=r[1],ry=Math.exp(-2*Math.PI*y),cx=Math.cos(2*Math.PI*x),sx=Math.sin(2*Math.PI*x),qr=ry*cx,qi=ry*sx,pr=1,pi_=0,s=0;
+  for(var n=1;n<=12;n++){var nr=pr*qr-pi_*qi,ni=pr*qi+pi_*qr;pr=nr;pi_=ni;var ar=1-pr,ai=-pi_;s+=0.5*Math.log(ar*ar+ai*ai);if(Math.abs(pr)+Math.abs(pi_)<1e-17)break;}
+  return -0.5*Math.log(y)+Math.PI*y/6-2*s;}
+function spawn(p){var w=W*view.s,h=H*view.s;p.x=view.x+(Math.random()-0.5)*w;p.y=Math.max(view.y+(Math.random()-0.5)*h,view.s*2);p.life=0;p.max=4+Math.random()*4;p.tr=[];}
+document.getElementById("kzforce").addEventListener("click",function(){forceOn=!forceOn;this.setAttribute("aria-pressed",String(forceOn));if(forceOn&&dim!==2)setDim(2);FP=[];dirty=true;});
+function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt=Math.min(0.05,(now-(fLast||now))/1000);fLast=now;
+  var N=w<600?180:320;while(FP.length<N){var p={};spawn(p);p.life=Math.random()*p.max;FP.push(p);}
+  ox.lineCap="round";
+  FP.forEach(function(p){p.life+=dt;if(p.y<=0||p.life>p.max){spawn(p);return;}
+    var hh=1e-4*p.y,gx=(Wen([p.x+hh,p.y])-Wen([p.x-hh,p.y]))/(2*hh),gy=(Wen([p.x,p.y+hh])-Wen([p.x,p.y-hh]))/(2*hh);
+    var hg=p.y*Math.hypot(gx,gy);            /* size of the force in the space's own (hyperbolic) units */
+    if(hg<2e-3&&p.tr.length>3){p.life+=dt*3;}
+    var sp=0.45*Math.min(1,hg*4);if(hg>1e-12){p.x-=sp*dt*p.y*p.y*gx/hg;p.y-=sp*dt*p.y*p.y*gy/hg;}
+    var X=w/2+(p.x-view.x)/view.s,Y=h/2-(p.y-view.y)/view.s;p.tr.push([X,Y]);if(p.tr.length>14)p.tr.shift();
+    if(X<-50||X>w+50||Y<-50||Y>h+50){spawn(p);return;}
+    var a=Math.min(1,p.life/0.6)*Math.min(1,(p.max-p.life)/0.8);
+    ox.strokeStyle="rgba(255,244,214,"+(0.55*a)+")";ox.lineWidth=1.6;ox.beginPath();p.tr.forEach(function(q,k){if(k)ox.lineTo(q[0],q[1]);else ox.moveTo(q[0],q[1]);});ox.stroke();
+    ox.fillStyle="rgba(255,244,214,"+(0.9*a)+")";ox.beginPath();ox.arc(X,Y,1.6,0,7);ox.fill();});
+  var hd=document.getElementById("kzhead").getBoundingClientRect(),t=probe?toT(probe[0],probe[1]):[view.x,view.y];
+  var lines=["Force: energy of a lattice of charges, by shape","W(τ) = −log(√y |η(τ)|²) · flow = −∇W",
+    "lowest at hexagonal ρ (0.5168) · saddle at square i (0.5273)",(t[1]>0?"here: W = "+Wen(t).toFixed(4)+(Wen(t)-0.516760<5e-4?"  ← the hexagonal minimum":""):"")];
+  ox.font=(w<600?"10px":"11px")+" JetBrains Mono, monospace";var mw=0;lines.forEach(function(l){mw=Math.max(mw,ox.measureText(l).width);});
+  var bx=w-mw-24,by=hd.bottom+8;if(bx<8)bx=8;ox.fillStyle="rgba(8,9,12,.82)";ox.fillRect(bx,by,mw+16,lines.length*15+8);
+  lines.forEach(function(l,k){ox.fillStyle=k===0?"#F2C14E":"rgba(243,239,230,.85)";ox.fillText(l,bx+8,by+16+k*15);});}
+function drawOverlay(){var w=W,h=H;if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);}ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,w,h);drawDual(w,h);drawForce(w,h);if(dim!==2||!showSP)return;
   var now=performance.now()/1000;ox.font=(w<600?"10px":"11px")+" JetBrains Mono, monospace";var lastY=1e9;
   HEEG.slice().sort(function(a,b){return a[2]-b[2];}).forEach(function(H9){var xs=H9[1]+Math.round(view.x-H9[1]);var X=w/2+(xs-view.x)/view.s,Y=h/2-(H9[2]-view.y)/view.s;if(X<-40||X>w+40||Y<-20||Y>h+20)return;
     var big=H9[0]===163,r=big?8+2*Math.sin(now*3):5;ox.beginPath();ox.arc(X,Y,r+4,0,7);ox.fillStyle="rgba(8,9,12,.6)";ox.fill();ox.beginPath();ox.arc(X,Y,r,0,7);ox.fillStyle=big?"#F2C14E":"#FFF4D6";ox.fill();
