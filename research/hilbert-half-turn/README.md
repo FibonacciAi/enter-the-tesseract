@@ -36,16 +36,12 @@ diagonal to 10⁻³² (this also checks ζ_K(−1) = 1/30, 1/12, 1/6, 1/6).
 
 The δ² law is ring-independent (pure geometry), as predicted; the δ⁴ coefficient depends on the ring.
 
-**The √2 surprise.** For ℤ[√2] the zero pair is exactly symmetric about ρ at every size: z₂ = M(z₁) with
+**The √2 observation.** For ℤ[√2] the computed zero pairs agree with symmetry about ρ at the tested displacements, z₂ = M(z₁) with
 M(z) = (z − 2)/(2z − 1), the hyperbolic half-turn about ρ (M∘M = id, fixed point ρ). Testing far from ρ (`hzcurve.py`,
-`hzscan.py`): |E(z, M(z))| = 10⁻²⁴ to 10⁻³¹ for ℤ[√2], against 0.0005 to 0.9 for √3, √5, √13 on the same curve, and ≈ 1.45
+`hzscan.py`): |E(z, M(z))| = 4.13 × 10⁻³¹ to 1.20 × 10⁻²⁴ for the four retained points over ℤ[√2], against 0.0005 to 0.9 for √3, √5, √13 on the same curve, and ≈ 1.45
 on the graph of the half-turn about i for all four. The ℤ[√2] series passes the inversion check
-E(−1/z₁, −1/z₂) = z₁²z₂²E(z₁, z₂) off the diagonal to 10⁻²⁸ (`scheck.py`), so the coefficients are right.
+E(−1/z₁, −1/z₂) = z₁²z₂²E(z₁, z₂) off the diagonal to 10⁻²⁸ (`scheck.py`), providing an off-diagonal check of the coefficients.
 
-**Statement (numerical):** the weight-2 Hilbert Eisenstein series of Q(√2) vanishes identically on the curve
-{(z, (z−2)/(2z−1))}, the graph of the half-turn about ρ. That curve is a Hirzebruch–Zagier curve (for Q(√2) it lies in T₆:
-2z₁z₂ − z₁ − z₂ + 2 = 0, i.e. a√D z₁z₂ + λz₁ − λ′z₂ + b√D = 0 with a = b = 1, λ = −√2).
+**Open question.** Does the weight-2 series for Q(√2) vanish on the entire graph of M? For Q(√2) the graph lies in T₆. Its equation is 2z₁z₂ − z₁ − z₂ + 2 = 0. In the discriminant-8 Hirzebruch–Zagier equation this gives a = b = 1 and λ = −√2. The observed near-vanishing for Q(√6), of field discriminant 24, also remains open. The √6 evidence here uses the double-precision kernel.
 
-**Status.** Not found in a quick literature search; it may well follow from the Hirzebruch–Zagier/Zagier restriction
-formulas (restrictions of Hilbert Eisenstein series to T_N are explicit combinations of Eisenstein series, and a
-coefficient can vanish). Needs an expert check before any claim of novelty.
+The √3 and √5 restrictions have close ratios at three sample points. The standard Hilbert transformation law rules out exact proportionality of these nonzero functions in the common z coordinate. The table X(d) rounds a statistic of those sample ratios. [Inspect the 19 fields](index.html#samples) · [Transformation-law argument](NOTE.md#why-the-nonzero-restrictions-for-3-and-5-cannot-be-proportional)

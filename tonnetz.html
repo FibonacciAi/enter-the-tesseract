@@ -29,78 +29,241 @@ figcaption b{color:var(--ink);font-weight:600}
 .more a:hover{border-color:var(--gold)}
 h1 i,.cap h1 i,.card h1 i{font-style:normal}
 h1{letter-spacing:-.01em}
+#tunings{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#tunings button,.listen button{background:#171b25;color:var(--ink);border:1px solid #414459;border-radius:7px;font:500 14px var(--sans);padding:8px 12px;cursor:pointer}
+#tunings button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#2a251c}
+button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.info{display:grid;gap:6px;min-width:0}
+.info h2{font:600 21px/1.2 var(--display);margin:0}
+.info p{margin:0;color:var(--ink2)}
+.periods{display:grid;gap:4px;font:500 12.5px/1.5 var(--mono)}
+.periods :first-child{color:var(--teal)}.periods :nth-child(2){color:var(--rose)}
+.listen{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#listen-state{font-size:13px;color:var(--ink2)}
+#mp{cursor:crosshair}
+#read-status:empty{display:none}
 </style>
 <main>
   <h1>The Tonnetz is a point on the <i>map of all tori</i></h1>
-  <p class="lede">Lay the twelve notes on a grid of fifths and major thirds, and every note repeats: the grid curls into a torus. That torus has a shape, and every torus shape is exactly one point in the space of tori.</p>
+  <p class="lede">Walk right by a fifth or up-right by a major third. Whenever a note returns, it marks a corner of a repeating cell. Glue its opposite edges to make a torus. Change the tuning to see that cell and its place on the map move together.</p>
+  <section class="info" aria-labelledby="choose-tuning">
+    <h2 id="choose-tuning">Equal divisions of the octave</h2>
+    <div id="tunings" role="group" aria-labelledby="choose-tuning"></div>
+    <p id="tuning-reading" aria-live="polite"></p>
+  </section>
   <div class="grid">
     <figure>
-      <canvas id="tn" aria-label="The Tonnetz: notes on a triangular grid of fifths and major thirds, with the repeating cell outlined"></canvas>
-      <figcaption><b>The grid.</b> Right is a fifth (+7 semitones), up-right a major third (+4). The gold cell repeats forever: three major thirds return to the same note (12 semitones, an octave), and so do four fifths minus a third (24, two octaves). Glue its opposite edges and the plane becomes the torus in Carreño’s picture.</figcaption>
+      <canvas id="tn" aria-label="Triangular pitch grid with its repeat cell"></canvas>
+      <figcaption><b>The repeat cell.</b> Gold dots are the starting pitch class. Teal and rose edges trace two independent routes back to it. The grid shows note names in 12-tone tuning and step numbers in the others.</figcaption>
+      <div id="periods" class="periods"></div>
     </figure>
     <figure>
-      <canvas id="mp" aria-label="The space of tori with the hexagonal point rho, the square point i and the Tonnetz point marked"></canvas>
-      <figcaption><b>The map.</b> Every torus shape lands in one triangle of this kaleidoscope. The hexagonal torus sits at ρ (graphene, Bitcoin’s curve), the square one at i. The 12-tone Tonnetz lands at <span class="eq">τ = −1/3 + 2i/√3</span>, higher up and off the mirrors. Pink dots are other equal temperaments.</figcaption>
+      <canvas id="mp" aria-label="Reduced torus shapes of the tunings with the selected point highlighted"></canvas>
+      <figcaption><b>The same cell on the map.</b> Gold marks the selected shape. Labelled points can also be selected here. The two copies of ρ at the lower corners are identified. The middle point i is the square torus.</figcaption>
+      <div id="map-reading" class="eq"></div>
     </figure>
   </div>
+  <section class="info" aria-labelledby="hear-title">
+    <h2 id="hear-title">How close are the intervals?</h2>
+    <p id="tuning-errors"></p>
+    <div class="listen"><button id="hear-tuning" type="button">Hear this tuning</button><button id="hear-just" type="button">Hear just intervals</button><span id="listen-state" role="status"></span></div>
+    <p>Each button plays a fifth, then a major third, both above middle C. The just reference uses 3:2 and 5:4.</p>
+  </section>
   <div class="facts">
-    <div class="fact"><span class="k">shape</span><b>τ = −1/3 + 2i/√3</b>, the ratio of the two repeat directions, reduced into the starting triangle.</div>
-    <div class="fact"><span class="k">family</span>A CM point of discriminant <b>−432 = −3 · 12²</b>: the hexagonal family of ρ, stretched by the 12 notes.</div>
-    <div class="fact"><span class="k">j-invariant</span><b>j ≈ −38.33 + 1114.63 i</b>, an algebraic number of degree 6 (class number 6).</div>
-    <div class="fact"><span class="k">every tuning</span>Each equal temperament has its own Tonnetz torus (pink dots; 19-, 31- and 53-tone labelled). All land in ρ’s family: discriminant −3 times a square.</div>
-    <div class="fact"><span class="k">the hexagonal tuning</span>Only <b>61-tone</b> equal temperament (up to 1000 tones) lands exactly on ρ: its six shortest “same note” moves are equal and 60° apart, e.g. 4 fifths + 5 thirds = 4 octaves.</div>
+    <div class="fact"><span class="k">12-tone shape</span><b>τ = −1/3 + 2i/√3</b>, the ratio of the two repeat directions, reduced into the starting triangle.</div>
+    <div class="fact"><span class="k">12-tone family</span>A CM point of discriminant <b>−432 = −3 · 12²</b>: the hexagonal family of ρ, stretched by the 12 notes.</div>
+    <div class="fact"><span class="k">12-tone j-invariant</span><b>j ≈ −38.33 + 1114.63 i</b>, an algebraic number of degree 6 (class number 6).</div>
+    <div class="fact"><span class="k">every tuning</span>The dots show equal divisions from 5 through 72 whose fifth and third generate all pitch classes and whose points fall in this view. Their discriminants are −3 times a square.</div>
+    <div class="fact"><span class="k">the hexagonal tuning</span>Of the connected tunings scanned from 5 through 1000, <b>61-tone</b> lands exactly on ρ: its six shortest “same note” moves are equal and 60° apart, e.g. 4 fifths + 5 thirds = 4 octaves.</div>
     <div class="fact"><span class="k">made of commas</span>Each “same note” move is a comma the tuning erases. 12-tone erases <b>81/80</b> and <b>128/125</b>; 19-tone 81/80 and 3125/3072; 53-tone 15625/15552 and 32805/32768. A tuning’s point on the map is the shape of its two commas.</div>
-    <div class="fact"><span class="k">honest odds</span>If thirds were random multiples of fifths, about <b>2</b> hexagonal tunings would be expected up to 1000; there is <b>1</b>. So 61 is a real fact and a happy accident, not a law. Runner-up: 65-tone.</div>
+    <div class="fact"><span class="k">honest odds</span>If thirds were random multiples of fifths, about <b>2</b> hexagonal tunings would be expected up to 1000; there is <b>1</b>. This count depends on that random-third model. Among the scanned tunings through 72, 65-tone is the next closest.</div>
     <div class="fact"><span class="k">why a torus</span>Pitch classes repeat in two independent directions on the grid. Anything that repeats in two directions is a torus, with a definite shape.</div>
   </div>
   <nav class="more" aria-label="More">
-    <span>Explore further:</span>
-    <a href="https://fibonacciai.github.io/enter-the-tesseract/chords.html">Chord Space</a>
-    <a href="https://fibonacciai.github.io/enter-the-tesseract/tori.html">Space of Tori</a>
-    <a href="https://fibonacciai.github.io/enter-the-tesseract/inside.html">Inside</a>
-    <a href="https://fibonacciai.github.io/enter-the-tesseract/portraits.html">Portraits of the Zeros</a>
-    <a href="https://fibonacciai.github.io/enter-the-tesseract/zeta.html">Critical Line</a>
-    <a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Research notes</a>
+    <a href="index.html">Home</a>
+    <a href="chords.html">Chord Space</a>
+    <a href="tori.html">Space of Tori</a>
+    <a href="inside.html">Inside</a>
+    <a href="portraits.html">Portraits of the Zeros</a>
+    <a href="zeta.html">Critical Line</a>
+    <a href="research/index.html">Research guide</a>
+    <a href="tonnetz.png">Download the comparison image</a>
   </nav>
 </main>
+<script id="tuning-data" type="application/json">{"presets":[{"n":12,"f":7,"t":4,"tau":[-0.333333,1.154701],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[0,3],"octaves":1,"ratio":"128/125","cents":41.05885840549558}],"distance":0.3318095935507609},{"n":19,"f":11,"t":6,"tau":[0.115385,1.265729],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,5],"octaves":1,"ratio":"3125/3072","cents":29.613568458786794}],"distance":0.523803732771981},{"n":31,"f":18,"t":10,"tau":[0.346154,2.065138],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.8757399855908342},{"n":53,"f":31,"t":17,"tau":[-0.403226,1.480624],"periods":[{"v":[8,1],"octaves":5,"ratio":"32805/32768","cents":1.9537207879341596},{"v":[-5,6],"octaves":-1,"ratio":"15625/15552","cents":8.107278862072004}],"distance":0.5427556449695361},{"n":61,"f":36,"t":20,"tau":[-0.5,0.866025],"periods":[{"v":[9,-4],"octaves":4,"ratio":"20000/19683","cents":27.65984767085246},{"v":[-5,9],"octaves":0,"ratio":"1990656/1953125","cents":32.95157954342368}],"distance":0},{"n":65,"f":38,"t":21,"tau":[-0.447368,0.987573],"periods":[{"v":[9,-7],"octaves":3,"ratio":"78732/78125","cents":13.399010734643111},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.14310118108315603}],"dots":[[5,-0.5,1.443376],[7,-0.5,2.020726],[8,-0.0,2.309401],[9,0.214286,1.113461],[10,-0.0,2.886751],[11,0.071429,1.360897],[12,-0.333333,1.154701],[13,-0.5,3.752777],[14,-0.0,1.732051],[15,0.166667,1.443376],[16,-0.307692,1.065877],[17,-0.5,4.907477],[18,-0.333333,1.732051],[19,0.115385,1.265729],[21,-0.166667,2.020726],[22,-0.315789,1.002766],[23,-0.192308,1.532199],[25,0.357143,1.030983],[26,0.0,1.732051],[27,-0.166667,2.598076],[28,0.125,1.515544],[29,-0.447368,1.321828],[31,0.346154,2.065138],[32,-0.357143,0.989743],[33,0.5,3.175426],[34,-0.035714,1.051602],[35,-0.5,1.443376],[37,-0.394737,1.686471],[39,0.5,3.752777],[40,0.5,2.165064],[41,-0.214286,1.690812],[42,0.0,4.041452],[43,-0.423077,2.864546],[45,0.115385,2.99778],[46,0.392857,1.422756],[47,-0.337838,1.100086],[48,0.378378,1.123492],[49,0.306452,1.368879],[50,0.461538,3.330867],[51,-0.131579,2.324595],[52,-0.125,2.814583],[53,-0.403226,1.480624],[54,0.178571,1.670192],[55,-0.192308,3.663954],[56,0.5,1.732051],[58,-0.178571,1.79391],[59,-0.289474,2.689237],[60,-0.142857,2.474358],[61,-0.5,0.866025],[63,-0.5,2.598076],[64,0.25,3.464102],[65,-0.447368,0.987573],[67,0.038462,4.463362],[69,-0.423077,4.596596],[70,0.25,2.165064],[71,0.342105,1.078733],[72,0.225806,2.011414]]}</script>
 <script>
-(function(){
-var NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
-function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
-function tonnetz(){var f=fit(document.getElementById("tn")),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
-  var s=Math.min(w,h)/7.2,ox=w*0.30,oy=h*0.78,W=[0.5,Math.sqrt(3)/2];
-  function P(a,b){return [ox+s*(a+b*W[0]),oy-s*(b*W[1])];}
-  /* the repeating cell: periods v1 = 4 fifths - 1 third, v2 = 3 thirds */
-  var c0=P(0,0),c1=P(4,-1),c2=P(4,2),c3=P(0,3);
-  x.beginPath();x.moveTo(c0[0],c0[1]);x.lineTo(c1[0],c1[1]);x.lineTo(c2[0],c2[1]);x.lineTo(c3[0],c3[1]);x.closePath();x.fillStyle="rgba(242,193,78,.10)";x.fill();x.lineWidth=2;x.strokeStyle="#f2c14e";x.stroke();
-  x.lineWidth=1;x.strokeStyle="rgba(222,214,255,.16)";
-  for(var a=-6;a<=9;a++)for(var b=-4;b<=6;b++){var p=P(a,b);[[1,0],[0,1],[-1,1]].forEach(function(d){var q=P(a+d[0],b+d[1]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();});}
-  x.font="600 "+Math.max(10,s*0.26)+"px IBM Plex Sans, sans-serif";x.textAlign="center";x.textBaseline="middle";
-  for(var a=-6;a<=9;a++)for(var b=-4;b<=6;b++){var p=P(a,b);if(p[0]<10||p[0]>w-10||p[1]<10||p[1]>h-10)continue;var pc=((7*a+4*b)%12+12)%12;
-    x.beginPath();x.arc(p[0],p[1],s*0.24,0,7);x.fillStyle=pc===0?"#f2c14e":"#151826";x.fill();x.strokeStyle="rgba(222,214,255,.3)";x.stroke();x.fillStyle=pc===0?"#07080d":"#eeedf4";x.fillText(NAMES[pc],p[0],p[1]+1);}
-  function arrow(A,B,col,label){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2.4;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();var an=Math.atan2(B[1]-A[1],B[0]-A[0]);x.beginPath();x.moveTo(B[0],B[1]);x.lineTo(B[0]-10*Math.cos(an-0.4),B[1]-10*Math.sin(an-0.4));x.lineTo(B[0]-10*Math.cos(an+0.4),B[1]-10*Math.sin(an+0.4));x.fill();
-    x.font="500 12px IBM Plex Mono, monospace";x.textAlign="left";var mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;var tw=x.measureText(label).width;x.fillStyle="rgba(7,8,13,.85)";x.fillRect(mx+8,my-9,tw+8,17);x.fillStyle=col;x.fillText(label,mx+12,my);}
-  arrow(c0,c1,"#62d6c4","4 fifths − 1 third = 24 semitones");arrow(c0,c3,"#f0828f","3 thirds = 12 semitones");}
-function map(){var f=fit(document.getElementById("mp")),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
-  var X0=-1.25,X1=1.25,Y0=0,Y1=X0+ (X1-X0)*h/w; var sc=w/(X1-X0),Ytop=(h/sc);
-  function P(t){return [(t[0]-X0)*sc,h-(t[1]-0.0)*sc-8];}
-  /* shade the starting triangle */
-  x.beginPath();var p=P([-0.5,Ytop]);x.moveTo(p[0],p[1]);for(var k=0;k<=40;k++){var an=2*Math.PI/3-k/40*Math.PI/3,q=P([Math.cos(an),Math.sin(an)]);x.lineTo(q[0],q[1]);}var r=P([0.5,Ytop]);x.lineTo(r[0],r[1]);x.closePath();x.fillStyle="rgba(98,214,196,.07)";x.fill();
-  /* the tiling: vertical mirrors and the arcs of the modular tiling down to small tiles */
-  x.lineWidth=1.2;x.strokeStyle="rgba(222,214,255,.35)";
-  for(var n=-2;n<=2;n++){[n-0.5,n].forEach(function(v){var a=P([v,0]),b=P([v,Ytop]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();});}
-  function arc(cx,R){x.beginPath();for(var k=0;k<=80;k++){var an=k/80*Math.PI,q=P([cx+R*Math.cos(an),R*Math.sin(an)]);if(k)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);}x.stroke();}
-  for(var c=1;c<=6;c++)for(var a=-2*c;a<=2*c;a++){if(gcd(Math.abs(a),c)!==1)continue;var cx=a/c,R=1/c;if(cx+R<X0||cx-R>X1)continue;x.strokeStyle="rgba(222,214,255,"+(0.38/c)+")";arc(cx,R);if(c<=3){arc(cx+0.5/c/c*0,R);} }
-  function gcd(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
-  function dot(t,col,label,dx,dy){var q=P(t);x.beginPath();x.arc(q[0],q[1],6.5,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle="#07080d";x.stroke();
-    x.font="500 12.5px IBM Plex Mono, monospace";x.textAlign="left";var tw=x.measureText(label).width,lx=q[0]+(dx||11),ly=q[1]+(dy||-12);if(lx+tw+8>w)lx=q[0]-tw-18;x.fillStyle="rgba(7,8,13,.86)";x.fillRect(lx-4,ly-11,tw+8,17);x.fillStyle=col;x.fillText(label,lx,ly+2);}
-  var EDO=[[5, -0.5, 1.443376], [7, -0.5, 2.020726], [8, -0.0, 2.309401], [9, 0.214286, 1.113461], [11, 0.071429, 1.360897], [12, -0.333333, 1.154701], [14, -0.0, 1.732051], [15, 0.166667, 1.443376], [16, -0.307692, 1.065877], [18, -0.333333, 1.732051], [19, 0.115385, 1.265729], [21, -0.166667, 2.020726], [22, -0.315789, 1.002766], [23, -0.192308, 1.532199], [25, 0.357143, 1.030983], [26, 0.0, 1.732051], [27, -0.166667, 2.598076], [28, 0.125, 1.515544], [29, -0.447368, 1.321828], [31, 0.346154, 2.065138], [32, -0.357143, 0.989743], [34, -0.035714, 1.051602], [35, -0.5, 1.443376], [37, -0.394737, 1.686471], [40, 0.5, 2.165064], [41, -0.214286, 1.690812], [46, 0.392857, 1.422756], [47, -0.337838, 1.100086], [48, 0.378378, 1.123492], [49, 0.306452, 1.368879], [51, -0.131579, 2.324595], [53, -0.403226, 1.480624], [54, 0.178571, 1.670192], [56, 0.5, 1.732051], [58, -0.178571, 1.79391], [60, -0.142857, 2.474358], [61, -0.5, 0.866025], [63, -0.5, 2.598076], [65, -0.447368, 0.987573], [70, 0.25, 2.165064], [71, 0.342105, 1.078733], [72, 0.225806, 2.011414]];
-  EDO.forEach(function(e){if(e[0]===12)return;var q=P([e[1],e[2]]),big=[19,31,53,61].indexOf(e[0])>=0;x.beginPath();x.arc(q[0],q[1],big?4:2.6,0,7);x.fillStyle=e[0]===61?"#62d6c4":"rgba(240,130,143,.85)";x.fill();
-    if(big&&e[0]!==61){x.font="500 11px IBM Plex Mono, monospace";x.fillStyle="rgba(240,130,143,.95)";x.textAlign="left";if(e[0]===19){x.textAlign="right";x.fillText("19-tone",q[0]-7,q[1]+14);x.textAlign="left";}else x.fillText(e[0]+"-tone",q[0]+7,q[1]+4);}});
-  dot([0.5,Math.sqrt(3)/2],"#62d6c4","ρ hexagonal = 61-tone tuning",10,22);dot([0,1],"#bcbac9","i square",10,22);
-  dot([-1/3,2/Math.sqrt(3)],"#f2c14e","♫ Tonnetz  τ = −1/3 + 2i/√3",-60,-16);
-  x.font="400 11px IBM Plex Mono, monospace";x.fillStyle="rgba(188,186,201,.7)";x.textAlign="left";x.fillText("real line: every cusp, every degenerate torus",8,h-14);}
-function draw(){tonnetz();map();}addEventListener("resize",draw);draw();
+(() => {
+  const data = JSON.parse(document.getElementById('tuning-data').textContent);
+  const get = id => document.getElementById(id);
+  const mod = (x,n) => ((x%n)+n)%n;
+  const root3 = Math.sqrt(3);
+  const names = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+  let tuning = data.presets.find(row => row.n===12);
+  let hitPoints = [];
+  const coord = ([a,b]) => [a+.5*b,root3/2*b];
+  const signed = x => (x<0?'−':'+')+Math.abs(x).toFixed(1);
+  function fit(canvas) {
+    const {width:w,height:h}=canvas.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(d,0,0,d,0,0);
+    return {ctx,w,h};
+  }
+  function drawGrid() {
+    const {ctx,w,h}=fit(get('tn'));
+    const [v1,v2]=tuning.periods.map(p=>p.v);
+    const corners=[[0,0],v1,[v1[0]+v2[0],v1[1]+v2[1]],v2].map(coord);
+    const xs=corners.map(v=>v[0]), ys=corners.map(v=>v[1]);
+    const xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=Math.min(...ys), ymax=Math.max(...ys);
+    const scale=Math.min(w/(xmax-xmin+2.8),h/(ymax-ymin+2.8));
+    const ox=(w-scale*(xmin+xmax))/2, oy=(h+scale*(ymin+ymax))/2;
+    const pixel=(x,y)=>[ox+scale*x,oy-scale*y];
+    const node=(a,b)=>pixel(...coord([a,b]));
+    ctx.beginPath();
+    corners.forEach(([x,y],i)=>i?ctx.lineTo(...pixel(x,y)):ctx.moveTo(...pixel(x,y)));
+    ctx.closePath();ctx.fillStyle='rgba(242,193,78,.10)';ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle='#f2c14e';ctx.stroke();
+    const bMin=Math.floor((oy-h)/(scale*root3/2))-1,bMax=Math.ceil(oy/(scale*root3/2))+1;
+    const nodes=[];
+    ctx.beginPath();
+    for(let b=bMin;b<=bMax;b++){
+      const aMin=Math.floor(-ox/scale-b/2)-1, aMax=Math.ceil((w-ox)/scale-b/2)+1;
+      for(let a=aMin;a<=aMax;a++){
+        const p=node(a,b);
+        for(const [da,db] of [[1,0],[0,1],[-1,1]]){ctx.moveTo(...p);ctx.lineTo(...node(a+da,b+db));}
+        if(p[0]>=7&&p[0]<=w-7&&p[1]>=7&&p[1]<=h-7)nodes.push([p,mod(a*tuning.f+b*tuning.t,tuning.n)]);
+      }
+    }
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(222,214,255,.2)';ctx.stroke();
+    for(const [v,color] of [[v1,'#62d6c4'],[v2,'#f0828f']]){
+      ctx.beginPath();ctx.moveTo(...pixel(0,0));ctx.lineTo(...node(...v));ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
+    }
+    ctx.font='600 '+Math.max(8,Math.min(16,scale*.30))+'px system-ui,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const [[x,y],pc] of nodes){
+      ctx.beginPath();ctx.arc(x,y,Math.max(5,scale*.22),0,2*Math.PI);
+      ctx.fillStyle=pc===0?'#f2c14e':'#171b28';ctx.fill();ctx.lineWidth=.8;
+      ctx.strokeStyle=pc===0?'#f2c14e':'#696b7d';ctx.stroke();
+      ctx.fillStyle=pc===0?'#07080d':'#eeeef2';ctx.fillText(tuning.n===12?names[pc]:pc,x,y);
+    }
+  }
+  function drawMap() {
+    const {ctx,w,h}=fit(get('mp'));
+    const scale=Math.min(w/2.38,(h-28)/2.22), floor=h-11;
+    const p=([x,y])=>[w*.5+x*scale,floor-y*scale];
+    // Draw images of the actual modular triangle edges under determinant-one matrices.
+    function image(point,a,b,c,d){
+      if(!point)return c ? [a/c,0] : null;
+      const [x,y]=point,den=(c*x+d)**2+(c*y)**2;
+      return [((a*x+b)*(c*x+d)+a*c*y*y)/den,y/den];
+    }
+    function geodesic(A,B){
+      if(!A||!B){
+        const q=p(A||B);
+        ctx.moveTo(...q);ctx.lineTo(q[0],0);return;
+      }
+      if(Math.abs(A[0]-B[0])<1e-8){ctx.moveTo(...p(A));ctx.lineTo(...p(B));return;}
+      const center=(A[0]**2+A[1]**2-B[0]**2-B[1]**2)/(2*(A[0]-B[0]));
+      const from=-Math.atan2(A[1],A[0]-center),to=-Math.atan2(B[1],B[0]-center);
+      ctx.moveTo(...p(A));
+      ctx.arc(...p([center,0]),Math.hypot(A[0]-center,A[1])*scale,from,to,to<from);
+    }
+    const I=[0,1], left=[-.5,root3/2], right=[.5,root3/2];
+    ctx.beginPath();ctx.moveTo(p(left)[0],0);ctx.lineTo(...p(left));
+    const center=p([0,0]);ctx.arc(...center,scale,-2*Math.PI/3,-Math.PI/3);ctx.lineTo(p(right)[0],0);
+    ctx.closePath();ctx.fillStyle='rgba(98,214,196,.08)';ctx.fill();
+    ctx.beginPath();
+    function triangle(a,b,c,d){
+      const inf=image(null,a,b,c,d),mid=image(I,a,b,c,d);
+      geodesic(mid,inf);
+      for(const side of [left,right]){
+        const end=image(side,a,b,c,d);
+        geodesic(mid,end);geodesic(end,inf);
+      }
+    }
+    for(let m=-2;m<=2;m++)triangle(1,m,0,1);
+    for(let c=1;c<=5;c++)for(let d=-6;d<=6;d++)for(let a=0;a<c;a++){
+      if((a*d-1)%c!==0)continue;
+      const b=(a*d-1)/c;
+      for(let m=-2;m<=2;m++)triangle(a+m*c,b+m*d,c,d);
+    }
+    ctx.lineWidth=.7;ctx.strokeStyle='rgba(195,192,216,.30)';ctx.stroke();
+    const active=tuning.n;
+    for(const [n,x,y] of data.dots){
+      const pt=p([x,y]);ctx.beginPath();ctx.arc(...pt,2.4,0,2*Math.PI);
+      ctx.fillStyle='rgba(240,130,143,.65)';ctx.fill();
+    }
+    hitPoints=[];
+    function dot(point,color,label,dx,dy,selected=false){
+      const [x,y]=p(point),rad=selected?6:4;
+      ctx.beginPath();ctx.arc(x,y,rad,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle='#080911';ctx.stroke();
+      ctx.font=(selected?'700 ':'500 ')+'12px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+      const tw=ctx.measureText(label).width,tx=Math.max(3,Math.min(w-tw-4,x+dx)),ty=Math.max(10,Math.min(h-11,y+dy));
+      ctx.fillStyle='rgba(7,8,13,.86)';ctx.fillRect(tx-3,ty-8,tw+6,16);ctx.fillStyle=color;ctx.fillText(label,tx,ty);
+    }
+    dot(I,'#bcbac9','i',7,-9);dot(right,'#62d6c4','ρ',8,14);
+    for(const row of data.presets.slice().sort((a,b)=>(a.n===active)-(b.n===active))){
+      const isActive=row.n===active;
+      dot(row.tau,isActive?'#f2c14e':row.n===61?'#62d6c4':'#f0828f',
+          row.n===61?'61 · ρ':row.n+'',row.n===19?-22:7,row.n===61?12:-10,isActive);
+      hitPoints.push({n:row.n,xy:p(row.tau)});
+    }
+    hitPoints.push({n:61,xy:p(right)});
+  }
+  function draw(){drawGrid();drawMap();}
+  function select(n){
+    tuning=data.presets.find(row=>row.n===n);
+    for(const button of get('tunings').children)button.setAttribute('aria-pressed',String(Number(button.value)===n));
+    get('tuning-reading').textContent=n+'-tone tuning · '+n+' pitch classes per repeat cell · Fifth '+tuning.f+' steps · Major third '+tuning.t+' steps.';
+    get('periods').replaceChildren(...tuning.periods.map((period,index)=>{
+      const [a,b]=period.v,oct=period.octaves;
+      const term=(value,word)=>Math.abs(value)+' '+word+(Math.abs(value)===1?'':'s');
+      const parts=[];
+      for(const [v,name] of [[a,'fifth'],[b,'third']]){
+        if(v!==0)parts.push((parts.length?(v<0?' − ':' + '):(v<0?'−':''))+term(v,name));
+      }
+      const line=document.createElement('span');
+      line.textContent=parts.join('')+' = '+oct+' octave'+(Math.abs(oct)===1?'':'s')+' · comma '+period.ratio+' ('+period.cents.toFixed(1)+'¢)';
+      return line;
+    }));
+    get('map-reading').textContent='τ = '+tuning.tau[0].toFixed(3).replace('-','−')+' + '+tuning.tau[1].toFixed(3)+'i · Hyperbolic distance to ρ '+tuning.distance.toFixed(3);
+    const fe=tuning.f*1200/n-1200*Math.log2(1.5),te=tuning.t*1200/n-1200*Math.log2(1.25);
+    get('tuning-errors').textContent='Fifth '+signed(fe)+' cents from 3:2. Major third '+signed(te)+' cents from 5:4. A positive value is sharp.';
+    draw();
+  }
+  for(const row of data.presets){
+    const button=document.createElement('button');button.type='button';button.value=row.n;
+    button.textContent=row.n+'-tone';button.onclick=()=>select(row.n);get('tunings').append(button);
+  }
+  get('mp').addEventListener('click',event=>{
+    const rect=event.currentTarget.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const near=hitPoints.map(hit=>[Math.hypot(x-hit.xy[0],y-hit.xy[1]),hit.n]).sort((a,b)=>a[0]-b[0])[0];
+    if(near&&near[0]<=14)select(near[1]);
+  });
+  let audio,voice,request=0;
+  async function hear(just){
+    const token=++request,intervals=just?[1.5,1.25]:[2**(tuning.f/tuning.n),2**(tuning.t/tuning.n)];
+    const title=just?'Just reference':tuning.n+'-tone tuning';
+    try{
+      audio??=new (window.AudioContext||window.webkitAudioContext)();
+      await audio.resume();if(token!==request)return;
+      if(voice)voice.gain.setTargetAtTime(0,audio.currentTime,.008);
+      const bus=audio.createGain();bus.connect(audio.destination);voice=bus;
+      const now=audio.currentTime+.02;let remaining=4;
+      intervals.forEach((ratio,index)=>{
+        const start=now+index*.75;
+        for(const hz of [261.63,261.63*ratio]){
+          const osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.value=hz;
+          gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.07,start+.025);gain.gain.exponentialRampToValueAtTime(.00005,start+.62);
+          osc.connect(gain).connect(bus);osc.start(start);osc.stop(start+.64);
+          osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();if(voice===bus){voice=null;get('listen-state').textContent='';}}};
+        }
+      });
+      get('listen-state').textContent=title+' · fifth, then third';
+    }catch{if(token===request)get('listen-state').textContent='Audio is unavailable in this browser.';}
+  }
+  get('hear-tuning').onclick=()=>hear(false);get('hear-just').onclick=()=>hear(true);
+  addEventListener('resize',draw);select(12);
 })();
 </script>
 </html>

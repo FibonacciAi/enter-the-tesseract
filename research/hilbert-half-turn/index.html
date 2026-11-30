@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Eisenstein Series on the Half-Turn</title>
+<title>Hilbert Eisenstein Series on the Half-Turn</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7,10 +7,10 @@
 <style>
 /* Layout: a single readable column, like a short preprint; tables scroll on their own. */
 :root{--bg:#fbfaf7;--ink:#1d1c1a;--ink2:#46443f;--mute:#77746c;--rule:#e2ded4;--accent:#7a3f1d;--panel:#f2efe8;
-  --serif:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Space Grotesk',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Space Grotesk',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--serif);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
 main{max-width:44rem;margin:0 auto}
 h1{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.2;margin:0 0 .4rem;text-wrap:balance}
 .meta{color:var(--mute);font:400 13px/1.5 var(--mono);margin-bottom:1.6rem}
@@ -25,39 +25,112 @@ th,td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:right}
 th{color:var(--mute);font-weight:500}
 td.z{color:var(--accent);font-weight:500}
 ol{padding-left:1.3rem;display:grid;gap:.5rem}
+
+*,*::before,*::after{box-sizing:border-box}
+.site-nav,.filters,.sources{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.site-nav{font:500 .84rem var(--sans);margin-bottom:2rem}
+h1{font-size:clamp(1.85rem,5vw,2.65rem)}
+.lead{font-size:1.08rem}
+.formula{overflow-wrap:anywhere}
+.filters{gap:6px;margin:1rem 0 .4rem}
+button,summary{font:600 .88rem/1.45 var(--sans);color:var(--ink);cursor:pointer}
+button{background:var(--bg);border:1px solid var(--rule);padding:.42rem .74rem;border-radius:2rem}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.status,.source-note{font-size:.88rem;margin:.5rem 0}
+.tw{max-width:100%}
+.table-head th{color:var(--ink);font:600 .79rem/1.3 var(--sans)}
+td,th{white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tr[data-d="8"],tr[data-d="24"]{background:var(--panel)}
+[hidden]{display:none!important}
+details{margin:1rem 0;padding:.7rem .9rem;border:1px solid var(--rule);border-radius:6px}
+details p:last-child{margin-bottom:0}
+
 </style>
 <main>
-<h1>Weight-2 Hilbert Eisenstein series vanishing on the half-turn about ρ</h1>
-<div class="meta">working note · 30 Nov 2026 · numerical, for a specialist to check · <a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research/hilbert-half-turn">code and logs</a></div>
+<nav class="site-nav" aria-label="Collection"><a href="../../index.html">Enter the Tesseract</a><a href="../index.html">Research</a><a href="../../tori.html">Space of Tori</a></nav>
+<h1>Hilbert Eisenstein series on the half-turn about ρ</h1>
+<p class="meta">Working note · 30 November 2026</p>
+<p class="lead">Pair a point <i>z</i> in the upper half-plane with the point a half-turn away from it around ρ. For the fields of discriminants <b>8 and 24</b>, the Eisenstein series is extremely small at the tested pairs. Whether either restriction vanishes along the whole curve remains open.</p>
 
-<h2>Setting</h2>
-<p>For a real quadratic field K = Q(√D) of class number 1 and discriminant d, let E<sub>K</sub> be the parallel-weight-2 Hilbert Eisenstein series for SL₂(O<sub>K</sub>):</p>
-<div class="box m">E_K(z₁, z₂) = 1 + (4/ζ_K(−1)) Σ<sub>ν ∈ 𝔡⁻¹, ν ≫ 0</sub> σ₁((ν)𝔡) e<sup>2πi(νz₁ + ν′z₂)</sup></div>
-<p>Let M = [[1, −2], [2, −1]] (det 3, trace 0), the hyperbolic half-turn about ρ = e<sup>πi/3</sup>, and C = {(z, Mz)}, the curve 2z₁z₂ − z₁ − z₂ + 2 = 0. M² = −3I and M = A W₃ A⁻¹ with A = [[3, 1], [0, 2]]. The normalised restriction f(z) = E<sub>K</sub>(z, Mz)(2z − 1)⁻² is <b>invariant</b> under the weight-4 action of M (sign +1, checked numerically to 10⁻¹⁰ in three fields): M swaps the two arguments and the squared weight factors cancel the minus sign. This is consistent with level-3 forms of Fricke sign +1, but level-3 modularity is not proved here.</p>
+<h2 id="curve">The curve and its symmetry</h2>
+<p>Write <span class="m">K = ℚ(√D)</span> with squarefree radicand D and field discriminant d. The calculation uses the parallel-weight-2 Hilbert Eisenstein series for SL₂(𝒪<sub>K</sub>), normalized to constant term 1.</p>
+<div class="box m formula">E<sub>K</sub>(z₁, z₂) = 1 + (4/ζ<sub>K</sub>(−1)) Σ<sub>ν ∈ 𝔡⁻¹, ν ≫ 0</sub> σ₁((ν)𝔡) exp(2πi(νz₁ + ν′z₂))</div>
+<p>The half-turn <span class="m">M(z) = (z−2)/(2z−1)</span> fixes <span class="m">ρ = (1+i√3)/2</span>. Its graph C satisfies <span class="m">2z₁z₂ − z₁ − z₂ + 2 = 0</span>. On this graph write <span class="m">g<sub>D</sub>(z) = E<sub>K</sub>(z,Mz)</span>. Every restriction vanishes at the one point ρ, because the diagonal restriction is E₄ and E₄(ρ) = 0.</p>
+<p>Swapping the two arguments fixes E<sub>K</sub>. As M² = −3I, the normalized restriction <span class="m">f<sub>D</sub>(z) = g<sub>D</sub>(z)/(2z−1)²</span> has sign +1 under the weight-4 action of M. Establishing a full level-3 transformation law would require further generators. <a href="fricke2.py">Sign check</a></p>
 
-<h2>Checks</h2>
-<p>For 19 fields (D = 2, 3, 5, 6, 7, 11, 13, 14, 17, 19, 21, 22, 23, 29, 31, 33, 37, 38, 41): ζ<sub>K</sub>(−1) from Siegel’s formula; the diagonal restriction equals E₄ (10⁻¹⁶ in double precision, 10⁻³² in 30-digit runs); E<sub>K</sub>(−1/z₁, −1/z₂) = z₁²z₂²E<sub>K</sub>(z₁, z₂) off the diagonal (10⁻¹⁶; 10⁻²⁸ in 30 digits for D = 2).</p>
+<h2 id="samples">Compare the 19 fields</h2>
+<p>At each of three points, the program divides g<sub>D</sub>(z) by g₅(z). The table reports the mean of the <b>real parts</b> and their spread (largest minus smallest). Here D = 5 denotes the reference field and d = 5 its discriminant.</p>
+<div class="box m formula">z = 0.60 + 0.95i, &nbsp;0.44 + 1.02i, &nbsp;0.52 + 0.99i</div>
+<div class="filters" id="field-filters" role="group" aria-label="Fields to display" hidden>
+<button type="button" data-view="all" aria-pressed="true" aria-controls="field-table">All 19</button>
+<button type="button" data-view="near" aria-pressed="false" aria-controls="field-table">Near-zero fields</button>
+<button type="button" data-view="pair" aria-pressed="false" aria-controls="field-table">√3 and √5</button>
+</div>
+<p class="status" id="field-status" aria-live="polite">19 fields. Select a run to inspect the printed values.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Sampled ratio table"><table id="field-table">
+<thead class="table-head"><tr><th scope="col">d</th><th scope="col">D</th><th scope="col">Mean ratio</th><th scope="col">Spread</th><th scope="col">Rounded X</th><th scope="col">Run</th></tr></thead>
+<tbody>
+<tr data-d="5"><th scope="row">5</th><td>5</td><td>1.000000000</td><td>0</td><td>15</td><td><a href="lam2.py" aria-label="Reference · field discriminant 5">Reference</a></td></tr>
+<tr data-d="8"><th scope="row">8</th><td>2</td><td>−0.000000000</td><td>1.2e-12</td><td>0</td><td><a href="lamA.log" aria-label="A · field discriminant 8">A</a></td></tr>
+<tr data-d="12"><th scope="row">12</th><td>3</td><td>0.555555658</td><td>6.9e-07</td><td>240</td><td><a href="lamA.log" aria-label="A · field discriminant 12">A</a></td></tr>
+<tr data-d="13"><th scope="row">13</th><td>13</td><td>−0.009862015</td><td>5.5e-07</td><td>-5</td><td><a href="lamA.log" aria-label="A · field discriminant 13">A</a></td></tr>
+<tr data-d="17"><th scope="row">17</th><td>17</td><td>0.224913274</td><td>1.5e-06</td><td>390</td><td><a href="lamB.log" aria-label="B · field discriminant 17">B</a></td></tr>
+<tr data-d="21"><th scope="row">21</th><td>21</td><td>0.419501103</td><td>2.0e-07</td><td>1110</td><td><a href="lamB.log" aria-label="B · field discriminant 21">B</a></td></tr>
+<tr data-d="24"><th scope="row">24</th><td>6</td><td>0.000000000</td><td>4.4e-13</td><td>0</td><td><a href="lamA.log" aria-label="A · field discriminant 24">A</a></td></tr>
+<tr data-d="28"><th scope="row">28</th><td>7</td><td>0.374149498</td><td>1.1e-06</td><td>3520</td><td><a href="lamA.log" aria-label="A · field discriminant 28">A</a></td></tr>
+<tr data-d="29"><th scope="row">29</th><td>29</td><td>0.188267911</td><td>1.6e-07</td><td>1425</td><td><a href="lamB.log" aria-label="B · field discriminant 29">B</a></td></tr>
+<tr data-d="33"><th scope="row">33</th><td>33</td><td>0.206611589</td><td>1.3e-07</td><td>4050</td><td><a href="lamC.log" aria-label="C · field discriminant 33">C</a></td></tr>
+<tr data-d="37"><th scope="row">37</th><td>37</td><td>0.127343473</td><td>5.9e-07</td><td>2615</td><td><a href="lamC.log" aria-label="C · field discriminant 37">C</a></td></tr>
+<tr data-d="41"><th scope="row">41</th><td>41</td><td>0.276620980</td><td>5.3e-07</td><td>11160</td><td><a href="lamC.log" aria-label="C · field discriminant 41">C</a></td></tr>
+<tr data-d="44"><th scope="row">44</th><td>11</td><td>0.135773282</td><td>2.4e-07</td><td>5520</td><td><a href="lamA.log" aria-label="A · field discriminant 44">A</a></td></tr>
+<tr data-d="56"><th scope="row">56</th><td>14</td><td>0.326530559</td><td>3.6e-07</td><td>30720</td><td><a href="lamA.log" aria-label="A · field discriminant 56">A</a></td></tr>
+<tr data-d="76"><th scope="row">76</th><td>19</td><td>0.254896195</td><td>3.3e-07</td><td>83920</td><td><a href="lamB.log" aria-label="B · field discriminant 76">B</a></td></tr>
+<tr data-d="88"><th scope="row">88</th><td>22</td><td>0.210803622</td><td>4.5e-07</td><td>112640</td><td><a href="lamB.log" aria-label="B · field discriminant 88">B</a></td></tr>
+<tr data-d="92"><th scope="row">92</th><td>23</td><td>0.296786332</td><td>3.8e-07</td><td>150720</td><td><a href="lamB.log" aria-label="B · field discriminant 92">B</a></td></tr>
+<tr data-d="124"><th scope="row">124</th><td>31</td><td>0.168921144</td><td>3.6e-06</td><td>311680</td><td><a href="lamC.log" aria-label="C · field discriminant 124">C</a></td></tr>
+<tr data-d="152"><th scope="row">152</th><td>38</td><td>0.248631790</td><td>4.0e-07</td><td>706560</td><td><a href="lamC.log" aria-label="C · field discriminant 152">C</a></td></tr>
+</tbody></table></div>
+<p class="source-note">X is 18d²ζ<sub>K</sub>(−1) times the sampled mean, rounded to the nearest integer. For d = 124 the printed mean gives 311679.7812 before rounding. Integrality and a cusp interpretation remain open. <a href="lam2.py">Sampling code</a> · <a href="fitX2.py">Arithmetic comparisons</a></p>
 
-<h2>Observations</h2>
-<ol>
-<li><b>A universal law at ρ.</b> Along z₂ = z₁ + δ the zero of E<sub>K</sub> near (ρ, ρ) has Euclidean midpoint ρ − iδ²/(8 Im ρ) + O(δ⁴) in every field tested (12 digits): the hyperbolic midpoint stays at ρ to order δ⁴. The order-3 rotation about ρ forbids the quadratic term. The δ⁴ coefficient depends on the field (0.054, 0.030, 0.00053 for √5, √3, √13).</li>
-<li><b>Proportional restrictions (numerical).</b> E<sub>K</sub>(z, Mz) = λ(D) · g(z) for a single function g: the ratio between fields is constant along C to 10⁻⁷. That would follow if the restrictions lie in the one-dimensional Fricke-+1 space of weight-4 level-3 forms; that step is a hypothesis, not proved. All restrictions vanish at ρ because (ρ, ρ) lies on C and E₄(ρ) = 0.</li>
-<li><b>Near-vanishing for discriminants 8 and 24.</b> |E<sub>K</sub>(z, Mz)| was below 10⁻²⁴ at the tested points (30 digits, for d = 8), against 10⁻³ to 1 for the other 17 fields, and ≈ 1.45 for every field on the half-turn about i. A scan of integer matrices (entries ≤ 4, det ≤ 12) found no other vanishing curve (coverage incomplete). The two fields are partners under D ↦ squarefree part of 3D.</li>
-<li><b>An integer invariant.</b> X(d) = 18 d² ζ<sub>K</sub>(−1) λ(D)/λ(5) is an integer for all 19 fields:</li>
-</ol>
-<div class="tw"><table>
-<tr><th>d</th><td>5</td><td class="z">8</td><td>12</td><td>13</td><td>17</td><td>21</td><td class="z">24</td><td>28</td><td>29</td><td>33</td></tr>
-<tr><th>X</th><td>15</td><td class="z">0</td><td>240</td><td>−5</td><td>390</td><td>1110</td><td class="z">0</td><td>3520</td><td>1425</td><td>4050</td></tr>
-<tr><th>d</th><td>37</td><td>41</td><td>44</td><td>56</td><td>76</td><td>88</td><td>92</td><td>124</td><td>152</td><td></td></tr>
-<tr><th>X</th><td>2615</td><td>11160</td><td>5520</td><td>30720</td><td>83920</td><td>112640</td><td>150720</td><td>311680</td><td>706560</td><td></td></tr>
-</table></div>
-<p>No combination tried of 60ζ<sub>K</sub>(−1), the same for Q(√3D), level-3 and level-9 divisor sums, or χ₋₃ twists (times powers of d) reproduces X(d).</p>
+<h2 id="ratio">The √3 and √5 ratios</h2>
+<p>The three-point mean is 0.555555658 with a spread of 6.9 × 10⁻⁷ for D = 3. The wider five-point run gives a complex ratio of approximately 0.5550435 − 0.0024077i at z = 0.25 + 1.60i. These are truncated Fourier sums. Under the usual Hilbert transformation law, <b>exact proportionality of the two nonzero restrictions in this same z coordinate is impossible</b>. <a href="lam.py">Five-point calculation</a></p>
+<details id="transformation-proof"><summary>Follow the common zero at ρ</summary>
+<p>Let <span class="m">P = [[0,1],[1,0]]</span>. The matrix for M satisfies MP = −PM. Take <span class="m">G₃ = 2I + √3 P</span> and <span class="m">G₅ = 9I + 4√5 P</span>. Each has determinant one and entries in the corresponding ring of integers. If a prime denotes field conjugation, <span class="m">MG<sub>D</sub> = G′<sub>D</sub>M</span>. Thus the pair (G<sub>D</sub>,G′<sub>D</sub>) preserves C. Its weight factor is nonzero on the upper half-plane, so it carries each zero of its restriction to another zero.</p>
+<p>Proportional nonzero restrictions would have the same zeros, invariant under both matrices and their inverses. The matrices share eigenvectors with expanding eigenvalues <span class="m">u = 2+√3</span> and <span class="m">v = 9+4√5</span>. Their logarithms have irrational ratio. An equality uᵐ = vⁿ for positive integers m,n would put their common power in ℚ. That power would be a positive rational of field norm one and hence 1, whereas both units exceed 1.</p>
+<p>Consequently there are nonidentity products G₃ᵐG₅ⁿ arbitrarily close to the identity. They are hyperbolic and move ρ. Its images would give distinct common zeros accumulating at ρ inside the upper half-plane. The identity theorem would force both restrictions to vanish identically. The normalization by (2z−1)⁻² preserves this argument. <a href="https://arxiv.org/abs/math/0609763">Background on Hilbert modular forms</a></p>
+</details>
 
-<h2>Questions</h2>
-<ol>
-<li>Is this near-vanishing for discriminants 8 and 24 a known restriction phenomenon, for instance from the Hirzebruch–Zagier restriction formulas or a symmetry particular to these fields?</li>
-<li>What is the closed form of X(d)? It should be the cusp constant of the restricted form; an L-value of Q(√d, √−3) or a twisted divisor sum seem likely.</li>
-<li>Do other fields or other CM half-turns give further zeros?</li>
-</ol>
+<h2 id="near-zero">What the near-zero runs measured</h2>
+<p><b>d = 8 (√2).</b> The 30-digit Fourier calculation at four retained points gives |g₂| between 4.13 × 10⁻³¹ and 1.20 × 10⁻²⁴. At the nearby comparison pairs used in the same run, |E| ranges from 0.83 to 1.22. Finite working precision and the Fourier cutoff both affect these residuals. <a href="hzcurve.py">Four-point probe</a> · <a href="rings.py">30-digit kernel</a></p>
+<p><b>d = 24 (√6).</b> At the three ratio points the double-precision kernel gives a maximum |g₆| of about 3.3 × 10⁻¹⁶. The saved matrix scan flags trace 0, determinant 3 for √2 and √6. A hit requires values below 10⁻⁹ at two or more retained points. The scan bounds matrix entries by 4 and determinant by 12, and skips heights below 0.45. <a href="scan1.log">Saved scan</a> · <a href="scan.py">Scan code</a></p>
+<p>Both fields therefore remain candidates for identically vanishing restrictions. A restriction formula or an independent symmetry argument for each field could settle the question.</p>
+
+<h2 id="midpoint">A local check at ρ</h2>
+<p>Along z₂ = z₁ + δ for real δ, the measured Euclidean midpoint of the zero pair is ρ − iδ²/(8 Im ρ) + O(δ⁴) in the four fields tested. In disk coordinates the order-three symmetry gives h(ωw) = ωh(w) for a local zero branch through ρ, excluding quadratic and cubic terms. The hyperbolic midpoint consequently stays at ρ up to an O(δ⁴) displacement. At small δ the measured drift divided by δ⁴ is about 0.054, 0.030 and 0.00053 for √5, √3 and √13. <a href="midhyp.py">Midpoint calculation</a> · <a href="rings.py">Four-field checks</a></p>
+<nav class="sources" aria-label="Research files"><a href="NOTE.md">Technical note</a><a href="README.md">Experiment notes</a><a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research/hilbert-half-turn">Source repository</a></nav>
 </main>
+<script>
+(() => {
+  const filters = document.getElementById('field-filters');
+  const rows = document.querySelectorAll('#field-table tbody tr');
+  const buttons = filters.querySelectorAll('button');
+  const groups = {near: ['8', '24'], pair: ['5', '12']};
+  const status = {
+    all: '19 fields. Select a run to inspect the printed values.',
+    near: '2 fields. The printed ratios round to zero at nine decimal places.',
+    pair: '2 fields. The √5 reference is its own denominator at each sample point.'
+  };
+  filters.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const mode = button.dataset.view;
+      for (const row of rows) row.hidden = mode !== 'all' && !groups[mode].includes(row.dataset.d);
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      document.getElementById('field-status').textContent = status[mode];
+    });
+  }
+})();
+</script>
 </html>

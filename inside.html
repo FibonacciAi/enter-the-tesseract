@@ -59,6 +59,15 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 }
 h1 i,.cap h1 i,.card h1 i{font-style:normal}
 h1{letter-spacing:-.01em}
+#cube-counts{font:14px/1.5 var(--sans);color:var(--ink2)}
+#cube-counts summary{cursor:pointer;color:var(--lit)}
+#cube-counts label,#cube-counts output,#cube-counts p{margin-top:6px}
+#cube-counts label{display:inline-flex;align-items:center;gap:7px}
+#cube-counts select{font:inherit;color:var(--ink);background:#161624;border:1px solid var(--edge);padding:3px;border-radius:4px}
+#cube-counts output{display:block;font:500 12px/1.5 var(--mono);color:var(--lit)}
+.guide-link{color:var(--lit);font:500 12px var(--sans);justify-self:start}
+.cap{box-sizing:border-box;width:min(395px,calc(100vw - 32px));max-width:none;max-height:58vh;overflow:auto;align-content:start;z-index:2;overscroll-behavior:contain}
+@media(max-width:640px){.cap{max-height:48vh}}
 </style>
 
 <canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>
@@ -67,6 +76,13 @@ h1{letter-spacing:-.01em}
 <section class="chrome cap" id="cap" aria-live="polite">
   <h1 id="ttl">The <i>hypercube</i></h1>
   <div class="eq" id="eq">cortex: cos 6u</div>
+  <details id="cube-counts">
+    <summary>Count the faces</summary>
+    <label>Count <select id="cube-order"><option value="0">vertices</option><option value="1">edges</option><option selected value="2">square faces</option><option value="3">cubic cells</option></select></label>
+    <output id="cube-result" aria-live="polite"></output>
+    <p id="cube-reason"></p>
+  </details>
+  <a class="guide-link" href="research/index.html">Collection guide</a>
   <p id="txt"></p>
   <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
 </section>
@@ -96,11 +112,39 @@ h1{letter-spacing:-.01em}
 </div>
 
 <script>
+function showCubeCounts(dimension) {
+  const k=Number(document.getElementById('cube-order').value);
+  function choose(n,k) {
+    let ways=1;
+    for(let i=1;i<=k;i++) ways=ways*(n-i+1)/i;
+    return ways;
+  }
+  const label=['vertices','edges','square faces','cubic cells'][k];
+  const four=choose(4,k)*2**(4-k), five=choose(5,k)*2**(5-k);
+  const fixed=dimension-k, freeSets=choose(dimension,k);
+  document.getElementById('cube-result').textContent='4D · '+four+' '+label+'     /     5D · '+five+' '+label;
+  document.getElementById('cube-reason').textContent='In '+dimension+'D, choose '+k+' varying axes in '+freeSets+' ways. Each of the '+fixed+' fixed axes has two ends, giving '+freeSets+' × '+2**fixed+' = '+(dimension===4?four:five)+'.';
+}
+function selectedCubeDimension() {
+  return document.getElementById('d4').getAttribute('aria-pressed')==='true'?4:5;
+}
+document.getElementById('cube-order').addEventListener('change',()=>showCubeCounts(selectedCubeDimension()));
+showCubeCounts(selectedCubeDimension());
+</script>
+<script>
 (function(){
 "use strict";
 var cv=document.getElementById('c');
 var gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false});
-if(!gl){document.getElementById('nogl').hidden=false;return;}
+if(!gl){
+  document.getElementById('nogl').hidden=false;
+  document.getElementById('nogl').textContent='The moving view needs WebGL2. The face counts work here.';
+  document.getElementById('bar').hidden=true;
+  document.getElementById('felt').hidden=true;
+  document.getElementById('eq').hidden=true;
+  document.getElementById('cube-counts').open=true;
+  return;
+}
 
 var VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 var FS=`#version 300 es
@@ -550,6 +594,7 @@ function setMode(m,instant){
   document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
   document.getElementById('mComb').setAttribute('aria-pressed',m===3);
   document.getElementById('bComb').hidden=(m!==3);
+  document.getElementById('cube-counts').hidden=(m!==2);
   document.getElementById('mSee').setAttribute('aria-pressed',m===0);
   ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
@@ -562,7 +607,10 @@ document.getElementById('mSee').onclick=function(){setMode(0);};
 document.getElementById('mHyp').onclick=function(){setMode(2);};
 document.getElementById('mComb').onclick=function(){setMode(3);};
 document.getElementById('bComb').onclick=function(){setComb(comb+1);};
-function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';}
+function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';
+  showCubeCounts(n);
+  try{const url=new URL(location.href);url.searchParams.set('dimension',n);history.replaceState(null,'',url);}catch(e){}
+}
 document.getElementById('d4').onclick=function(){setDims(4);};
 document.getElementById('d5').onclick=function(){setDims(5);};
 var colour=0, colourT=0;
@@ -695,7 +743,7 @@ cv.addEventListener('pointerleave',function(){seenT=0;});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',function(e){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*0.0012),0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);},{passive:false});
 addEventListener('keydown',function(e){
-  if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.target && e.target.closest('button, select, input, summary, a'))return;
   var k=e.key.toLowerCase();
   if(k==='h')setHidden(!hidden);
   else if(k==='m')setMode((mode+1)%4);
@@ -717,6 +765,8 @@ function resize(){
   gl.viewport(0,0,cv.width,cv.height);
 }
 addEventListener('resize',resize);
+const requestedDim=new URLSearchParams(location.search).get('dimension');
+if(requestedDim==='4'||requestedDim==='5')setDims(Number(requestedDim));
 onHash(); resize(); setCaption();
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
 

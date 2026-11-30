@@ -61,19 +61,32 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 .kgrid{display:grid;grid-template-columns:3fr 1.25fr;gap:12px}@media (max-width:700px){.kgrid{grid-template-columns:1fr}}
 #knv{aspect-ratio:1.35/1}#klat{aspect-ratio:1/1}
 #kbtns button{height:28px;padding:0 9px;font-size:12px}#kbtns button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+#force-lab{margin:18px 0}#force-lab a{color:var(--gold)}#force-lab label{display:inline-flex;align-items:center;gap:8px}#probe-step{width:min(30vw,155px)}
+#energy-profile{width:min(100%,640px);height:auto;align-self:center}#immerse-status:empty{display:none}
 </style>
 
 <div class="wrap">
   <div class="kick">The modular surface · SL₂(ℤ)∖ℍ</div>
-  <div class="row"><a class="btn" id="toZeta" target="_blank" rel="noopener" href="https://claude.ai/artifact/7JBtnN4TCoK9xUhq4CQ726">ζ(s), deep ↗ the zeros these waves echo</a></div>
+  <div class="row"><a class="btn" href="research/index.html">Collection guide</a><a class="btn" id="toZeta" href="zeta.html">ζ(s), deep ↗ the zeros these waves echo</a></div>
   <h1>The space of all tori</h1>
   <p class="lede">Every flat torus has a shape τ, a point in the upper half-plane. Two τ give the same torus exactly when a move of the modular group turns one into the other, so the gold region holds every torus once. Its top runs off to infinity: that horn is the cusp. Send a wave down the horn and it comes back delayed, and the delays mark the zeros of the Riemann zeta function.</p>
 
+  <section class="card" id="force-lab" aria-labelledby="force-title">
+    <h2 id="force-title">Measure the lattice energy</h2>
+    <p>Move a short distance from the hexagonal or square torus. Compare the energy along the horizontal and vertical axes of the shape map.</p>
+    <div class="row"><button type="button" id="probe-hex" aria-pressed="true">Hexagonal ρ</button><button type="button" id="probe-square" aria-pressed="false">Square i</button>
+      <label>Displacement <input id="probe-step" aria-label="Displacement in the torus shape coordinate" type="range" min="-0.16" max="0.16" step="0.005" value="0.08"></label>
+      <button type="button" id="probe-place">Show horizontal probe on map</button></div>
+    <canvas id="energy-profile" width="640" height="132" aria-label="Changes of lattice energy along the horizontal and vertical axes. Values appear below."></canvas>
+    <output class="stat" id="probe-values" aria-live="polite"></output>
+    <p>At ρ both directions curve upward equally to second order. At i the two directions give opposite signs. In <a href="chords.html#landscape-lab">Chord Space</a>, averaging the three bass voicings gives the central chord a small hilltop.</p>
+    <span class="stat" id="immerse-status" role="status"></span>
+  </section>
   <div class="grid">
     <div class="card">
       <h2>1 · Every shape, once</h2>
       <canvas id="hp" aria-label="The upper half-plane tiled by copies of the fundamental domain; drag the point to choose a torus"></canvas>
-      <div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><button id="immerse" type="button">Immerse ⤢</button><span class="stat" id="jStat"></span></div>
+      <div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><button id="immerse" type="button">Immerse ⤢</button><button type="button" data-layer="kzatlas">Open Atlas</button><button type="button" data-layer="kzforce">Open Force</button><button type="button" data-layer="kzspecb">Open Notes &amp; echoes</button><span class="stat" id="jStat"></span></div>
       <div class="stat" id="mStat" hidden></div>
       <div class="stat" id="tauStat"></div>
       <p>Drag the point. The faint dots are the same torus seen from other tiles: every tile is a copy of the gold one. The tiles are images of the gold region under the modular group.</p>
@@ -602,6 +615,40 @@ var forceOn=false,FP=[],fLast=0;
 function Wen(t){var r=reduce(t),x=r[0],y=r[1],ry=Math.exp(-2*Math.PI*y),cx=Math.cos(2*Math.PI*x),sx=Math.sin(2*Math.PI*x),qr=ry*cx,qi=ry*sx,pr=1,pi_=0,s=0;
   for(var n=1;n<=12;n++){var nr=pr*qr-pi_*qi,ni=pr*qi+pi_*qr;pr=nr;pi_=ni;var ar=1-pr,ai=-pi_;s+=0.5*Math.log(ar*ar+ai*ai);if(Math.abs(pr)+Math.abs(pi_)<1e-17)break;}
   return -0.5*Math.log(y)+Math.PI*y/6-2*s;}
+var probeCenter=[0.5, Math.sqrt(3)/2];
+function drawEnergyProfile() {
+  const centerEnergy=Wen(probeCenter), step=Number(document.getElementById('probe-step').value);
+  const delta=(offset,axis)=>Wen([probeCenter[0]+(axis===0?offset:0),probeCenter[1]+(axis===1?offset:0)])-centerEnergy;
+  const canvas=document.getElementById('energy-profile'), ctx=canvas.getContext('2d');
+  const deltaText=v=>(v>=0?'+':'')+v.toFixed(6);
+  document.getElementById('probe-values').textContent='Step '+step.toFixed(3)+' · center W '+centerEnergy.toFixed(6)+' · horizontal ΔW '+deltaText(delta(step,0))+' · vertical ΔW '+deltaText(delta(step,1));
+  const curves=[[],[]];
+  for(let i=0;i<=80;i++)for(let d=0;d<2;d++)curves[d].push(delta(-.16+.004*i,d));
+  const lo=Math.min(0,...curves[0],...curves[1]),hi=Math.max(0,...curves[0],...curves[1]);
+  const px=i=>12+i*616/80, py=v=>99-(v-lo)/(hi-lo)*83;
+  ctx.clearRect(0,0,640,132);ctx.lineWidth=1;ctx.strokeStyle='#5e6071';
+  ctx.beginPath();ctx.moveTo(12,py(0));ctx.lineTo(628,py(0));ctx.moveTo(px(40),9);ctx.lineTo(px(40),104);ctx.stroke();
+  ['#f2c14e','#4fd1c5'].forEach((color,d)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    curves[d].forEach((v,i)=>i?ctx.lineTo(px(i),py(v)):ctx.moveTo(px(i),py(v)));ctx.stroke();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(px((step+.16)/.004),py(delta(step,d)),3.5,0,2*Math.PI);ctx.fill();
+    ctx.font='14px system-ui, sans-serif';ctx.fillText(d?'Vertical':'Horizontal',d?330:225,125);
+  });
+}
+function chooseEnergyCenter(square) {
+  probeCenter=square?[0,1]:[0.5,Math.sqrt(3)/2];
+  document.getElementById('probe-square').setAttribute('aria-pressed',String(square));
+  document.getElementById('probe-hex').setAttribute('aria-pressed',String(!square));
+  drawEnergyProfile();
+}
+document.getElementById('probe-hex').onclick=()=>chooseEnergyCenter(false);
+document.getElementById('probe-square').onclick=()=>chooseEnergyCenter(true);
+document.getElementById('probe-step').oninput=drawEnergyProfile;
+document.getElementById('probe-place').onclick=()=>{
+  window.__tori.setTau(probeCenter[0]+Number(document.getElementById('probe-step').value),probeCenter[1]);
+  document.getElementById('hp').scrollIntoView({block:'center'});
+};
+drawEnergyProfile();
 function spawn(p){var w=W*view.s,h=H*view.s;p.x=view.x+(Math.random()-0.5)*w;p.y=Math.max(view.y+(Math.random()-0.5)*h,view.s*2);p.life=0;p.max=4+Math.random()*4;p.tr=[];}
 document.getElementById("kzforce").addEventListener("click",function(){forceOn=!forceOn;this.setAttribute("aria-pressed",String(forceOn));if(forceOn&&dim!==2)setDim(2);FP=[];dirty=true;});
 function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt=Math.min(0.05,(now-(fLast||now))/1000);fLast=now;
@@ -769,8 +816,26 @@ document.getElementById("kzcol").addEventListener("click",function(){colMode=1-c
 document.getElementById("kzmir").addEventListener("click",function(){mir=!mir;this.setAttribute("aria-pressed",String(mir));dirty=true;});
 function exit(){if(actx&&sndOn){sndOn=false;document.getElementById("kzsnd").setAttribute("aria-pressed","false");master.gain.setTargetAtTime(0,actx.currentTime,0.1);}kz.hidden=true;document.body.style.overflow="";if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});}
 document.getElementById("kzx").addEventListener("click",exit);window.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kz.hidden)exit();});
-document.getElementById("immerse").addEventListener("click",function(){kz.hidden=false;document.body.style.overflow="hidden";if(!gl&&!init()){kz.hidden=true;return;}resize();view={x:0,y:1.15,s:Math.max(2.6/W,2.2/H)};dirty=true;
-  if(kz.requestFullscreen)kz.requestFullscreen().catch(function(){});});
+function openImmersive(layer) {
+  kz.hidden=false;document.body.style.overflow="hidden";
+  if(!gl&&!init()){
+    kz.hidden=true;document.body.style.overflow="";
+    document.getElementById('immerse-status').textContent='Immersive layers need WebGL2. The energy probe and the 2D maps work here.';
+    document.getElementById('immerse-status').scrollIntoView({block:'nearest'});
+    return;
+  }
+  resize();view={x:0,y:1.15,s:Math.max(2.6/W,2.2/H)};dirty=true;
+  if(layer){
+    setDim(2);
+    for(const id of ['kzatlas','kzforce','kzspecb']){
+      const b=document.getElementById(id);
+      if((b.getAttribute('aria-pressed')==='true') !== (id===layer))b.click();
+    }
+  }
+  if(kz.requestFullscreen)kz.requestFullscreen().catch(function(){});
+}
+document.getElementById("immerse").addEventListener("click",()=>openImmersive());
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer));
 window.addEventListener("resize",function(){if(!kz.hidden)resize();});
 var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
   else if(dim>2&&!kz.hidden&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);

@@ -49,21 +49,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @media (max-width:640px){.card{max-height:42vh;padding:12px 13px}.card h1{font-size:23px}.card p{font-size:12.5px}}
 h1 i,.cap h1 i,.card h1 i{font-style:normal}
 h1{letter-spacing:-.01em}
+.card{box-sizing:border-box}
+.card a{color:var(--gold);text-underline-offset:.16em}
+.frame-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.frame-tools select{min-height:32px;background:#171a24;color:var(--ink);border:1px solid #545468;border-radius:6px;font:500 13px var(--sans)}
+.frame-tools a:focus-visible,.card summary:focus-visible,.frame-tools select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.frame-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+.frame-table th,.frame-table td{text-align:right;padding:4px;border-bottom:1px solid var(--edge)}
+.frame-table :first-child{text-align:left}
+.frame-table button{padding:5px 8px}
+.load{pointer-events:none}
+#data-choice{display:block;margin:10px 0;padding:8px;background:var(--panel,#161822);color:var(--ink);pointer-events:auto}
 </style>
 
 <canvas id="cv" aria-label="The resonance state of a Riemann zero drawn over the upper half-plane; colour is phase, brightness is size"></canvas>
 <canvas id="ov" aria-hidden="true"></canvas>
-<div class="load" id="load">loading 201 portraits…</div>
+<div class="load" id="load" role="status"><div><span id="data-status">Loading 201 portraits…</span><label id="data-choice" hidden>Open portraits.json <input id="data-file" type="file" accept=".json,application/json"></label></div></div>
 
-<section class="card" aria-live="polite">
+<section class="card">
   <h1>Portraits of the <i>Zeros</i></h1>
   <div class="read" id="read"></div>
   <p id="say"></p>
+  <div class="frame-tools">
+    <label>Reference zero <select id="zero-choice" disabled aria-label="Choose a reference zero"></select></label>
+    <a id="critical-zero" href="zeta.html?zero=1">Open #1 on the Critical Line</a>
+  </div>
+  <details id="frame-comparison">
+    <summary>Compare the bracketing frames</summary>
+    <p>The two buttons show the saved frames just below and above the reference half-height. Counts include detected whirlpools through y = 3 in the starting tile. The wave ratio is |incoming| / |outgoing|.</p>
+    <table class="frame-table"><thead><tr><th scope="col">Frame t</th><th scope="col">Whirlpools</th><th scope="col">Wave ratio</th></tr></thead>
+      <tbody><tr><td><button type="button" id="frame-before" disabled></button></td><td id="before-count"></td><td id="before-wave"></td></tr>
+      <tr><td><button type="button" id="frame-after" disabled></button></td><td id="after-count"></td><td id="after-wave"></td></tr></tbody></table>
+  </details>
   <details>
     <summary>What we measured</summary>
     <ul>
-      <li><b>Whirlpools</b> are points where the portrait vanishes and every colour meets. From the 2nd zero to the 10th, every zero has more of them than the non-zero points beside it (9 of 9).</li>
-      <li><b>Cause:</b> at a zero the wave coming in from the cusp switches off (ξ(2s) = 0), and a weaker incoming wave lets the rest cancel more easily. Once that ratio is accounted for, “being a zero” adds nothing (F = 3.2). Real pattern, ordinary cause.</li>
+      <li><b>Whirlpools</b> are points where the portrait vanishes and every colour meets. In the stored frames around zero #6, the count through y = 3 rises from 18 at t = 18.7 to 20 at t = 18.8, then returns to 18 at t = 18.9.</li>
+      <li>At the exact half-zero, ξ(2s) vanishes and so does the incoming coefficient. A nearby stored frame can retain an incoming wave. The ratio in the readout comes from that frame’s two complex coefficients.</li>
       <li><b>Edges:</b> whirlpools are born and die in opposite pairs, mostly on the mirror lines, where symmetry forces it. When they do so is not tied to the zeros (p = 0.25).</li>
     </ul>
   </details>
@@ -79,11 +101,12 @@ h1{letter-spacing:-.01em}
     <summary>What this is</summary>
     <ul>
       <li>Each Riemann zero ρ = ½ + iγ has a shape on the space of tori: the completed Eisenstein series E*(z, s) at s = ρ/2. It is the shape behind the echo in the Space of Tori’s Notes &amp; echoes panel.</li>
-      <li>The slider moves s = ¼ + i·t along that line. At the gold ticks t = γ/2 and s is a zero; in between it is not.</li>
+      <li>The slider moves s = ¼ + it along that line. Gold ticks mark t = γ/2, where 2s is a zeta zero. The stored frames are spaced 0.1 apart and bracket these heights.</li>
       <li>Colour is the phase of E*, brightness its size. Every tile shows the same picture, because E* is the same in every tile. The bright lines are the three mirrors of the starting tile.</li>
       <li>Computed from the Fourier expansion with K-Bessel functions; checked against z → −1/z and z → z + 1 to 12 digits.</li>
     </ul>
   </details>
+  <p><a href="research/index.html">Collection guide and research</a></p>
 </section>
 
 <div class="strip">
@@ -97,23 +120,54 @@ h1{letter-spacing:-.01em}
   <div class="row">
     <div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t"></div>
   </div>
-  <div class="legend">drag to move · scroll or pinch to zoom · gold ticks are the zeros (t = γ/2)</div>
+  <div class="legend">drag to move · scroll or pinch to zoom · gold ticks mark the half-heights of zeta zeros</div>
 </div>
 
+<script id="portrait-data" type="application/json"></script>
 <script>
 (function(){
 "use strict";
-var D=null,F=[],k=15,playing=false,marks=true;
+var D=null,F=[],k=15,playing=false,marks=true,references=[];
+var slider=document.getElementById("t"),picker=document.getElementById("zero-choice");
+var controlIds=["prev","next","play","marks","t"];
+controlIds.forEach(function(id){document.getElementById(id).disabled=true;});
 var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),ov=document.getElementById("ov"),ox=ov.getContext("2d");
 var view={x:0,y:1.05,w:2.6};
 var off=document.createElement("canvas"),octx=off.getContext("2d");
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
-fetch("portraits.json").then(function(r){return r.json();}).then(function(d){D=d;
+function usePortraits(d){
+  if (!Array.isArray(d.T)||!Array.isArray(d.frames)||d.T.length!==d.frames.length||!Array.isArray(d.zeros)||!d.zeros.length) throw new Error("Unexpected portrait data");
+  D=d;
   F=d.frames.map(function(f){var ph=b64(f.ph),mg=b64(f.mg),n=ph.length,c=new Float32Array(n),s=new Float32Array(n),m=new Float32Array(n);
     for(var i=0;i<n;i++){var a=ph[i]/255*2*Math.PI-Math.PI;c[i]=Math.cos(a);s[i]=Math.sin(a);m[i]=mg[i]/255;}return {t:f.t,A:f.A,B:f.B,lo:f.lo,hi:f.hi,c:c,s:s,m:m,v:f.v};});
-  var tr=document.getElementById("track");d.zeros.forEach(function(z,i){var u=(z-d.T[0])/(d.T[d.T.length-1]-d.T[0]);if(u<0||u>1)return;var e=document.createElement("div");e.className="tick";e.style.left="calc("+(u*100)+"% + "+(8-16*u)+"px)";e.innerHTML="<b>"+(i+1)+"</b>";tr.appendChild(e);});
-  k=nearestFrame(d.zeros[0]);document.getElementById("t").value=k;document.getElementById("load").hidden=true;resize();
-}).catch(function(){document.getElementById("load").textContent="The portrait data (portraits.json) could not be loaded.";});
+  var tr=document.getElementById("track");
+  picker.replaceChildren();
+  references=d.zeros.map(function(t,i){return {t:t,n:i+1};}).filter(function(z){return z.t>=d.T[0]&&z.t<=d.T[d.T.length-1];});
+  references.forEach(function(z){
+    picker.add(new Option("#"+z.n,z.n));
+    var u=(z.t-d.T[0])/(d.T[d.T.length-1]-d.T[0]);
+    var tick=document.createElement("div");
+    tick.className="tick";
+    tick.style.left="calc("+(u*100)+"% + "+(8-16*u)+"px)";
+    var label=document.createElement("b");label.textContent=z.n;tick.appendChild(label);tr.appendChild(tick);
+  });
+  var requested=Number(new URLSearchParams(location.search).get("zero"));
+  var target=references.find(function(z){return z.n===requested;})||references[0];
+  if(!target)throw new Error("No reference zero falls in the saved range");
+  k=nearestFrame(target.t);slider.max=F.length-1;slider.value=k;
+  document.getElementById("load").hidden=true;
+  picker.disabled=false;controlIds.forEach(function(id){document.getElementById(id).disabled=false;});
+  resize();
+}
+function offerDataFile(){
+  document.getElementById("data-status").textContent="Select the portraits.json file from the collection.";
+  document.getElementById("data-choice").hidden=false;
+}
+document.getElementById("data-file").onchange=async function(){
+  if(!this.files.length)return;
+  try{usePortraits(JSON.parse(await this.files[0].text()));}
+  catch{document.getElementById("data-status").textContent="Choose the collection’s original portraits.json file.";}
+};
 function nearestFrame(t){var b=0;D.T.forEach(function(x,i){if(Math.abs(x-t)<Math.abs(D.T[b]-t))b=i;});return b;}
 function hsl(h,l){var a=0.82*Math.min(l,1-l);function f(n){var kk=(n+h*12)%12;return l-a*Math.max(-1,Math.min(kk-3,9-kk,1));}return [f(0),f(8),f(4)];}
 function lookup(fr,x,y){ // x in [0,.5], y in [.84,3.2]
@@ -145,16 +199,44 @@ function overlay(){var w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRati
   function ring(x,y,sg,r){var p=P([x,y]);if(p[0]<-10||p[0]>innerWidth+10||p[1]<-10||p[1]>innerHeight+10)return;ox.beginPath();ox.arc(p[0],p[1],r,0,7);ox.lineWidth=r>3?2:1.3;ox.strokeStyle=sg>0?"#f2c14e":"#62d6c4";ox.stroke();}
   F[k].v.forEach(function(v){for(var n=n0;n<=n1;n++){var x=v[0]+n,y=v[1];ring(x,y,v[2],5);
       for(var c=n-1;c<=n+1;c++){var dx=x-c,m=dx*dx+y*y;if(m<1e-9)continue;var X=c+dx/m,Y=y/m;if(Y<1e-3)continue;var r=Math.max(1.6,5*Y/y);ring(X,Y,-v[2],r);}}});}
-function readout(){var fr=F[k],t=fr.t,zi=-1,zd=1e9;D.zeros.forEach(function(z,i){if(Math.abs(z-t)<zd){zd=Math.abs(z-t);zi=i;}});
-  var onz=zd<0.051,body=fr.v.filter(function(v){return v[1]<=3;}).length,u=Math.hypot(fr.B[0],fr.B[1]);
-  document.getElementById("read").innerHTML="t = "+t.toFixed(2)+(onz?"  · zero #"+(zi+1)+" <span>(γ = "+(2*D.zeros[zi]).toFixed(3)+")</span>":"  <span>· not a zero (nearest: #"+(zi+1)+" at "+D.zeros[zi].toFixed(3)+")</span>")+
-    "<br>whirlpools "+body+" <span>· incoming/outgoing wave "+u.toFixed(3)+"</span>";
-  document.getElementById("say").innerHTML=onz?"<b>This is a zero.</b> The incoming wave from the cusp has switched off (ratio ≈ 0), so only the outgoing echo remains, and the colours climb the cusp in clean, unbroken bands. Gold and teal rings mark whirlpools of opposite spin.":
-    "<b>Between zeros.</b> Incoming and outgoing waves both reach the cusp, so the colour bands up top interfere. Slide to a gold tick to land on a zero, or press Play and watch whirlpools appear and vanish in pairs on the mirrors.";}
+function whirlpools(fr){return fr.v.filter(function(v){return v[1]<=3;}).length;}
+function waveRatio(fr){return Math.hypot(fr.B[0],fr.B[1])/Math.hypot(fr.A[0],fr.A[1]);}
+function readout(){
+  var fr=F[k],z=references.reduce(function(best,item){return Math.abs(item.t-fr.t)<Math.abs(best.t-fr.t)?item:best;});
+  var firstAfter=D.T.findIndex(function(t){return t>z.t;}),lastBefore=firstAfter-1;
+  picker.value=z.n;
+  var link=document.getElementById("critical-zero");
+  link.href="zeta.html?zero="+z.n;
+  link.textContent="Open #"+z.n+" on the Critical Line";
+  var dt=fr.t-z.t,sign=dt<0?"−":"+";
+  document.getElementById("read").textContent="Frame t = "+fr.t.toFixed(1)+" · "+whirlpools(fr)+" whirlpools · wave ratio "+waveRatio(fr).toFixed(3);
+  document.getElementById("say").textContent="Zero #"+z.n+" has γ = "+(2*z.t).toFixed(6)+". Its portrait half-height is "+z.t.toFixed(6)+". The displayed frame is offset by "+sign+Math.abs(dt).toFixed(4)+".";
+  [["before",lastBefore],["after",firstAfter]].forEach(function(pair){
+    var which=pair[0],index=pair[1],item=F[index],button=document.getElementById("frame-"+which);
+    button.disabled=!item;
+    button.dataset.frame=index;
+    button.textContent=item?item.t.toFixed(1):"—";
+    button.setAttribute("aria-pressed",String(index===k));
+    document.getElementById(which+"-count").textContent=item?whirlpools(item):"—";
+    document.getElementById(which+"-wave").textContent=item?waveRatio(item).toFixed(3):"—";
+  });
+  document.getElementById("prev").disabled=k<=nearestFrame(references[0].t);
+  document.getElementById("next").disabled=k>=nearestFrame(references[references.length-1].t);
+}
+function setFrame(index){k=index;slider.value=index;draw();}
+picker.onchange=function(){setFrame(nearestFrame(D.zeros[Number(picker.value)-1]));};
+["before","after"].forEach(function(which){
+  document.getElementById("frame-"+which).onclick=function(){setFrame(Number(this.dataset.frame));};
+});
 function resize(){var dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;var sc=Math.min(1,560/Math.max(innerWidth,innerHeight));off.width=Math.max(160,Math.round(innerWidth*sc));off.height=Math.max(160,Math.round(innerHeight*sc));draw();}
 addEventListener("resize",resize);
 document.getElementById("t").addEventListener("input",function(){k=+this.value;draw();});
-function jump(dir){var t=F[k].t,zs=D.zeros.filter(function(z){return dir>0?z>t+0.06:z<t-0.06;});if(!zs.length)return;k=nearestFrame(dir>0?zs[0]:zs[zs.length-1]);document.getElementById("t").value=k;draw();}
+function jump(dir){
+  var indices=references.map(function(z){return nearestFrame(z.t);});
+  if(dir<0)indices.reverse();
+  var next=indices.find(function(index){return dir*(index-k)>0;});
+  if(next!==undefined)setFrame(next);
+}
 document.getElementById("next").onclick=function(){jump(1);};document.getElementById("prev").onclick=function(){jump(-1);};
 document.getElementById("marks").onclick=function(){marks=!marks;this.setAttribute("aria-pressed",String(marks));overlay();};
 document.getElementById("home").onclick=function(){view={x:0,y:1.05,w:2.6};draw();};
@@ -170,7 +252,11 @@ function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;i
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",function(e){e.preventDefault();var s=view.w/innerWidth,mx=view.x+(e.clientX-innerWidth/2)*s,my=view.y-(e.clientY-innerHeight/2)*s,f=Math.exp(e.deltaY*0.0012);
   view.w=Math.max(0.02,Math.min(8,view.w*f));var s2=view.w/innerWidth;view.x=mx-(e.clientX-innerWidth/2)*s2;view.y=Math.max(0.05,my+(e.clientY-innerHeight/2)*s2);draw();},{passive:false});
-addEventListener("keydown",function(e){if(e.key==="ArrowRight"){k=Math.min(F.length-1,k+1);}else if(e.key==="ArrowLeft"){k=Math.max(0,k-1);}else return;document.getElementById("t").value=k;draw();});
+addEventListener("keydown",function(e){if(!D||/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==="ArrowRight"){k=Math.min(F.length-1,k+1);}else if(e.key==="ArrowLeft"){k=Math.max(0,k-1);}else return;document.getElementById("t").value=k;draw();});
+var packed=document.getElementById("portrait-data").textContent.trim();
+if(packed){try{usePortraits(JSON.parse(packed));}catch{offerDataFile();}}
+else if(location.protocol==="file:"){offerDataFile();}
+else{fetch("portraits.json").then(function(r){if(!r.ok)throw new Error("Dataset unavailable");return r.json();}).then(usePortraits).catch(offerDataFile);}
 })();
 </script>
 </html>
