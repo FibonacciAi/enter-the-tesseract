@@ -86,10 +86,10 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
       <h1 id="cusp-title">Dive into a cusp</h1>
       <p>Fly towards the fraction ⅓. Watch the tiled surface stretch into ridges as you get closer.</p>
       <div class="entry-actions">
-        <button type="button" class="entry-primary" data-dive="3">Dive in 3D <span aria-hidden="true">↗</span></button>
-        <button type="button" class="entry-secondary" data-dive="4">Dive in 4D</button>
+        <button type="button" class="entry-primary" data-dive="3" disabled>Dive in 3D <span aria-hidden="true">↗</span></button>
+        <button type="button" class="entry-secondary" data-dive="4" disabled>Dive in 4D</button>
       </div>
-      <p id="dive-status" class="entry-status" role="status"></p>
+      <p id="dive-status" class="entry-status" role="status">Loading the dive…</p>
     </div>
     <figure class="dive-plate"><img src="assets/plates/cusp-dive.webp" width="700" height="487" fetchpriority="high" alt="The folded 4D projection near the cusp at one third"><figcaption>4D projection near ⅓</figcaption></figure>
   </div>
@@ -1009,7 +1009,11 @@ function openImmersive(layer,dimension,opener) {
 }
 document.getElementById('immerse').addEventListener('click',e=>openImmersive(null,0,e.currentTarget));
 document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer,0,b));
-document.querySelectorAll('[data-dive]').forEach(b=>b.onclick=()=>openImmersive(null,Number(b.dataset.dive),b));
+document.querySelectorAll('[data-dive]').forEach(b=>{
+  b.onclick=()=>openImmersive(null,Number(b.dataset.dive),b);
+  b.disabled=false;
+});
+document.getElementById('dive-status').textContent='';
 const initialDive=new URLSearchParams(location.search).get('dive');
 if(!location.hash&&['3','4'].includes(initialDive))window.addEventListener('DOMContentLoaded',()=>{
   openImmersive(null,Number(initialDive),document.querySelector('[data-dive="'+initialDive+'"]'));

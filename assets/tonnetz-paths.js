@@ -96,4 +96,7 @@ function mountTonnetzPaths(tuning, names, sound, silence) {
   }
   new ResizeObserver(draw).observe(board);
   draw();
+  reading.textContent='Ready on D';
+  play.disabled=false;
+  step.disabled=false;
 }
