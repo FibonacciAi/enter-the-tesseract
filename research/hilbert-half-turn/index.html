@@ -33,7 +33,7 @@ ol{padding-left:1.3rem;display:grid;gap:.5rem}
 <h2>Setting</h2>
 <p>For a real quadratic field K = Q(√D) of class number 1 and discriminant d, let E<sub>K</sub> be the parallel-weight-2 Hilbert Eisenstein series for SL₂(O<sub>K</sub>):</p>
 <div class="box m">E_K(z₁, z₂) = 1 + (4/ζ_K(−1)) Σ<sub>ν ∈ 𝔡⁻¹, ν ≫ 0</sub> σ₁((ν)𝔡) e<sup>2πi(νz₁ + ν′z₂)</sup></div>
-<p>Let M = [[1, −2], [2, −1]] (det 3, trace 0), the hyperbolic half-turn about ρ = e<sup>πi/3</sup>, and C = {(z, Mz)}, the curve 2z₁z₂ − z₁ − z₂ + 2 = 0. M = A W₃ A⁻¹ with A = [[3, 1], [0, 2]], so restrictions to C are weight-4, level-3 forms anti-invariant under W₃.</p>
+<p>Let M = [[1, −2], [2, −1]] (det 3, trace 0), the hyperbolic half-turn about ρ = e<sup>πi/3</sup>, and C = {(z, Mz)}, the curve 2z₁z₂ − z₁ − z₂ + 2 = 0. M² = −3I and M = A W₃ A⁻¹ with A = [[3, 1], [0, 2]]. The normalised restriction f(z) = E<sub>K</sub>(z, Mz)(2z − 1)⁻² is <b>invariant</b> under the weight-4 action of M (sign +1, checked numerically to 10⁻¹⁰ in three fields): M swaps the two arguments and the squared weight factors cancel the minus sign. This is consistent with level-3 forms of Fricke sign +1, but level-3 modularity is not proved here.</p>
 
 <h2>Checks</h2>
 <p>For 19 fields (D = 2, 3, 5, 6, 7, 11, 13, 14, 17, 19, 21, 22, 23, 29, 31, 33, 37, 38, 41): ζ<sub>K</sub>(−1) from Siegel’s formula; the diagonal restriction equals E₄ (10⁻¹⁶ in double precision, 10⁻³² in 30-digit runs); E<sub>K</sub>(−1/z₁, −1/z₂) = z₁²z₂²E<sub>K</sub>(z₁, z₂) off the diagonal (10⁻¹⁶; 10⁻²⁸ in 30 digits for D = 2).</p>
@@ -41,8 +41,8 @@ ol{padding-left:1.3rem;display:grid;gap:.5rem}
 <h2>Observations</h2>
 <ol>
 <li><b>A universal law at ρ.</b> Along z₂ = z₁ + δ the zero of E<sub>K</sub> near (ρ, ρ) has Euclidean midpoint ρ − iδ²/(8 Im ρ) + O(δ⁴) in every field tested (12 digits): the hyperbolic midpoint stays at ρ to order δ⁴. The order-3 rotation about ρ forbids the quadratic term. The δ⁴ coefficient depends on the field (0.054, 0.030, 0.00053 for √5, √3, √13).</li>
-<li><b>One-dimensional restrictions.</b> E<sub>K</sub>(z, Mz) = λ(D) · g(z) for a single function g, constant ratio along C to 10⁻⁷, as the anti-invariant level-3 space predicts.</li>
-<li><b>Exact vanishing for Q(√2) and Q(√6).</b> λ = 0: |E<sub>K</sub>(z, Mz)| ≤ 10⁻²⁴ far from ρ (30 digits), against 10⁻³ to 1 for the other 17 fields, and ≈ 1.45 for every field on the half-turn about i. A scan of integer matrices (entries ≤ 4, det ≤ 12) found no other vanishing curve (coverage incomplete). The two fields are partners under D ↦ squarefree part of 3D.</li>
+<li><b>Proportional restrictions (numerical).</b> E<sub>K</sub>(z, Mz) = λ(D) · g(z) for a single function g: the ratio between fields is constant along C to 10⁻⁷. That would follow if the restrictions lie in the one-dimensional Fricke-+1 space of weight-4 level-3 forms; that step is a hypothesis, not proved. All restrictions vanish at ρ because (ρ, ρ) lies on C and E₄(ρ) = 0.</li>
+<li><b>Near-vanishing for discriminants 8 and 24.</b> |E<sub>K</sub>(z, Mz)| was below 10⁻²⁴ at the tested points (30 digits, for d = 8), against 10⁻³ to 1 for the other 17 fields, and ≈ 1.45 for every field on the half-turn about i. A scan of integer matrices (entries ≤ 4, det ≤ 12) found no other vanishing curve (coverage incomplete). The two fields are partners under D ↦ squarefree part of 3D.</li>
 <li><b>An integer invariant.</b> X(d) = 18 d² ζ<sub>K</sub>(−1) λ(D)/λ(5) is an integer for all 19 fields:</li>
 </ol>
 <div class="tw"><table>
@@ -55,7 +55,7 @@ ol{padding-left:1.3rem;display:grid;gap:.5rem}
 
 <h2>Questions</h2>
 <ol>
-<li>Is the vanishing of E<sub>K</sub> on C for Q(√2) and Q(√6) known, for instance from the Hirzebruch–Zagier restriction formulas or a symmetry particular to these fields?</li>
+<li>Is this near-vanishing for discriminants 8 and 24 a known restriction phenomenon, for instance from the Hirzebruch–Zagier restriction formulas or a symmetry particular to these fields?</li>
 <li>What is the closed form of X(d)? It should be the cusp constant of the restricted form; an L-value of Q(√d, √−3) or a twisted divisor sum seem likely.</li>
 <li>Do other fields or other CM half-turns give further zeros?</li>
 </ol>

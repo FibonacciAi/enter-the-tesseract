@@ -20,10 +20,13 @@ diagonal (10⁻¹⁶, and 10⁻²⁸ in 30 digits for D = 2).
    midpoint ρ − i δ²/(8 Im ρ) + O(δ⁴) in all four fields tested (12 digits), i.e. its hyperbolic midpoint stays at ρ to
    order δ⁴. Explanation: the order-3 rotation about ρ acts diagonally; in disk coordinates the zero curve w₂ = f(w₁)
    satisfies f(ωw) = ωf(w), which forbids the w² term. The δ⁴ coefficient depends on the field.
-2. **One-dimensional restrictions.** g_D(z) := E_K(z, Mz) is, for every field, a constant multiple λ(D) of one universal
-   function (ratios constant along C to 10⁻⁷). Expected: the restriction is a weight-4 form for a level-3 group,
-   anti-invariant under the half-turn, and that space is 1-dimensional (S₄(Γ₀(3)) = 0); it vanishes at the fixed point ρ.
-3. **Exact vanishing for D = 2 and D = 6.** λ(2) = λ(6) = 0: |E_K(z, Mz)| ≤ 10⁻²⁴ at points far from ρ for Q(√2) (30-digit
+2. **Proportional restrictions (numerical).** g_D(z) := E_K(z, Mz) is, for every field, a constant multiple λ(D) of one
+   universal function (ratios constant along C to 10⁻⁷). Correction (30 Nov): the normalised restriction
+   f(z) = E_K(z, Mz)(2z−1)⁻² is *invariant* under the weight-4 action of M, sign +1, not −1 (`fricke2.py`, 10⁻¹⁰ in three
+   fields): M² = −3I, applying M swaps the arguments and the squared weight factors cancel the minus sign. The
+   proportionality would follow if the restrictions lie in the one-dimensional Fricke-+1 space of weight-4 level-3
+   forms, but level-3 modularity is not proved here. All restrictions vanish at ρ because (ρ, ρ) ∈ C and E₄(ρ) = 0.
+3. **Near-vanishing for discriminants 8 and 24.** |E_K(z, Mz)| below 10⁻²⁴ at the tested points for Q(√2) (30-digit
    runs), against 0.0005 to 0.9 for the other fields on the same curve and ≈ 1.45 for all fields on the graph of the
    half-turn about i. In a scan of integer matrices with entries |·| ≤ 4 and det ≤ 12 (coverage incomplete: curves whose
    test points dip below Im 0.45 were skipped), no other field vanished on any curve.
