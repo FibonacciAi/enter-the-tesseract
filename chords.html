@@ -18,7 +18,7 @@ h1 span{color:var(--gold)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
 figure{margin:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0}
 canvas{width:100%;display:block;max-width:100%}
-#tri{aspect-ratio:1.12/1}#clock{aspect-ratio:1/1}#pair{aspect-ratio:2.4/1}
+#tri{aspect-ratio:1.12/1}#space{aspect-ratio:1.5/1;touch-action:none;cursor:grab}#clock{aspect-ratio:1/1}#pair{aspect-ratio:2.4/1}
 figcaption{font-size:13.5px;color:var(--ink2)}
 figcaption b{color:var(--ink);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -48,6 +48,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       <figcaption><b>Orbiting the still point.</b> C major → C minor → A♭ major → A♭ minor → E major → E minor → back. Each step moves one note by one semitone, and every chord stays one semitone from an evenly spaced augmented triad (gold), so the cycle circles the still point, the way the Force flow circles ρ.</figcaption>
     </figure>
   </div>
+  <figure>
+    <canvas id="space" aria-label="Chord space in 3D (triads as a twisted prism) or 4D (seventh chords in a tetrahedron, with transposition as the fourth axis)"></canvas>
+    <div class="row"><button id="m3" type="button" aria-pressed="true">3D · triads</button><button id="m4" type="button" aria-pressed="false">4D · sevenths</button>
+      <label class="now" for="lev" id="levl" hidden>4th axis</label><input id="lev" type="range" min="0" max="300" value="0" hidden style="flex:1 1 160px;accent-color:#f2c14e"><button id="spin" type="button" aria-pressed="true">Turn</button><span class="now" id="picked3">drag to rotate · tap a dot to hear it</span></div>
+    <figcaption id="cap3"></figcaption>
+  </figure>
   <figure>
     <canvas id="pair" aria-label="The chord kaleidoscope triangle and the modular triangle side by side with matching corners"></canvas>
     <figcaption><b>Corner for corner.</b> Left: the chord kaleidoscope (2, 3, 6), a flat triangle. Right: the space of tori (2, 3, ∞), a hyperbolic one. The 60° corners are the threefold still points: the augmented triad and ρ (graphene, Bitcoin’s curve). The 90° corners are twofold: the doubled tritone and the square torus i. The unison corner (30°) becomes the cusp (0°).</figcaption>
@@ -130,7 +136,58 @@ function drawPair(){var cv=document.getElementById("pair"),f=fit(cv),x=f.x,w=f.w
   dot(H([0.5,Math.sqrt(3)/2]),"#f2c14e","ρ · 60°",9,4);dot(H([0,1]),"#62d6c4","i · 90°",-62,4);
   x.font="500 12px JetBrains Mono, monospace";x.fillStyle="#bcbac9";x.textAlign="center";var cu=H([0.25,1.9]);x.fillText("↑ cusp · 0°",cu[0],Math.max(14,cu[1]-8));
   x.fillStyle="#807e96";x.textAlign="left";x.fillText("chords  (2, 3, 6)  flat",L0[0],h-6);x.fillText("tori  (2, 3, ∞)  hyperbolic",half+12,h-6);}
-function draw(){drawTri();drawClock();drawPair();}addEventListener("resize",draw);draw();
+
+/* ---- 3D / 4D chord space ---- */
+var SM={mode:3,yaw:0.6,pitch:0.35,spin:true,lev:0,pts:[]};
+function typ3(g){var r=[g,[g[1],g[2],g[0]],[g[2],g[0],g[1]]].map(function(v){return v.join();});
+  function h(v){return r.indexOf(v.join())>=0;}
+  return h([4,4,4])?"augmented":h([4,3,5])?"major":h([3,4,5])?"minor":h([3,3,6])?"diminished":"other";}
+function typ4(g){var r=[0,1,2,3].map(function(k){return [g[k],g[(k+1)%4],g[(k+2)%4],g[(k+3)%4]].join();});
+  function h(v){return r.indexOf(v.join())>=0;}
+  return h([3,3,3,3])?"diminished 7th":h([4,3,3,2])?"dominant 7th":h([3,3,4,2])?"half-diminished 7th":h([3,4,3,2])?"minor 7th":h([4,3,4,1])?"major 7th":"other";}
+var COL={"augmented":"#f2c14e","major":"#f0828f","minor":"#f0828f","diminished":"#62d6c4","other":"rgba(188,186,201,.38)",
+  "diminished 7th":"#f2c14e","dominant 7th":"#f0828f","half-diminished 7th":"#a99bf0","minor 7th":"#62d6c4","major 7th":"#62d6c4"};
+function chords(n){var out=[];(function rec(st,a){if(a.length===n){out.push(a.slice());return;}for(var i=st;i<12;i++){a.push(i);rec(i+1,a);a.pop();}})(0,[]);
+  return out.map(function(c){var v=c.slice(),per=12/n,m=v.reduce(function(s,x){return s+x;},0)/n;
+    while(m>=per){var top=v.pop()-12;v.unshift(top);m-=12/n;}   /* rotate voices until the mean sits in [0, 12/n) */
+    var g=[];for(var k=0;k<n-1;k++)g.push(v[k+1]-v[k]);g.push(12-(v[n-1]-v[0]));return {pcs:c,g:g,m:m,k:n===3?typ3(g):typ4(g)};});}
+var C3=chords(3),C4=chords(4);
+var TRI3=[[0,1],[-Math.sqrt(3)/2,-0.5],[Math.sqrt(3)/2,-0.5]],TET=[[0,0,1],[0.9428,0,-0.3333],[-0.4714,0.8165,-0.3333],[-0.4714,-0.8165,-0.3333]];
+function pos(c){if(SM.mode===3){var x=0,z=0;c.g.forEach(function(gg,i){x+=gg/12*TRI3[i][0];z+=gg/12*TRI3[i][1];});return [x*1.3,(c.m/4-0.5)*2.2,z*1.3];}
+  var p=[0,0,0];c.g.forEach(function(gg,i){for(var d=0;d<3;d++)p[d]+=gg/12*TET[i][d];});return [p[0]*1.5,p[2]*1.5,p[1]*1.5];}
+function proj(p,w,h){var cy=Math.cos(SM.yaw),sy=Math.sin(SM.yaw),cp=Math.cos(SM.pitch),sp=Math.sin(SM.pitch);
+  var x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=cp*p[1]-sp*z;z=sp*p[1]+cp*z;var f=3.6/(3.6+z),S=Math.min(w,h)*(SM.mode===3?0.27:0.34);return [w/2+x*S*f,h/2-y*S*f,z,f];}
+function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w=fr.w,h=fr.h;x.clearRect(0,0,w,h);
+  x.strokeStyle="rgba(222,214,255,.28)";x.lineWidth=1.2;
+  function seg(a,b){var p=proj(a,w,h),q=proj(b,w,h);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();}
+  var list=SM.mode===3?C3:C4,lev=SM.lev;
+  if(SM.mode===3){var T=TRI3.map(function(v){return [v[0]*1.3,-1.1,v[1]*1.3];}),B=TRI3.map(function(v){return [v[0]*1.3,1.1,v[1]*1.3];});
+    for(var i=0;i<3;i++){seg(T[i],T[(i+1)%3]);seg(B[i],B[(i+1)%3]);seg(T[i],B[i]);}x.strokeStyle="rgba(242,193,78,.55)";seg([0,-1.1,0],[0,1.1,0]);}
+  else{var V=TET.map(function(v){return [v[0]*1.5,v[2]*1.5,v[1]*1.5];});for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)seg(V[i],V[j]);}
+  var drawn=list.map(function(c){var p=pos(c),q=proj(p,w,h);var vis=true;
+    if(SM.mode===4){var d=Math.abs(((c.m-lev)%3+4.5)%3-1.5);vis=d<0.5;}return {c:c,q:q,vis:vis};}).filter(function(d){return d.vis;});
+  drawn.sort(function(a,b){return b.q[2]-a.q[2];});
+  if(SM.mode===3){/* hexatonic helix: the 6 triads of C E G# ring, in voice-leading order */
+    var ring=[[0,4,7],[0,3,7],[0,3,8],[11,3,8],[11,4,8],[11,4,7]].map(function(t){var k=t.slice().sort(function(a,b){return a-b;}).join();return C3.filter(function(c){return c.pcs.join()===k;})[0];});
+    x.strokeStyle="rgba(240,130,143,.55)";x.lineWidth=1.6;x.beginPath();ring.forEach(function(c,i){var q=proj(pos(c),w,h);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();x.stroke();}
+  SM.pts=drawn;drawn.forEach(function(d){var k=d.c.k,r=(k==="other"?2.6:(k==="augmented"||k==="diminished 7th")?7:5)*d.q[3];x.beginPath();x.arc(d.q[0],d.q[1],r,0,7);x.fillStyle=COL[k];x.fill();});
+  document.getElementById("cap3").innerHTML=SM.mode===3?"<b>3D: every three-note chord.</b> Across: its shape (the triangle above). Up: where it sits in pitch. The top and bottom are glued with a third-turn twist. The gold axis is the four augmented triads; the major and minor triads (pink) wind around it, and the pink loop is one hexatonic cycle (C, Cm, A♭, A♭m, E, Em). Teal: diminished triads.":
+    "<b>4D: every four-note chord.</b> Three dimensions show its shape inside a tetrahedron; the slider is the fourth, where it sits in pitch (glued with a quarter-turn). The gold centre is the diminished 7th, the still point. Pink: dominant 7ths; violet: half-diminished; both sit one semitone from the centre. Teal: major and minor 7ths, two away.";}
+var drag3=null;var sp3=document.getElementById("space");
+sp3.addEventListener("pointerdown",function(e){sp3.setPointerCapture(e.pointerId);drag3={x:e.clientX,y:e.clientY,yaw:SM.yaw,pitch:SM.pitch,moved:false};});
+sp3.addEventListener("pointermove",function(e){if(!drag3)return;var dx=e.clientX-drag3.x,dy=e.clientY-drag3.y;if(Math.abs(dx)+Math.abs(dy)>4)drag3.moved=true;SM.yaw=drag3.yaw+dx*0.01;SM.pitch=Math.max(-1.4,Math.min(1.4,drag3.pitch+dy*0.01));drawSpace();});
+sp3.addEventListener("pointerup",function(e){if(drag3&&!drag3.moved){var r=sp3.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
+  SM.pts.forEach(function(d){var dd=Math.hypot(d.q[0]-mx,d.q[1]-my);if(dd<bd){bd=dd;best=d;}});
+  if(best&&bd<16){play(best.c.pcs,1.0);document.getElementById("picked3").textContent=best.c.pcs.map(function(p){return NAMES[p];}).join(" ")+" · "+best.c.k;}}drag3=null;});
+function setMode3(m){SM.mode=m;document.getElementById("m3").setAttribute("aria-pressed",String(m===3));document.getElementById("m4").setAttribute("aria-pressed",String(m===4));
+  document.getElementById("lev").hidden=document.getElementById("levl").hidden=(m!==4);drawSpace();}
+document.getElementById("m3").onclick=function(){setMode3(3);};document.getElementById("m4").onclick=function(){setMode3(4);};
+document.getElementById("lev").addEventListener("input",function(){SM.lev=this.value/100;drawSpace();});
+document.getElementById("spin").onclick=function(){SM.spin=!SM.spin;this.setAttribute("aria-pressed",String(SM.spin));};
+var rm3=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop3(){if(SM.spin&&!drag3&&!rm3){SM.yaw+=0.004;if(SM.mode===4){SM.lev=(SM.lev+0.004)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}drawSpace();}requestAnimationFrame(loop3);})();
+
+function draw(){drawTri();drawClock();drawPair();drawSpace();}addEventListener("resize",draw);draw();
 })();
 </script>
 </html>
