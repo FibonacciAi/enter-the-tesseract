@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does the chord hill survive? · Chord Space</title>
+<style>
+:root{color-scheme:dark;background:#10121a;color:#eff3f4;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{max-width:850px;margin:auto;padding:24px clamp(16px,4vw,42px) 64px}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;border-bottom:1px solid #3a4555;padding-bottom:14px}
+a{color:#8de0d1;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:2px solid #ffd282;outline-offset:4px}
+h1,h2{line-height:1.13;letter-spacing:-.025em}h1{font-size:clamp(2.1rem,6vw,3.2rem)}
+h2{margin:32px 0 8px;font-size:1.55rem}p{margin:8px 0 14px}summary{cursor:pointer;color:#8de0d1}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;vertical-align:top;border-bottom:1px solid #344050}th:first-child,td:first-child{text-align:left}
+th{color:#f5d18e}details{border:1px solid #344050;border-radius:8px;padding:12px 14px;margin:12px 0}
+code{font: .93em ui-monospace,monospace;overflow-wrap:anywhere}pre{background:#181f2a;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px}
+.small{font-size:.94rem;color:#bdc8d5}@media(max-width:460px){table{font-size:.85rem}td,th{padding:6px 3px}}
+</style></head>
+<body>
+<nav><a href="../../chords.html#landscape-lab">Play the chord maps</a><a href="../index.html">Collection guide</a></nav>
+<main><h1>Does the chord hill survive?</h1>
+<p>Keep the sound fixed and change the formula for roughness. At middle C, one model puts the evenly spaced chord on a hilltop. The other puts it in a shallow bowl. Both place six smoother outer valleys close to just major and minor. <a href="../../chords.html#landscape-lab">Switch models on the map</a>.</p>
+<h2>Two predictions for the same sound</h2>
+<p>Each note has six harmonic partials with amplitudes 1, 0.88, 0.88² and so on. The fixed-bass map uses pitches (0, a, a+b) semitones over 261.63 Hz. The averaged map cycles through all three choices of bottom note, returning the bass to 261.63 Hz each time. Distance is Euclidean distance between ordered triples of octave gaps.</p>
+<table><thead><tr><th scope="col">Middle C</th><th scope="col">Original model</th><th scope="col">Hutchinson–Knopoff</th></tr></thead>
+<tbody><tr><th scope="row">Fixed-bass slope magnitude at center</th><td>0.12559</td><td>0.06417</td></tr>
+<tr><th scope="row">Averaged center curvature</th><td>−0.69577</td><td>+0.04302</td></tr>
+<tr><th scope="row">Averaged outer minima, distance from center</th><td>1.30064</td><td>1.31334–1.31381</td></tr></tbody></table>
+<p>Threefold symmetry forces equal curvature in every direction at a smooth center. Either sign is possible. In Hutchinson–Knopoff the sign also changes with register, from −0.01410 at C3 to +0.07278 at C5. Each model has its own roughness units.</p>
+<p>The original 0.1-semitone grid finds a nearer fixed-bass minimum at (3.9, 3.9, 4.2), distance 0.245. Continuous refinement from that point gives stacked just thirds at distance 0.33524. The six major/minor valleys are farther out. A doubled C next to G also scores smoother than augmented in both models. The outer valleys are local landmarks.</p>
+<details><summary>Model equations and numerical checks</summary>
+<p>The original code sums AᵢAⱼ[exp(−3.51t) − exp(−5.75t)], with t = 0.24|fᵢ−fⱼ| / (0.0207 min(fᵢ,fⱼ) + 18.96). For the second model, set x = |fᵢ−fⱼ| / (1.72 ((fᵢ+fⱼ)/2)<sup>0.65</sup>). Sum AᵢAⱼ[4x exp(1−4x)]² over the 153 pairs, then divide by ∑Aᵢ². Both keep all 18 labelled partials, including those within one note. The second model uses the original interference curve as specified by Marjieh and colleagues, with the full frequency range. <a href="https://doi.org/10.1038/s41467-024-45812-z">Model equations and publication</a>.</p>
+<p>The grid checks eight neighbors in the first two gap coordinates and excludes points within a gap of 0.8 semitone of the edge. The continuous search uses a 0.006-semitone initial simplex in the orthonormal gap plane. Center curvature uses centered differences at 0.0001 semitone. Refining each just voicing in the averaged second model moves its minimum by 0.019 semitone or less. Which note sits at the bottom can change the basin reached in a fixed-bass search.</p></details>
+<h2>How often does a measured scale contain a fifth?</h2>
+<p>A fifth is 701.955 cents. We counted a scale if any ordered pair of distinct pitches in its octave came within the chosen tolerance, including intervals across the octave boundary. We used the recorded intervals from DaMuSc. There were 163 single-octave measurements from 33 society IDs in the primary sample. <a href="https://doi.org/10.1371/journal.pone.0284851">McBride, Passmore &amp; Tlusty (2023)</a>.</p>
+<table><thead><tr><th scope="col">Tolerance</th><th scope="col">Measurement count</th><th scope="col">Each society weighted equally</th></tr></thead>
+<tbody><tr><th scope="row">±10 cents</th><td>137 / 163</td><td>88.58%</td></tr>
+<tr><th scope="row">±20 cents</th><td>159 / 163</td><td>96.82%</td></tr>
+<tr><th scope="row">±30 cents</th><td>161 / 163</td><td>96.92%</td></tr></tbody></table>
+<p>Four measured scales missed the 20-cent window. The database represents a selected set of instruments, recordings and societies. Counts describe that sample.</p>
+<h2>Even spacing and five-note matches</h2>
+<p>We measured evenness by the root-mean-square difference between the scale’s steps and equal steps of 1200/n cents. A scale counted as near-even if it fell among the most even 10% of same-size random scales. With unrestricted random steps, 160 of 163 qualified (98.18% with equal society weights). Giving the random steps an 80-cent minimum lowered this to 108 of 163 (71.00%).</p>
+<p>For five-note scales we kept pitch order and tried all five starting notes. A match required a root-mean-square step difference of at most 50 cents. The 54 measured pentatonic scales span 12 society IDs. Across their 66 distinct society pairs, the average match rate was 54.71%. At thresholds of 25 and 75 cents, it was 20.69% and 74.16%. Random pairs met the 50-cent threshold 1.53% of the time, or 6.24% with an 80-cent minimum step. An exact rotation of identical input patterns, as in the earlier yo/tizita example, is guaranteed.</p>
+<details><summary>Which measurements and random scales entered?</summary>
+<p>DaMuSc supplies 434 raw measured records and 459 raw theoretical entries. The primary sample keeps complete sequences of 4–9 positive measured steps, summing to 1150–1250 cents, with an identified society. We proportionally scale that measured span to 1200 cents. We use no theoretical entries. The same filters on the authors’ published octave extractions retain 496 rows from 361 measurement IDs and 65 society IDs. One of their 497 measured extract rows lacks a society ID. Within each society each measurement has equal weight, divided among its variants. For cross-society pairs both societies are sampled with equal weight.</p>
+<p>In that larger extract sample, 461/496 include a fifth within 20 cents (92.23% society-weighted). The near-even percentages are 93.29% and 65.27% for the two nulls. The 193 pentatonic rows represent 30 societies and give a 35.09% match rate at 50 cents across 435 society pairs. These overlapping samples share measurements. The comparison shows sensitivity to which records qualify.</p>
+<p>Both nulls use 50,000 seeded Dirichlet(1,…,1) gap draws for each cardinality, summing to 1200 cents. For the 80-cent floor we distribute only the octave space left after reserving that amount for each step. Independent random pentatonic pairs use the same rule. Only the reference distributions are simulated. Culture-to-culture dependence, instrument choice and shared history limit wider inference. <a href="https://github.com/jomimc/DaMuSc/tree/9a4589b99d229691fbefd99b4174e39814789a16">Pinned DaMuSc data and metadata</a>.</p></details>
+<h2>Exactly one semitone away</h2>
+<p>In 12-tone equal temperament, pair the voices in every possible way and minimize the sum of their shortest circular pitch-class distances. We compared all 220 unordered three-note sets with distinct pitches to the nearest of the four augmented sets. Exactly 24 have distance one, comprising 12 major and 12 minor triads. The same test on 495 four-note sets gives 12 dominant and 12 half-diminished sevenths one step from a diminished seventh. <a href="still_points.py">Exhaustive enumeration</a>.</p>
+<h2>Reproduce the checks</h2>
+<p>The reference roughness implementation is pinned to <a href="https://github.com/FibonacciAi/enter-the-tesseract/blob/0a7e592442766f7edad033720eb59d0415139265/research/chord-space/landscape.py">the original revision</a>. Run from <code>research/chord-space</code> with Python, NumPy and SciPy. The scale script checks the SHA-256 of all three input files.</p>
+<pre><code>git clone https://github.com/jomimc/DaMuSc.git
+git -C DaMuSc checkout 9a4589b99d229691fbefd99b4174e39814789a16
+python measured_scales.py DaMuSc
+python alternate_roughness.py
+python landscape_symmetry.py
+python still_points.py</code></pre>
+<p><a href="measured_scales.py">Measured-scale analysis</a> · <a href="alternate_roughness.py">Alternate roughness</a> · <a href="landscape_symmetry.py">Symmetry and voicing transfer</a></p>
+</main></body></html>

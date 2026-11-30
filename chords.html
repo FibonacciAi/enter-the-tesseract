@@ -62,6 +62,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #sound-status:empty{display:none}
 .lab-notes{border-top:1px solid var(--edge);padding-top:15px}
 .lab-notes>div{display:grid;gap:8px;align-content:start}
+.lab-notes a{display:inline-block;max-width:100%;min-height:1.55em;text-underline-offset:3px}
 .lab-notes summary{cursor:pointer;color:var(--gold)}
 .lab-notes details p{padding-top:8px}
 @media(max-width:640px){.lab-notes,.lab-maps{grid-template-columns:minmax(0,1fr)}.lab-controls{row-gap:10px}}
@@ -96,8 +97,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <h2 id="lab-heading">Where does the chord sound smooth?</h2>
   <p>Each point is a three-note chord. The color predicts how strongly its harmonics beat against one another. Both maps show the same chords on the same color scale.</p>
   <div class="row lab-controls">
+    <label>Model <span class="lab-choice"><select id="roughness-model"><option value="source">Original · Sethares</option><option value="hk">Hutchinson–Knopoff</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
     <label>Bass <span class="lab-choice"><select id="register"><option value="130.815">C3</option><option selected value="261.63">C4 · middle C</option><option value="523.26">C5</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
-    <label>View <span class="lab-choice"><select id="extent"><option value="ring">Around augmented</option><option value="center">Central close-up</option><option value="full">Whole chord triangle</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
+    <label>View <span class="lab-choice"><select id="extent"><option value="ring">Around augmented</option><option value="center">Central close-up</option><option value="micro">Within 0.08 semitone</option><option value="full">Whole chord triangle</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
   </div>
   <div class="lab-maps">
     <figure>
@@ -112,6 +114,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     </figure>
   </div>
   <div class="lab-scale"><span id="scale-low"></span><span class="lab-gradient" aria-hidden="true"></span><span id="scale-high"></span></div>
+  <output id="center-shape" aria-live="polite"></output>
   <p class="lab-key"><b>+</b> Augmented <b>○</b> Just major and minor <b class="lab-coral">▼</b> Stacked just thirds</p>
   <div class="row lab-controls">
     <label>Chord <span class="lab-choice"><select id="landmark"></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
@@ -125,10 +128,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <p class="lab-how">Tap either map or use its arrow keys. To hear the effect of bass order, select Just major and try Next inversion. Sound uses six harmonics per note.</p>
   <div class="lab-notes">
     <div>
-      <h3>A hill in chord space, a bowl in torus space</h3>
-      <p>In the middle-C average, the + sits on a small hilltop. Take a tiny step in any direction and roughness falls at the same rate to second order. Farther out, three high lobes rise above the center. The six circles mark smoother just major and minor voicings, all 1.301 semitones away in octave-gap distance.</p>
+      <h3>What happens at the center?</h3>
+      <p>With the original model and middle C, the + in the averaged map sits on a small hilltop. Take a tiny step in any direction and roughness falls at the same rate to second order. Farther out, three high lobes rise above the center. The six circles mark smoother just major and minor voicings, all 1.301 semitones away in octave-gap distance.</p>
       <p>Use <b>Central close-up</b> to see the inner dips. The distance from the top to the first dip on a straight path ranges from 0.17 to 0.34 semitones, depending on direction. Along the shortest path one major third narrows by about 14 cents.</p>
-      <p>At the hexagonal torus, ρ, the lattice energy bends upward equally in every direction. This minimum appears in models of triangular vortex lattices. A small displacement raises the energy there and lowers the averaged roughness here. The same threefold symmetry makes both centers locally round. <a href="tori.html">Explore the torus Force view</a>.</p>
+      <p>Switch to <b>Hutchinson–Knopoff</b> at middle C. The averaged center becomes a shallow bowl. The six outer minima still lie close to just major and minor. Both models have the same threefold symmetry and assign it different curvatures. <a href="research/chord-space/checks.html">Compare the results and measured tunings</a>.</p>
+      <p>At the hexagonal torus, ρ, the lattice energy bends upward equally in every direction. This minimum appears in models of triangular vortex lattices. A small displacement raises the energy there and lowers the original model’s averaged roughness at middle C. The same threefold symmetry makes both centers locally round. <a href="tori.html">Explore the torus Force view</a>.</p>
     </div>
     <div>
       <h3>Plato’s Key in music</h3>
@@ -148,10 +152,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   const contexts = maps.map(canvas => canvas.getContext('2d'));
   const size = maps[0].width;
   const rootTwo = Math.sqrt(2), rootSix = Math.sqrt(6);
+  const model = get('roughness-model');
   const register = get('register'), extent = get('extent'), picker = get('landmark');
-  const lengths = {ring: 1.55, center: 0.43, full: 9.1};
+  const lengths = {ring: 1.55, center: 0.43, micro: .08, full: 9.1};
   const palette = [[49,33,72],[38,111,130],[73,168,157],[255,219,105]];
   const partialAmps = Array.from({length:18}, (_, i) => .88 ** (i % 6));
+  const spectralPower = partialAmps.reduce((sum, amplitude) => sum + amplitude**2, 0);
   const third = 12*Math.log2(5/4), minor = 12*Math.log2(6/5), fourth = 12-third-minor;
   const even = [4,4,4], stack = [third,third,12-2*third];
   const rotate = ([a,b,c]) => [b,c,a];
@@ -176,15 +182,23 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   let selected = even, currentMap;
   const cache = new Map();
 
+  function originalPair(f, g) {
+    const t = .24*Math.abs(f-g)/(.0207*Math.min(f,g)+18.96);
+    return Math.exp(-3.51*t)-Math.exp(-5.75*t);
+  }
+  function hutchinsonPair(f, g) {
+    const bandwidth = 1.72*((f+g)/2)**.65;
+    const t = 4*Math.abs(f-g)/bandwidth;
+    return (t*Math.exp(1-t))**2/spectralPower;
+  }
+  let pairCurve = originalPair;
   function roughness([a,b],bass) {
     const roots = [bass, bass*2**(a/12), bass*2**((a+b)/12)];
     const frequencies = partialAmps.map((_,i) => roots[Math.floor(i/6)]*(i%6+1));
     let total = 0;
     for (let i=1;i<18;i++) {
       for (let j=0;j<i;j++) {
-        const lo = Math.min(frequencies[i],frequencies[j]);
-        const t = .24*Math.abs(frequencies[i]-frequencies[j])/(.0207*lo+18.96);
-        total += partialAmps[i]*partialAmps[j]*(Math.exp(-3.51*t)-Math.exp(-5.75*t));
+        total += partialAmps[i]*partialAmps[j]*pairCurve(frequencies[i],frequencies[j]);
       }
     }
     return total;
@@ -207,7 +221,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     return screenPoint(gaps).every(n => n>=0 && n<size);
   }
   function renderFields() {
-    const key = register.value+'-'+extent.value;
+    const key = [model.value,register.value,extent.value].join('-');
     if (cache.has(key)) return cache.get(key);
     const bass = Number(register.value), fields = [new Float32Array(size*size),new Float32Array(size*size)];
     let lo = Infinity, hi = -Infinity;
@@ -221,7 +235,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       }
     }
     // Match the accompanying figure in its reference register and view.
-    const clipped = extent.value==='ring' && bass===261.63;
+    const clipped = model.value==='source' && extent.value==='ring' && bass===261.63;
     if (clipped) {lo=.55;hi=.89;}
     const images = fields.map((field,j) => {
       const img = contexts[j].createImageData(size,size);
@@ -239,7 +253,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     return result;
   }
   function paint() {
-    for (const select of [register,extent,picker]) {
+    for (const select of [model,register,extent,picker]) {
       select.nextElementSibling.textContent=select.selectedOptions[0].text;
     }
     const [raw,mean] = scores(selected,Number(register.value));
@@ -271,11 +285,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     });
   }
   function render() {
+    pairCurve = model.value==='hk' ? hutchinsonPair : originalPair;
     currentMap = renderFields();
+    // Use a unit vector of the ordered-gap plane so distance and curvature agree with the Python audit.
+    const bass=Number(register.value), h=.0002, d=h/rootTwo;
+    const curvature=(scores([4+d,4-d,4],bass)[1]+scores([4-d,4+d,4],bass)[1]-2*scores(even,bass)[1])/(h*h);
+    const registerName=register.selectedOptions[0].text.split(' ')[0];
+    get('center-shape').textContent='Averaged center at '+registerName+' · '+(curvature<0?'hilltop':'bowl')+
+      ' · curvature '+(curvature>=0?'+':'')+curvature.toFixed(4)+' per squared gap semitone.';
     get('scale-low').textContent = 'Smoother '+(currentMap.clipped?'≤ ':'')+currentMap.lo.toFixed(2);
     get('scale-high').textContent = (currentMap.clipped?'≥ ':'')+currentMap.hi.toFixed(2)+' rougher';
     paint();
   }
+  model.onchange = render;
   register.onchange = render;
   extent.onchange = () => {
     if (!isVisible(selected)) {selected=even;picker.value='aug';}

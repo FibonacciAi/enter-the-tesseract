@@ -12,6 +12,10 @@ Page: https://fibonacciai.github.io/enter-the-tesseract/chords.html
   (Spearman +0.51 for the 20 simplest, p = 0.02; +0.16 for 200, p = 0.02). 4:5:6 is 1.30 semitones from even; 4.3% of
   random triads are at least that even. Including octave doublings removes the effect (they sit on the mirrors).
 
+## Measured tunings and an independent roughness model
+
+[Results, exact metrics, sensitivity, and source revisions](checks.html). At middle C the averaged center is a hill in the original roughness model and a shallow bowl in the Hutchinson–Knopoff calculation. Six outer minima remain near just major and minor in both averaged maps. The primary DaMuSc sample contains 163 single-octave measurements from 33 society IDs. Exactly 159 include some pair within 20 cents of a just fifth.
+
 ## Across traditions (`scales.py`; approximate standard cents, real instruments vary)
 Every scale in this hand-entered set contains an interval within 20 cents of a 702-cent fifth. Most are strongly near-even against random scales of the same size
 (slendro top 0.01%, Thai 7-equal perfect, maqam Rast top 0.5%, Chinese pentatonic top 4%, Japanese yo / Ethiopian
