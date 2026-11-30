@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Eisenstein Series on the Half-Turn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single readable column, like a short preprint; tables scroll on their own. */
+:root{--bg:#fbfaf7;--ink:#1d1c1a;--ink2:#46443f;--mute:#77746c;--rule:#e2ded4;--accent:#7a3f1d;--panel:#f2efe8;
+  --serif:'Source Serif 4','Iowan Old Style',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15140f;--ink:#ece8df;--ink2:#c9c4b8;--mute:#8f8a7e;--rule:#2e2b24;--accent:#e0a37a;--panel:#1e1c16;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.62 var(--serif);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+main{max-width:44rem;margin:0 auto}
+h1{font-weight:600;font-size:1.9rem;line-height:1.2;margin:0 0 .4rem;text-wrap:balance}
+.meta{color:var(--mute);font:400 13px/1.5 var(--mono);margin-bottom:1.6rem}
+a{color:var(--accent)}
+h2{font-weight:600;font-size:1.15rem;margin:2rem 0 .5rem;color:var(--accent)}
+p,li{color:var(--ink2)}
+code,.m{font-family:var(--mono);font-size:.86em;color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;margin:1rem 0}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:6px}
+table{border-collapse:collapse;width:100%;font:400 14px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:right}
+th{color:var(--mute);font-weight:500}
+td.z{color:var(--accent);font-weight:500}
+ol{padding-left:1.3rem;display:grid;gap:.5rem}
+</style>
+<main>
+<h1>Weight-2 Hilbert Eisenstein series vanishing on the half-turn about ρ</h1>
+<div class="meta">working note · 30 Nov 2026 · numerical, for a specialist to check · <a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research/hilbert-half-turn">code and logs</a></div>
+
+<h2>Setting</h2>
+<p>For a real quadratic field K = Q(√D) of class number 1 and discriminant d, let E<sub>K</sub> be the parallel-weight-2 Hilbert Eisenstein series for SL₂(O<sub>K</sub>):</p>
+<div class="box m">E_K(z₁, z₂) = 1 + (4/ζ_K(−1)) Σ<sub>ν ∈ 𝔡⁻¹, ν ≫ 0</sub> σ₁((ν)𝔡) e<sup>2πi(νz₁ + ν′z₂)</sup></div>
+<p>Let M = [[1, −2], [2, −1]] (det 3, trace 0), the hyperbolic half-turn about ρ = e<sup>πi/3</sup>, and C = {(z, Mz)}, the curve 2z₁z₂ − z₁ − z₂ + 2 = 0. M = A W₃ A⁻¹ with A = [[3, 1], [0, 2]], so restrictions to C are weight-4, level-3 forms anti-invariant under W₃.</p>
+
+<h2>Checks</h2>
+<p>For 19 fields (D = 2, 3, 5, 6, 7, 11, 13, 14, 17, 19, 21, 22, 23, 29, 31, 33, 37, 38, 41): ζ<sub>K</sub>(−1) from Siegel’s formula; the diagonal restriction equals E₄ (10⁻¹⁶ in double precision, 10⁻³² in 30-digit runs); E<sub>K</sub>(−1/z₁, −1/z₂) = z₁²z₂²E<sub>K</sub>(z₁, z₂) off the diagonal (10⁻¹⁶; 10⁻²⁸ in 30 digits for D = 2).</p>
+
+<h2>Observations</h2>
+<ol>
+<li><b>A universal law at ρ.</b> Along z₂ = z₁ + δ the zero of E<sub>K</sub> near (ρ, ρ) has Euclidean midpoint ρ − iδ²/(8 Im ρ) + O(δ⁴) in every field tested (12 digits): the hyperbolic midpoint stays at ρ to order δ⁴. The order-3 rotation about ρ forbids the quadratic term. The δ⁴ coefficient depends on the field (0.054, 0.030, 0.00053 for √5, √3, √13).</li>
+<li><b>One-dimensional restrictions.</b> E<sub>K</sub>(z, Mz) = λ(D) · g(z) for a single function g, constant ratio along C to 10⁻⁷, as the anti-invariant level-3 space predicts.</li>
+<li><b>Exact vanishing for Q(√2) and Q(√6).</b> λ = 0: |E<sub>K</sub>(z, Mz)| ≤ 10⁻²⁴ far from ρ (30 digits), against 10⁻³ to 1 for the other 17 fields, and ≈ 1.45 for every field on the half-turn about i. A scan of integer matrices (entries ≤ 4, det ≤ 12) found no other vanishing curve (coverage incomplete). The two fields are partners under D ↦ squarefree part of 3D.</li>
+<li><b>An integer invariant.</b> X(d) = 18 d² ζ<sub>K</sub>(−1) λ(D)/λ(5) is an integer for all 19 fields:</li>
+</ol>
+<div class="tw"><table>
+<tr><th>d</th><td>5</td><td class="z">8</td><td>12</td><td>13</td><td>17</td><td>21</td><td class="z">24</td><td>28</td><td>29</td><td>33</td></tr>
+<tr><th>X</th><td>15</td><td class="z">0</td><td>240</td><td>−5</td><td>390</td><td>1110</td><td class="z">0</td><td>3520</td><td>1425</td><td>4050</td></tr>
+<tr><th>d</th><td>37</td><td>41</td><td>44</td><td>56</td><td>76</td><td>88</td><td>92</td><td>124</td><td>152</td><td></td></tr>
+<tr><th>X</th><td>2615</td><td>11160</td><td>5520</td><td>30720</td><td>83920</td><td>112640</td><td>150720</td><td>311680</td><td>706560</td><td></td></tr>
+</table></div>
+<p>No combination tried of 60ζ<sub>K</sub>(−1), the same for Q(√3D), level-3 and level-9 divisor sums, or χ₋₃ twists (times powers of d) reproduces X(d).</p>
+
+<h2>Questions</h2>
+<ol>
+<li>Is the vanishing of E<sub>K</sub> on C for Q(√2) and Q(√6) known, for instance from the Hirzebruch–Zagier restriction formulas or a symmetry particular to these fields?</li>
+<li>What is the closed form of X(d)? It should be the cusp constant of the restricted form; an L-value of Q(√d, √−3) or a twisted divisor sum seem likely.</li>
+<li>Do other fields or other CM half-turns give further zeros?</li>
+</ol>
+</main>
+</html>
