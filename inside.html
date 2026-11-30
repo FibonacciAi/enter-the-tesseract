@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
     <div class="seg" role="group" aria-label="Space">
       <button id="mComb" aria-pressed="false">Honeycomb</button>
       <button id="mHyp" aria-pressed="true">Hypercube</button>
-      <button id="mSee" aria-pressed="false">Your seeing</button>
+      <button id="mSee" aria-pressed="false">Form constants</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
     </div>
     <div class="seg" role="group" aria-label="Dimensions" id="dims">
@@ -106,7 +106,7 @@ precision highp float;
 out vec4 o;
 uniform vec2 uRes;
 uniform float uT;      // scaled time
-uniform int uMode;     // 0 seeing, 1 kaleidoscope
+uniform int uMode;     // 0 form constants, 1 kaleidoscope
 uniform int uA,uB;     // planforms
 uniform float uF;      // crossfade
 uniform vec2 uC;       // pattern centre offset
@@ -141,7 +141,7 @@ const float PI=3.14159265359, TAU=6.28318530718;
 
 vec3 pal(float x){return 0.52+0.46*cos(TAU*(x+vec3(0.0,0.13,0.31)));}
 
-// ---------- Your seeing: planforms in cortex coordinates (u = log r, v = angle) ----------
+// ---------- Form constants: planforms in cortex coordinates (u = log r, v = angle) ----------
 float pf(int i, vec2 c){
   float u=c.x, v=c.y;
   if(i==0) return cos(6.0*u);                                   // tunnel
@@ -431,7 +431,7 @@ var SHAPE_TXT={
   Chambers:'Chambers: the walls are where the lattice\u2019s lowest standing wave, \u03a3 cos 2\u03c0x\u1d62, is zero, sharpened by its odd overtones. They are Chladni figures in four or five dimensions: vibration and shape are the same object here.',
   Tori:'Tori: a ring with its tube spun through the hidden directions. In physics every stable, regular motion lives on a torus (KAM theory): planetary orbits and the field lines in a fusion reactor both wind around nested tori.',
   Spheres:'Spheres: a ball in four or five dimensions. Crossing your 3D slice it appears as a point, swells to a sphere, shrinks and vanishes: how anything higher-dimensional would pass through our space.',
-  Shells:'Shells: the logarithmic spiral r = e^{\u03b8/5}, the conch\u2019s growth curve, which keeps its shape as it grows. It is also a straight line in the log-polar map your eye uses, the same map behind Your seeing.'};
+  Shells:'Shells: the logarithmic spiral r = e^{\u03b8/5}, the conch\u2019s growth curve, which keeps its shape as it grows. It is also a straight line in the log-polar map your eye uses, the same map behind the form constants.'};
 var COMBS=[
   {s:[4,3,5],cell:'cubes',per:20,ang:'72°',flat:'90°',
    t:'Hyperbolic space, filled with cubes. In flat space only four cubes fit around an edge, because their corners are right angles. Here space curves away, the cube’s angles shrink to 72°, and five fit. Twenty cubes meet at every corner, and every corner is identical.'},
@@ -523,7 +523,7 @@ function setCaption(){
     var ph=((T+Toff)%(PER*FORMS.length)+PER*FORMS.length)%(PER*FORMS.length);
     var i=Math.floor(ph/PER), f=ph-i*PER, cur=f>PER-XF/2?(i+1)%FORMS.length:i;
     if(cur!==lastForm){lastForm=cur;
-      ttl.innerHTML='Your <i>seeing</i>';
+      ttl.innerHTML='Form <i>constants</i>';
       eq.textContent=FORMS[cur].n+' · '+FORMS[cur].eq+' · u = log r, v = angle';
       txt.textContent=FORMS[cur].t;
       setFelt('f'+cur,'felt: '+FORMS[cur].felt,FORMS[cur].calm);}
@@ -547,7 +547,7 @@ function setMode(m,instant){
   ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
-  try{history.replaceState(null,'',['#seeing','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
+  try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
   if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
 }
@@ -696,7 +696,7 @@ addEventListener('keydown',function(e){
   else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();else if(mode===2)nextShape();else if(mode===3)setComb(comb+1);}
   else if(k==='escape'&&hidden)setHidden(false);
 });
-function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='seeing'?0:(h==='honeycomb'?3:2)),true);}
+function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='forms'||h==='seeing'?0:(h==='honeycomb'?3:2)),true);}
 addEventListener('hashchange',onHash);
 
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
