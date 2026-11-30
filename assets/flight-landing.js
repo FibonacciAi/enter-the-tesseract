@@ -69,10 +69,20 @@
     return ()=>{cancelAnimationFrame(raf);ro.disconnect();motion.removeEventListener('change',pref);};
   }
   window.TesseractLanding=function Landing({React:r,onCamera:onSensor,onManual,isTouch,tiltAvailable,cameraAvailable,notice,presets,activePreset,onSelectPreset}){
-    const e=r.createElement,canvas=r.useRef(null),[tilt,setTilt]=r.useState(false);
+    const e=r.createElement,canvas=r.useRef(null),film=r.useRef(null),player=r.useRef(null),[tilt,setTilt]=r.useState(false);
     const world=presets[activePreset], tesseract=world.name==='Tesseract';
+    const clip=notice&&world.slug?'assets/flight-previews/'+world.slug:null;
+    function watch() {
+      if(!film.current||!player.current)return;
+      film.current.showModal();
+      player.current.play().catch(()=>{ /* The native play control remains available. */ });
+    }
+    function closeFilm() {
+      player.current?.pause();
+      film.current?.close();
+    }
     r.useEffect(()=>{if(canvas.current)return drawFlight(canvas.current);},[tesseract]);
-    return e('section',{className:'flight-landing',id:'main','aria-label':'Flight entrance','data-preview':tesseract?'lattice':'shader','data-world':world.slug||'tesseract'},
+    return e('section',{className:'flight-landing',id:'main','aria-label':'Flight entrance','data-preview':tesseract?'lattice':'shader','data-world':world.slug||'tesseract','data-recording':clip?'available':undefined,style:clip?{'--flight-poster':'url('+clip+'.webp)'}:undefined},
       e('nav',{className:'flight-worlds','aria-label':'Flight worlds'},
         presets.map((preset,index)=>(index===0 || preset.slug) && e('button',{
           key:preset.name,type:'button','aria-pressed':index===activePreset,onClick:()=>onSelectPreset(index)
@@ -80,12 +90,22 @@
       e('section',{className:'flight-stage'},
         e('div',{className:'flight-copy'},e('h1',null,tesseract?'Enter the Tesseract':world.name),
           e('p',null,tesseract?'Fly through a lattice of worldlines. Recover the memory fragments drifting inside.':world.blurb),
-          e('div',{className:'flight-actions'},
-            e('button',{type:'button',className:'scene-primary',onClick:onSensor,disabled:!cameraAvailable||!!notice},e('i',{className:'sensor-glyph','aria-hidden':true}),'Enter with Sensor'),
-            e('button',{type:'button',className:'flight-manual',onClick:()=>onManual(tilt),disabled:!!notice},'Fly manually',e('span',{'aria-hidden':true},'↗'))),
-          notice&&e('p',{className:'flight-notice',role:'status'},notice)),
+          notice
+            ? e(r.Fragment,null,
+                clip&&e('div',{className:'flight-actions'},e('button',{type:'button',className:'scene-primary',onClick:watch},'Watch flight preview',e('span',{'aria-hidden':true},'▶'))),
+                e('p',{className:'flight-notice',role:'status'},notice.includes('WebGL is not available')
+                  ? (clip?'Head-tracked flight needs WebGL. You can watch this recorded flight here.':'Drag the lattice to rotate it. Head-tracked flight needs WebGL.')
+                  : notice))
+            : e('div',{className:'flight-actions'},
+                e('button',{type:'button',className:'scene-primary',onClick:onSensor,disabled:!cameraAvailable},e('i',{className:'sensor-glyph','aria-hidden':true}),'Enter with Sensor'),
+                e('button',{type:'button',className:'flight-manual',onClick:()=>onManual(tilt)},'Fly manually',e('span',{'aria-hidden':true},'↗')))),
         tesseract&&e('figure',{className:'flight-figure'},e('canvas',{ref:canvas,id:'flight-object',tabIndex:0,'aria-label':'Rotating four-dimensional lattice. Drag or use arrow keys to turn it.'}),
           e('figcaption',null,e('span',null,'Drag to rotate'),e('button',{type:'button'},'Pause rotation')))),
+      clip&&e('dialog',{ref:film,className:'flight-film','aria-labelledby':'flight-film-title',onClose:()=>player.current?.pause(),onCancel:()=>player.current?.pause()},
+        e('div',{className:'film-bar'},e('h2',{id:'flight-film-title'},world.name),
+          e('button',{type:'button',onClick:closeFilm},'Back to entrance')),
+        e('video',{ref:player,key:clip,controls:true,muted:true,playsInline:true,preload:'none',poster:clip+'.webp','aria-label':world.name+' recorded flight'},
+          e('source',{src:clip+'.webm',type:'video/webm'}),e('source',{src:clip+'.mp4',type:'video/mp4'}))),
       e('footer',{className:'flight-footer'},e('a',{className:'flight-source',id:'collection-guide',href:world.explorer||'research/index.html'},world.explorer?'Original explorer ↗':'Explore the collection ↗'),e('details',{className:'flight-help'},e('summary',null,'Flight controls'),
         e('div',null,e('p',null,isTouch?'Drag to steer. Hold Boost to speed up.':'Point to steer or use the arrow keys. Shift boosts. Press 7 for Critical Line or 8 for Space of Tori.'),
           isTouch&&tiltAvailable&&e('label',null,e('input',{type:'checkbox',checked:tilt,onChange:ev=>setTilt(ev.target.checked)}),' Enable tilt in manual flight'),
