@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chord Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: title, then three panels (chord triangle, pitch clock, the matched triangles), then findings and links. */
+:root{--bg:#07080d;--panel:#0d0f17;--ink:#eeedf4;--ink2:#bcbac9;--mute:#807e96;--edge:rgba(222,214,255,.13);
+  --gold:#f2c14e;--teal:#62d6c4;--rose:#f0828f;--violet:#a99bf0;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 44px}
+main{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+h1{margin:0;font:700 clamp(28px,4.6vw,44px)/1.08 var(--display);letter-spacing:-.015em;text-wrap:balance}
+h1 span{color:var(--gold)}
+.lede{margin:0;color:var(--ink2);max-width:66ch}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0}
+canvas{width:100%;display:block;max-width:100%}
+#tri{aspect-ratio:1.12/1}#clock{aspect-ratio:1/1}#pair{aspect-ratio:2.4/1}
+figcaption{font-size:13.5px;color:var(--ink2)}
+figcaption b{color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 13px/1 var(--sans);color:var(--ink2);background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:999px;padding:9px 14px;cursor:pointer}
+button:hover{color:var(--ink)}button[aria-pressed="true"]{color:var(--gold);border-color:rgba(242,193,78,.5)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.now{font:500 13px var(--mono);color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.fact{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:11px 13px;font-size:13.5px;color:var(--ink2)}
+.fact .k{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.fact b{color:var(--ink)}
+.more{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.more a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(242,193,78,.35)}
+</style>
+<main>
+  <h1>Chord space is the <span>flat sibling</span> of the space of tori</h1>
+  <p class="lede">Record a three-note chord by its three gaps around the octave and every possible chord shape fills one triangle. Fold that triangle by its symmetries and you get a kaleidoscope with corners of 60°, 90° and 30°. The map of all tori has corners of 60°, 90° and 0°. Same still points, one corner pushed to infinity.</p>
+  <div class="grid">
+    <figure>
+      <canvas id="tri" aria-label="Triangle of all three-note chord shapes, with the augmented triad at the centre and the major and minor triads around it"></canvas>
+      <div class="row"><span class="now" id="picked">Tap a dot to hear that chord</span></div>
+      <figcaption><b>Every chord shape.</b> A dot is a chord, placed by its three gaps (semitones between neighbouring notes, wrapping round the octave). The centre is the <b>augmented triad</b>, evenly spaced, unchanged by a third-turn. The six pink dots around it are the <b>major and minor triads</b>, each one semitone away. Edges are chords with a doubled note (mirrors); corners are unisons. The shaded sliver is one tile of the kaleidoscope.</figcaption>
+    </figure>
+    <figure>
+      <canvas id="clock" aria-label="Pitch clock showing the current chord orbiting the augmented triad"></canvas>
+      <div class="row"><button id="play" type="button" aria-pressed="false">Play the hexatonic cycle</button><span class="now" id="step">C major</span></div>
+      <figcaption><b>Orbiting the still point.</b> C major → C minor → A♭ major → A♭ minor → E major → E minor → back. Each step moves one note by one semitone, and every chord stays one semitone from an evenly spaced augmented triad (gold), so the cycle circles the still point, the way the Force flow circles ρ.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <canvas id="pair" aria-label="The chord kaleidoscope triangle and the modular triangle side by side with matching corners"></canvas>
+    <figcaption><b>Corner for corner.</b> Left: the chord kaleidoscope (2, 3, 6), a flat triangle. Right: the space of tori (2, 3, ∞), a hyperbolic one. The 60° corners are the threefold still points: the augmented triad and ρ (graphene, Bitcoin’s curve). The 90° corners are twofold: the doubled tritone and the square torus i. The unison corner (30°) becomes the cusp (0°).</figcaption>
+  </figure>
+  <div class="facts">
+    <div class="fact"><span class="k">one step from still</span>Of all 220 three-note chords, exactly the <b>24 major and minor triads</b> are one semitone of voice leading from an augmented triad. Of the 495 four-note chords, exactly the <b>dominant and half-diminished 7ths</b> are one semitone from a diminished 7th.</div>
+    <div class="fact"><span class="k">consonance is near-even</span>Among just-intonation triads with three different notes, simpler ratios sit closer to even: Spearman +0.51 for the 20 simplest (p = 0.02). 4:5:6 is 1.30 semitones from even; only <b>4.3%</b> of random triads are that close.</div>
+    <div class="fact"><span class="k">why still points matter</span>A perfectly symmetric chord sounds static; one step away it pulls to move. Harmony lives on the ring around the still point, as the Force view’s tori slow around ρ.</div>
+    <div class="fact"><span class="k">credit</span>Chord spaces as orbifolds: Tymoczko, <i>Science</i> 2006. Hexatonic cycles: Cohn. The matched triangles and the consonance test are this page’s additions.</div>
+  </div>
+  <nav class="more" aria-label="More"><span>Explore further:</span>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/tonnetz.html">The Tonnetz on the Map</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/tori.html">Space of Tori</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/inside.html">Inside</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/portraits.html">Portraits of the Zeros</a>
+    <a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Research notes</a></nav>
+</main>
+<script>
+(function(){
+var NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
+/* ---- sound ---- */
+var AC=null;
+function play(pcs,dur){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A();}if(AC.state==="suspended")AC.resume();}catch(e){return;}
+  var t=AC.currentTime;pcs.forEach(function(pc,i){var o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=261.63*Math.pow(2,pc/12);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.03);g.gain.setTargetAtTime(0,t+(dur||0.8)*0.6,0.25);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(dur||0.8)+1);});}
+/* ---- chord triangle ---- */
+var TRI={pts:[]};
+function kindOf(a,b,c){var s=[a,b,c],r=[s.join(),[b,c,a].join(),[c,a,b].join()];
+  function has(v){return r.indexOf(v.join())>=0;}
+  if(has([4,4,4]))return "augmented";if(has([4,3,5]))return "major";if(has([3,4,5]))return "minor";if(has([3,3,6]))return "diminished";
+  if(a===0||b===0||c===0)return a+b===0||b+c===0||a+c===0?"unison":"doubled";return "other";}
+function drawTri(){var cv=document.getElementById("tri"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+  var m=26,side=Math.min(w-2*m,(h-2*m)*2/Math.sqrt(3)),cx=w/2,top=(h-side*Math.sqrt(3)/2)/2;
+  var A=[cx,top],B=[cx-side/2,top+side*Math.sqrt(3)/2],C=[cx+side/2,top+side*Math.sqrt(3)/2];
+  function P(a,b,c){return [(a*A[0]+b*B[0]+c*C[0])/12,(a*A[1]+b*B[1]+c*C[1])/12];}
+  /* one tile: centre, a corner, an edge midpoint */
+  var O=P(4,4,4),V=P(12,0,0),E=P(6,6,0);x.beginPath();x.moveTo(O[0],O[1]);x.lineTo(V[0],V[1]);x.lineTo(E[0],E[1]);x.closePath();x.fillStyle="rgba(169,155,240,.12)";x.fill();
+  x.strokeStyle="rgba(222,214,255,.5)";x.lineWidth=1.6;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.lineTo(C[0],C[1]);x.closePath();x.stroke();
+  x.strokeStyle="rgba(222,214,255,.12)";x.lineWidth=1;[[A,B,C],[B,C,A],[C,A,B]].forEach(function(t){var mid=[(t[1][0]+t[2][0])/2,(t[1][1]+t[2][1])/2];x.beginPath();x.moveTo(t[0][0],t[0][1]);x.lineTo(mid[0],mid[1]);x.stroke();});
+  TRI.pts=[];
+  for(var a=0;a<=12;a++)for(var b=0;b<=12-a;b++){var c=12-a-b,p=P(a,b,c),k=kindOf(a,b,c);
+    var col={augmented:"#f2c14e",major:"#f0828f",minor:"#f0828f",diminished:"#62d6c4",unison:"#807e96",doubled:"rgba(128,126,150,.6)",other:"rgba(188,186,201,.45)"}[k],r=k==="augmented"?8:(k==="major"||k==="minor")?6:k==="diminished"?5:3;
+    x.beginPath();x.arc(p[0],p[1],r,0,7);x.fillStyle=col;x.fill();TRI.pts.push({p:p,a:a,b:b,c:c,k:k});}
+  x.font="500 12px JetBrains Mono, monospace";x.textAlign="center";
+  function lab(t,pt,dy,col){var tw=x.measureText(t).width;x.fillStyle="rgba(7,8,13,.85)";x.fillRect(pt[0]-tw/2-4,pt[1]+dy-11,tw+8,16);x.fillStyle=col;x.fillText(t,pt[0],pt[1]+dy+1);}
+  lab("augmented (60°)",O,-14,"#f2c14e");var mj=P(4,3,5);lab("major",mj,18,"#f0828f");var mn=P(3,4,5);lab("minor",mn,18,"#f0828f");
+  lab("unison (30°)",V,-10,"#bcbac9");lab("doubled tritone (90°)",E,18,"#bcbac9");
+}
+document.getElementById("tri").addEventListener("click",function(e){var r=this.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
+  TRI.pts.forEach(function(q){var d=Math.hypot(q.p[0]-mx,q.p[1]-my);if(d<bd){bd=d;best=q;}});if(!best||bd>18)return;
+  var pcs=[0,best.a,best.a+best.b].map(function(v){return v%12;});play(pcs,1.0);
+  document.getElementById("picked").textContent="gaps "+best.a+" · "+best.b+" · "+best.c+" → "+pcs.map(function(p){return NAMES[p];}).join(" ")+" ("+best.k+")";});
+/* ---- pitch clock and the hexatonic cycle ---- */
+var CYC=[["C major",[0,4,7]],["C minor",[0,3,7]],["A♭ major",[8,0,3]],["A♭ minor",[8,11,3]],["E major",[4,8,11]],["E minor",[4,7,11]]],ci=0,timer=null;
+function nearestAug(ch){var best=null,bd=99;for(var r=0;r<4;r++){var aug=[r,r+4,r+8],d=0;var used=[];ch.forEach(function(p){var m=99,mi=-1;aug.forEach(function(q,i){if(used.indexOf(i)>=0)return;var dd=Math.min((p-q+12)%12,(q-p+12)%12);if(dd<m){m=dd;mi=i;}});used.push(mi);d+=m;});if(d<bd){bd=d;best=aug;}}return best;}
+function drawClock(){var cv=document.getElementById("clock"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var cx=w/2,cy=h/2,R=Math.min(w,h)*0.38;
+  function P(pc){var an=-Math.PI/2+pc/12*2*Math.PI;return [cx+R*Math.cos(an),cy+R*Math.sin(an)];}
+  x.strokeStyle="rgba(222,214,255,.18)";x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+  var ch=CYC[ci][1],aug=nearestAug(ch);
+  function poly(pcs,col,fill,lw){x.beginPath();pcs.forEach(function(p,i){var q=P(p);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();if(fill){x.fillStyle=fill;x.fill();}x.strokeStyle=col;x.lineWidth=lw;x.stroke();}
+  poly(aug,"rgba(242,193,78,.8)","rgba(242,193,78,.07)",1.5);poly(ch.slice().sort(function(a,b){return a-b;}),"#f0828f","rgba(240,130,143,.16)",2.4);
+  x.font="600 13px Inter, sans-serif";x.textAlign="center";x.textBaseline="middle";
+  for(var pc=0;pc<12;pc++){var q=P(pc),on=ch.indexOf(pc)>=0,au=aug.indexOf(pc)>=0;x.beginPath();x.arc(q[0],q[1],on?15:12,0,7);x.fillStyle=on?"#f0828f":au?"rgba(242,193,78,.25)":"#151826";x.fill();x.strokeStyle="rgba(222,214,255,.3)";x.lineWidth=1;x.stroke();x.fillStyle=on?"#07080d":"#eeedf4";x.fillText(NAMES[pc],q[0],q[1]+1);}
+  x.font="500 12px JetBrains Mono, monospace";x.fillStyle="#f2c14e";x.fillText("augmented "+aug.map(function(p){return NAMES[(p+12)%12];}).join(" "),cx,cy);
+  document.getElementById("step").textContent=CYC[ci][0];}
+document.getElementById("play").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",String(on));this.textContent=on?"Stop":"Play the hexatonic cycle";
+  clearInterval(timer);if(on){play(CYC[ci][1],0.9);timer=setInterval(function(){ci=(ci+1)%CYC.length;drawClock();play(CYC[ci][1],0.9);},matchMedia("(prefers-reduced-motion: reduce)").matches?1800:1100);}});
+/* ---- matched triangles ---- */
+function drawPair(){var cv=document.getElementById("pair"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var half=w/2;
+  /* left: Euclidean 30-60-90 */
+  var s=Math.min(half*0.42,(h-60)*0.95),L0=[half*0.16,h-34];var A60=[L0[0],L0[1]-s],A90=[L0[0],L0[1]],A30=[L0[0]+s*Math.sqrt(3),L0[1]];
+  if(A30[0]>half-12){var k=(half-12-L0[0])/(s*Math.sqrt(3));s*=k;A60=[L0[0],L0[1]-s];A30=[L0[0]+s*Math.sqrt(3),L0[1]];}
+  x.beginPath();x.moveTo(A60[0],A60[1]);x.lineTo(A90[0],A90[1]);x.lineTo(A30[0],A30[1]);x.closePath();x.fillStyle="rgba(169,155,240,.10)";x.fill();x.strokeStyle="rgba(222,214,255,.55)";x.lineWidth=1.6;x.stroke();
+  /* right: hyperbolic modular triangle, drawn in the upper half-plane */
+  var sc=Math.min(half*0.55,(h-70)/1.95),R0=[half+half*0.42,h-34];function H(t){return [R0[0]+t[0]*sc,R0[1]-t[1]*sc];}
+  x.beginPath();var p=H([0,1.9]);x.moveTo(p[0],p[1]);p=H([0,1]);x.lineTo(p[0],p[1]);for(var i=0;i<=30;i++){var an=Math.PI/2-i/30*Math.PI/6;p=H([Math.cos(an),Math.sin(an)]);x.lineTo(p[0],p[1]);}p=H([0.5,1.9]);x.lineTo(p[0],p[1]);x.fillStyle="rgba(169,155,240,.10)";x.fill();x.strokeStyle="rgba(222,214,255,.55)";x.stroke();
+  function dot(pt,col,t,dx,dy){x.beginPath();x.arc(pt[0],pt[1],6,0,7);x.fillStyle=col;x.fill();x.font="500 12px JetBrains Mono, monospace";x.textAlign="left";var tw=x.measureText(t).width,lx=pt[0]+(dx||9),ly=pt[1]+(dy||4);if(lx+tw>w-4)lx=pt[0]-tw-10;x.fillStyle="rgba(7,8,13,.85)";x.fillRect(lx-3,ly-11,tw+6,16);x.fillStyle=col;x.fillText(t,lx,ly+1);}
+  dot(A60,"#f2c14e","augmented · 60°",9,4);dot(A90,"#62d6c4","tritone · 90°",9,4);dot(A30,"#bcbac9","unison · 30°",-120,-14);
+  dot(H([0.5,Math.sqrt(3)/2]),"#f2c14e","ρ · 60°",9,4);dot(H([0,1]),"#62d6c4","i · 90°",-62,4);
+  x.font="500 12px JetBrains Mono, monospace";x.fillStyle="#bcbac9";x.textAlign="center";var cu=H([0.25,1.9]);x.fillText("↑ cusp · 0°",cu[0],Math.max(14,cu[1]-8));
+  x.fillStyle="#807e96";x.textAlign="left";x.fillText("chords  (2, 3, 6)  flat",L0[0],h-6);x.fillText("tori  (2, 3, ∞)  hyperbolic",half+12,h-6);}
+function draw(){drawTri();drawClock();drawPair();}addEventListener("resize",draw);draw();
+})();
+</script>
+</html>
