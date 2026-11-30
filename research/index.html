@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" class="atlas-page page-guide">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1015"><title>Collection guide · Enter the Tesseract</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1015;--panel:#121a22;--ink:#eef2ef;--muted:#b6c3c5;--accent:#88dfd0;--gold:#f4ca72;--rule:#30414a}
@@ -10,25 +11,72 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.07;letter-spacing:-.045em;margin
 .intro{max-width:62ch;font-size:18px}.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:18px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden;margin-top:24px}.feature div{padding:clamp(14px,3vw,24px)}.feature h2{margin:0 0 9px}.feature img{display:block;width:100%;height:auto}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.grid article{border-top:1px solid var(--rule);padding:16px 0 12px}.links{display:flex;gap:7px 18px;flex-wrap:wrap}.code{padding:0;list-style:none}.code li{padding:10px 0;border-top:1px solid var(--rule)}.code strong{margin-right:8px}.code a{display:inline-block;margin-right:12px}
 @media(max-width:640px){.grid,.feature{grid-template-columns:minmax(0,1fr)}.feature{gap:0}.feature div{padding-bottom:9px}}
-</style></head><body><main>
-<header><a href="../index.html">Enter the Tesseract · Home</a><a href="#code">Research code and results</a></header>
+</style><link rel="stylesheet" href="../assets/atlas.css"><script defer src="../assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="../index.html">Tesseract Flight</a><a href="../chords.html">Chord Space</a><a href="../tonnetz.html">Tonnetz</a><a href="../tori.html">Space of Tori</a><a href="../inside.html">Inside</a><a href="../portraits.html">Portraits of the Zeros</a><a href="../zeta.html">Critical Line</a><a href="../research/index.html" aria-current="page">Collection guide</a><a href="../research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="../research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
+<main class="atlas-main index-main" id="main">
 <h1>Collection guide</h1>
-<p class="intro">Hear a chord change as you move its notes, trace a tuning to a torus, or follow one zeta zero through two different views.</p>
-<section class="feature" aria-labelledby="tonnetz-title"><div><h2 id="tonnetz-title">The Tonnetz on the Map</h2><p>Compare six ways of dividing the octave. The same two repeat moves draw a cell in the pitch lattice and locate its torus on the shape map.</p><div class="links"><a href="../tonnetz.html">Compare tunings</a><a href="../tonnetz.png">Open the share image</a></div></div>
-<a href="../tonnetz.html" aria-label="Explore the Tonnetz tuning comparison"><img src="../tonnetz.png" width="1500" height="800" alt="Computed repeat cells for 12 and 61 equal divisions of the octave"></a></section>
-<h2>Explore</h2><div class="grid">
-<article><h3>Chord Space</h3><p>Hear all three inversions. Track which roughness differences survive when the bass is averaged.</p><div class="links"><a href="../chords.html#landscape-lab">Roughness maps</a><a href="../chords.html#space">3D and 4D views</a><a href="chord-space/checks.html">Measured tunings and model checks</a></div></article>
-<article><h3>Space of Tori</h3><p>Displace the hexagonal lattice and the square lattice by the same amount. Then open Atlas, Force, or Notes &amp; echoes from the first map.</p><div class="links"><a href="../tori.html#force-lab">Measure the energy</a><a href="../tori.html#immerse">Immersive layers</a></div></article>
-<article><h3>Inside</h3><p>Change the dimension of the hypercube and count its vertices, edges, square faces, and cubic cells.</p><div class="links"><a href="../inside.html?dimension=4#hypercube">Enter 4D</a><a href="../inside.html?dimension=5#hypercube">Enter 5D</a><a href="../inside.html#honeycomb">Honeycomb</a></div></article>
-<article><h3>Portraits of the Zeros</h3><p>Compare the saved frames just below and above half a zero’s height. Follow the same zero into Critical Line.</p><div class="links"><a href="../portraits.html?zero=6">Compare portrait #6</a><a href="../portraits.html">Browse portraits</a></div></article>
-<article><h3>Critical Line</h3><p>Move through ζ in 3D or 4D. A numbered zero gives you the same reference point when you switch to its portrait.</p><div class="links"><a href="../zeta.html?zero=6">Visit zero #6</a><a href="../zeta.html">Explore the line</a></div></article>
-<article><h3>Hilbert half-turn</h3><p>Inspect 19 fields, the two near-vanishing cases, and the transformation-law argument for the two nonzero restrictions.</p><div class="links"><a href="hilbert-half-turn/index.html">Explore the field measurements</a><a href="hilbert-half-turn/NOTE.md">Technical note</a></div></article>
+<div class="index-layout">
+<div class="index-visual">
+<figure class="index-plate" data-plate="chords"><a href="../chords.html#space"><img src="../assets/plates/chords.webp" width="800" height="520" alt="Chord Space instrument preview" fetchpriority="high"></a>
+<figcaption><strong>Chord Space</strong><span>Hear how moving a single note changes a chord.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="tonnetz" hidden><a href="../tonnetz.html"><img src="../assets/plates/tonnetz.webp" width="800" height="520" alt="Tonnetz instrument preview" loading="lazy"></a>
+<figcaption><strong>Tonnetz</strong><span>Trace a tuning from its pitch lattice to the map of tori.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="tori" hidden><a href="../tori.html"><img src="../assets/plates/tori.webp" width="800" height="520" alt="Space of Tori instrument preview" loading="lazy"></a>
+<figcaption><strong>Space of Tori</strong><span>Move through the shapes of lattices and hear their resonances.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="inside" hidden><a href="../inside.html"><img src="../assets/plates/inside.webp" width="800" height="520" alt="Inside instrument preview" loading="lazy"></a>
+<figcaption><strong>Inside</strong><span>Fly through a hypercube, a honeycomb or a kaleidoscope.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="portraits" hidden><a href="../portraits.html"><img src="../assets/plates/portraits.webp" width="800" height="520" alt="Portraits of the Zeros instrument preview" loading="lazy"></a>
+<figcaption><strong>Portraits of the Zeros</strong><span>Step between measured resonance portraits.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="zeta" hidden><a href="../zeta.html"><img src="../assets/plates/zeta.webp" width="800" height="520" alt="Critical Line instrument preview" loading="lazy"></a>
+<figcaption><strong>Critical Line</strong><span>Travel the phase field of the Riemann zeta function.</span>
+</figcaption>
+</figure>
+<figure class="index-plate" data-plate="flight" hidden><a href="../index.html"><img src="../assets/plates/flight.webp" width="800" height="520" alt="Tesseract Flight instrument preview" loading="lazy"></a>
+<figcaption><strong>Tesseract Flight</strong><span>Steer through a projected four-dimensional lattice.</span>
+</figcaption>
+</figure>
 </div>
-<h2 id="code">Research code and results</h2>
+<nav class="index-list" aria-label="Open an instrument"><a href="../chords.html#space" data-preview="chords">Chord Space<span aria-hidden="true">↗</span></a><a href="../tonnetz.html" id="tonnetz-title" data-preview="tonnetz">Tonnetz<span aria-hidden="true">↗</span></a><a href="../tori.html" data-preview="tori">Space of Tori<span aria-hidden="true">↗</span></a><a href="../inside.html" data-preview="inside">Inside<span aria-hidden="true">↗</span></a><a href="../portraits.html" data-preview="portraits">Portraits of the Zeros<span aria-hidden="true">↗</span></a><a href="../zeta.html" data-preview="zeta">Critical Line<span aria-hidden="true">↗</span></a><a href="../index.html" data-preview="flight">Tesseract Flight<span aria-hidden="true">↗</span></a>
+</nav>
+</div>
+<section class="index-research" id="code">
+<h2>Research</h2>
+<div class="index-papers"><a href="chord-space/checks.html">Does the chord hill survive? <span>↗</span></a><a href="hilbert-half-turn/index.html">Hilbert half-turn <span>↗</span></a>
+</div>
+<details class="fold">
+<summary>Code, methods and source data</summary>
+<div class="fold-body">
 <ul class="code">
-<li><strong>Chord roughness</strong><a href="chord-space/landscape.py">Original kernel</a><a href="chord-space/landscape_symmetry.py">Symmetry and hidden-voicing test</a><a href="chord-space/README.md">Methods</a></li>
-<li><strong>Tonnetz tunings</strong><a href="tonnetz-tunings/edo.py">Tuning scan</a><a href="tonnetz-tunings/commas.py">Repeat vectors</a><a href="tonnetz-tunings/build_tonnetz.py">Figure generator</a></li>
-<li><strong>Hilbert half-turn</strong><a href="hilbert-half-turn/hilbert.py">Series computation</a><a href="hilbert-half-turn/lam2.py">Ratio check</a><a href="hilbert-half-turn/README.md">Methods and logs</a></li>
-<li><strong>Plato’s Key</strong><a href="platos-key/language-models/README.md">Language-model controls</a><a href="platos-key/grokking/README.md">Grokking experiments</a></li>
-</ul><a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Browse all source on GitHub</a>
-</main></body></html>
+<li><strong>Chord roughness</strong><a href="chord-space/landscape.py">Original kernel</a><a href="chord-space/landscape_symmetry.py">Symmetry and hidden-voicing test</a><a href="chord-space/README.md">Methods</a>
+</li>
+<li><strong>Tonnetz tunings</strong><a href="tonnetz-tunings/edo.py">Tuning scan</a><a href="tonnetz-tunings/commas.py">Repeat vectors</a><a href="tonnetz-tunings/build_tonnetz.py">Figure generator</a>
+</li>
+<li><strong>Hilbert half-turn</strong><a href="hilbert-half-turn/hilbert.py">Series computation</a><a href="hilbert-half-turn/lam2.py">Ratio check</a><a href="hilbert-half-turn/README.md">Methods and logs</a>
+</li>
+<li><strong>Plato’s Key</strong><a href="platos-key/language-models/README.md">Language-model controls</a><a href="platos-key/grokking/README.md">Grokking experiments</a>
+</li>
+</ul><a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Browse research on GitHub</a>
+</div>
+</details>
+</section>
+</main>
+</body>
+</html>

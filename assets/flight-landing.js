@@ -1,0 +1,82 @@
+(() => {
+  'use strict';
+  function drawFlight(canvas) {
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return ()=>{};
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let yaw=-.38,pitch=.38,phase=.73,drag=null,auto=!motion.matches,raf=0,last=0,w=1,h=1;
+    const verts=Array.from({length:16},(_,n)=>Array.from({length:4},(_,k)=>(n>>k&1)?1:-1));
+    const edges=[];
+    for(let n=0;n<16;n++)for(let a=0;a<4;a++)if(!(n&(1<<a)))edges.push([n,n|(1<<a),a]);
+    function point([x,y,z,v]){
+      const cw=Math.cos(phase),sw=Math.sin(phase),cx=Math.cos(yaw),sx=Math.sin(yaw),
+        cp=Math.cos(pitch),sp=Math.sin(pitch),xw=x*cw-v*sw,vw=x*sw+v*cw;
+      const four=3.85/(3.85-vw),xx=xw*four,yy=y*four,zz=z*four;
+      const az=zz*cx-xx*sx,ax=xx*cx+zz*sx,ay=yy*cp-az*sp,depth=yy*sp+az*cp;
+      const scale=Math.min(w*.197,h*.214)*3.9/(4.75-depth);
+      return [w*.5+ax*scale,h*.49-ay*scale,depth,vw];
+    }
+    function line(a,b,color,width){
+      ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    }
+    function paint(){
+      ctx.clearRect(0,0,w,h);
+      const mid=verts.slice(0,8).map(v=>v.slice());
+      for(let j=1;j<8;j++){
+        const slice=mid.map(v=>point([v[0],v[1],v[2],-1+j/4]));
+        for(const [a,b,axis] of edges)if(a<8&&b<8)line(slice[a],slice[b],axis===1?'rgba(69,175,170,.37)':'rgba(66,135,146,.22)',.85);
+      }
+      const p=verts.map(point);
+      for(const [a,b,axis] of edges.slice().sort((a,b)=>p[a[0]][2]+p[a[1]][2]-p[b[0]][2]-p[b[1]][2])){
+        const color=axis===3?'rgba(247,179,108,.85)':p[a][3]+p[b][3]>0?'#9fe9db':'#3f9298';
+        line(p[a],p[b],color,axis===3?1.5:1.7);
+      }
+      for(const a of p.slice().sort((a,b)=>a[2]-b[2])){
+        ctx.fillStyle=a[3]>0?'#ffbc72':'#abdcd4';ctx.beginPath();ctx.arc(a[0],a[1],Math.max(1.7,2.6+a[2]*.45),0,2*Math.PI);ctx.fill();
+      }
+    }
+    function animate(t){
+      if(auto && !drag && !document.hidden){phase+=(last?Math.min(t-last,50):0)*.000095;paint();}
+      last=t;
+      if(auto)raf=requestAnimationFrame(animate);
+    }
+    function resize(){
+      const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);w=r.width;h=r.height;
+      if(!w||!h)return;
+      canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);paint();
+    }
+    const ro=new ResizeObserver(resize);ro.observe(canvas);
+    const button=canvas.parentElement.querySelector('button');
+    function change(on){
+      auto=on;cancelAnimationFrame(raf);last=0;
+      button.textContent=auto?'Pause rotation':'Rotate';button.setAttribute('aria-pressed',String(auto));
+      if(auto)raf=requestAnimationFrame(animate);else paint();
+    }
+    button.onclick=()=>change(!auto);
+    canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId);};
+    canvas.onpointermove=e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=drag[3]+(e.clientY-drag[1])*.009;paint();};
+    canvas.onlostpointercapture=()=>{drag=null;};
+    canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();yaw+=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*.12;pitch+=(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)*.12;paint();}};
+    const pref=e=>change(!e.matches);motion.addEventListener('change',pref);
+    resize();change(auto);
+    return ()=>{cancelAnimationFrame(raf);ro.disconnect();motion.removeEventListener('change',pref);};
+  }
+  window.TesseractLanding=function Landing({React:r,onCamera:onSensor,onManual,isTouch,tiltAvailable,cameraAvailable,notice}){
+    const e=r.createElement,canvas=r.useRef(null),[tilt,setTilt]=r.useState(false);
+    r.useEffect(()=>drawFlight(canvas.current),[]);
+    return e('main',{className:'flight-landing',id:'main'},
+      e('section',{className:'flight-stage'},
+        e('div',{className:'flight-copy'},e('h1',null,'Enter the ',e('br'),'Tesseract'),
+          e('p',null,'Fly through a lattice of worldlines. Recover the memory fragments drifting inside.'),
+          e('div',{className:'flight-actions'},e('button',{className:'scene-primary',onClick:()=>onManual(tilt)},'Enter flight ',e('span',{'aria-hidden':true},'↗')),
+            e('a',{id:'collection-guide',href:'research/index.html'},'Explore the collection')),
+          notice&&e('p',{className:'flight-notice',role:'status'},notice)),
+        e('figure',{className:'flight-figure'},e('canvas',{ref:canvas,id:'flight-object',tabIndex:0,'aria-label':'Rotating four-dimensional lattice. Drag or use arrow keys to turn it.'}),
+          e('figcaption',null,e('span',null,'Tesseract · 4D projection'),e('button',{type:'button'},'Pause rotation')))),
+      e('details',{className:'flight-help'},e('summary',null,'Flight controls'),
+        e('div',null,e('p',null,isTouch?'Drag to steer. Hold Boost to speed up.':'Point to steer or use the arrow keys. Shift boosts. Space charges the rift drive.'),
+          isTouch&&tiltAvailable&&e('label',null,e('input',{type:'checkbox',checked:tilt,onChange:ev=>setTilt(ev.target.checked)}),' Enable tilt in manual flight'),
+          e('button',{className:'sensor-action',onClick:onSensor,disabled:!cameraAvailable},'Enter with Sensor'),
+          e('small',null,cameraAvailable?'Move your head to steer. Video stays on this device.':'Sensor requires a supported browser and HTTPS.'))));
+  };
+})();

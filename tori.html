@@ -1,9 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en" class="atlas-page page-tori">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Space of Tori</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Three stacked instruments on one night-sky page: the space of shapes, the torus itself, and waves in the cusp. Single dark look on purpose. */
 :root{--bg:#06080F;--panel:#0D111C;--ink:#F3EFE6;--mute:#A4A29A;--line:rgba(243,239,230,.13);--gold:#F2C14E;--teal:#4FD1C5;--rose:#F07A8A;
@@ -63,107 +62,221 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 #kbtns button{height:28px;padding:0 9px;font-size:12px}#kbtns button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 #force-lab{margin:18px 0}#force-lab a{color:var(--gold)}#force-lab label{display:inline-flex;align-items:center;gap:8px}#probe-step{width:min(30vw,155px)}
 #energy-profile{width:min(100%,640px);height:auto;align-self:center}#immerse-status:empty{display:none}
-</style>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html" aria-current="page">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
 
-<div class="wrap">
-  <div class="kick">The modular surface · SL₂(ℤ)∖ℍ</div>
-  <div class="row"><a class="btn" href="research/index.html">Collection guide</a><a class="btn" id="toZeta" href="zeta.html">ζ(s), deep ↗ the zeros these waves echo</a></div>
-  <h1>The space of all tori</h1>
-  <p class="lede">Every flat torus has a shape τ, a point in the upper half-plane. Two τ give the same torus exactly when a move of the modular group turns one into the other, so the gold region holds every torus once. Its top runs off to infinity: that horn is the cusp. Send a wave down the horn and it comes back delayed, and the delays mark the zeros of the Riemann zeta function.</p>
-
-  <section class="card" id="force-lab" aria-labelledby="force-title">
+<main class="wrap atlas-main" id="main">
+<div class="workbench" data-default-view="shapes">
+<nav class="view-rail" aria-label="Views"><a href="#hp" data-view-link="shapes">Shape map</a><a href="#force-lab" data-view-link="energy">Energy</a><a href="#wave" data-view-link="waves">Waves</a><a href="#loops" data-view-link="loops">Loops</a><a href="#knv" data-view-link="knots">Knots</a>
+</nav>
+<div class="view-deck">
+<section class="instrument-view" data-view="shapes" data-alias="hp tor immerse" aria-label="Shapes">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Space of Tori</h1><p>Move the point to reshape a torus, or step inside the repeating geometry.</p><button id="immerse" type="button" class="scene-primary">Immerse</button>
+<div class="layer-links"><button type="button" data-layer="kzatlas">Atlas</button><button type="button" data-layer="kzforce">Force</button><button type="button" data-layer="kzspecb">Notes &amp; echoes</button>
+</div><span class="stat" id="immerse-status" role="status"></span>
+</div>
+</div>
+<div class="scene-visual">
+<div class="tor-card">
+<canvas id="hp" aria-label="The upper half-plane tiled by copies of the fundamental domain; drag the point to choose a torus">
+</canvas>
+<div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><span class="stat" id="jStat"></span>
+</div>
+<div class="stat" id="mStat" hidden>
+</div>
+<div class="stat" id="tauStat">
+</div><p class="note" id="mNote" hidden>The three mirrors are the three kinds of torus with a reflection symmetry. <span style="color:#4FD1C5">Teal, Re τ = 0:</span> rectangular tori. Their reflection can be taken as a glide with no fixed points, so folding gives a closed flat Klein bottle; flat Klein bottles have one shape parameter, the height on this line. <span style="color:#F2C14E">Gold, the arc |τ| = 1:</span> rhombic tori; folding leaves the mirror line fixed, so you get a surface with an edge. <span style="color:#F07A8A">Rose, Re τ = ±½:</span> the other rhombic family, also folding to a surface with an edge. j(τ) is real exactly on the mirrors: at least 1728 on teal, between 0 and 1728 on gold, at most 0 on rose. They meet at the square torus i (j = 1728) and the hexagonal torus e^(iπ/3) (j = 0).</p><p class="note" id="jNote" hidden>Colour by j paints every point by j(τ), the one number that names a torus shape. Every tile shows the same colours because j ignores the kaleidoscope's moves. The stripes far up are j ≈ e^(−2πiτ), turning once per unit of twist; the fringe along the bottom is the cusps, one at every fraction. Three colours meet at the hexagonal corner, where j = 0, and two at the square corner i, where j = 1728. Its series, j(τ) − 744 = q⁻¹ + 196884q + 21493760q² + …, is the start of Monstrous Moonshine: 196884 = 196883 + 1, and 196883 is the smallest dimension the Monster group acts in.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="energy" data-alias="force-lab probe-values energy-profile" aria-label="Energy">
+<section class="card" id="force-lab" aria-labelledby="force-title">
     <h2 id="force-title">Measure the lattice energy</h2>
     <p>Move a short distance from the hexagonal or square torus. Compare the energy along the horizontal and vertical axes of the shape map.</p>
     <div class="row"><button type="button" id="probe-hex" aria-pressed="true">Hexagonal ρ</button><button type="button" id="probe-square" aria-pressed="false">Square i</button>
       <label>Displacement <input id="probe-step" aria-label="Displacement in the torus shape coordinate" type="range" min="-0.16" max="0.16" step="0.005" value="0.08"></label>
-      <button type="button" id="probe-place">Show horizontal probe on map</button></div>
-    <canvas id="energy-profile" width="640" height="132" aria-label="Changes of lattice energy along the horizontal and vertical axes. Values appear below."></canvas>
-    <output class="stat" id="probe-values" aria-live="polite"></output>
+      <button type="button" id="probe-place">Show horizontal probe on map</button>
+</div>
+    <canvas id="energy-profile" width="640" height="132" aria-label="Changes of lattice energy along the horizontal and vertical axes. Values appear below.">
+</canvas>
+    <output class="stat" id="probe-values" aria-live="polite">
+</output>
     <p>At ρ both directions curve upward equally to second order. At i the two directions give opposite signs. In <a href="chords.html#landscape-lab">Chord Space</a>, averaging the three bass voicings gives the central chord a small hilltop.</p>
-    <span class="stat" id="immerse-status" role="status"></span>
+
   </section>
-  <div class="grid">
-    <div class="card">
-      <h2>1 · Every shape, once</h2>
-      <canvas id="hp" aria-label="The upper half-plane tiled by copies of the fundamental domain; drag the point to choose a torus"></canvas>
-      <div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><button id="immerse" type="button">Immerse ⤢</button><button type="button" data-layer="kzatlas">Open Atlas</button><button type="button" data-layer="kzforce">Open Force</button><button type="button" data-layer="kzspecb">Open Notes &amp; echoes</button><span class="stat" id="jStat"></span></div>
-      <div class="stat" id="mStat" hidden></div>
-      <div class="stat" id="tauStat"></div>
-      <p>Drag the point. The faint dots are the same torus seen from other tiles: every tile is a copy of the gold one. The tiles are images of the gold region under the modular group.</p>
-      <p class="note" id="mNote" hidden>The three mirrors are the three kinds of torus with a reflection symmetry. <span style="color:#4FD1C5">Teal, Re τ = 0:</span> rectangular tori. Their reflection can be taken as a glide with no fixed points, so folding gives a closed flat Klein bottle; flat Klein bottles have one shape parameter, the height on this line. <span style="color:#F2C14E">Gold, the arc |τ| = 1:</span> rhombic tori; folding leaves the mirror line fixed, so you get a surface with an edge. <span style="color:#F07A8A">Rose, Re τ = ±½:</span> the other rhombic family, also folding to a surface with an edge. j(τ) is real exactly on the mirrors: at least 1728 on teal, between 0 and 1728 on gold, at most 0 on rose. They meet at the square torus i (j = 1728) and the hexagonal torus e^(iπ/3) (j = 0).</p>
-      <p class="note" id="jNote" hidden>Colour by j paints every point by j(τ), the one number that names a torus shape. Every tile shows the same colours because j ignores the kaleidoscope's moves. The stripes far up are j ≈ e^(−2πiτ), turning once per unit of twist; the fringe along the bottom is the cusps, one at every fraction. Three colours meet at the hexagonal corner, where j = 0, and two at the square corner i, where j = 1728. Its series, j(τ) − 744 = q⁻¹ + 196884q + 21493760q² + …, is the start of Monstrous Moonshine: 196884 = 196883 + 1, and 196883 is the smallest dimension the Monster group acts in.</p>
-    </div>
-    <div class="card">
-      <h2>2 · The torus itself</h2>
-      <canvas id="tor" aria-label="A torus whose drawn loops follow the chosen shape"></canvas>
-      <div class="row">
+</section>
+<section class="instrument-view" data-view="waves" data-alias="wave lat hear del" aria-label="Waves">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Waves</h1><p>Follow a wave down the horn and compare its echoes with the zeros.</p>
+</div>
+</div>
+<div class="scene-visual">
+<div class="tor-card">
+<h2>Waves down the horn</h2>
+<canvas id="wave" aria-label="A wave travelling down the cusp and reflecting with a phase shift">
+</canvas>
+<div class="row"><label for="er" class="stat">energy r</label><input id="er" type="range" min="25" max="3000" value="707"><span class="stat" id="rv"></span>
+</div>
+<div id="res">
+</div>
+<canvas id="del" aria-label="Scattering time delay against energy, with dips at half the heights of the zeta zeros">
+</canvas>
+</div>
+<details class="fold">
+<summary>Read this experiment</summary>
+<div class="fold-body"><p>Far up the horn a wave is exactly y^(½+ir) coming in plus φ(½+ir)·y^(½−ir) going out, where φ(s) = √π Γ(s−½) ζ(2s−1) / (Γ(s) ζ(2s)). |φ| = 1, so nothing is lost: the only effect is a phase shift. Its rate of change, the time delay, dips sharply at r = γ/2 for every zero ½ + iγ of ζ. Gold ticks mark γ/2 for the first 24 zeros; the dips sit on them to within 0.01.</p><p class="note">Why the dips are all about the same depth: each zero ρ = β + iγ puts a pole of φ at distance (1−β)/2 to the left of the line and a zero at distance β/2 to the right, giving a dip of depth 2/(1−β) + 2/β. That is smallest, 8, exactly when β = ½. A zero off the critical line would make a deeper dip. Computed with mpmath (Pavlov–Faddeev 1972, Lax–Phillips 1976 for the scattering theory).</p>
+</div>
+</details>
+<details class="fold">
+<summary>Lattice echoes</summary>
+<div class="fold-body">
+<div class="tor-card">
+<h2>A lattice that hears the zeros</h2>
+<canvas id="lat" aria-label="The stretched lattice over the field of its interaction with the centre atom: a soft blob on the heat side, spreading rings on the wave side">
+</canvas>
+<div class="row"><label for="rot" class="stat">heat → wave</label><input id="rot" type="range" min="0" max="83" value="83"><span class="stat" id="rotv"></span><button id="listen" type="button">Listen again</button>
+</div>
+<div id="heard">
+</div>
+<canvas id="hear" aria-label="Time delay computed from the lattice sums, with gold ticks at half the heights of the zeta zeros">
+</canvas>
+</div><p>Section 1's point is also a crystal: τ fixes the shape of a lattice of atoms, one atom per unit of area. Give the atoms a Gaussian interaction exp(−πα·d²) and add up each atom's energy with all the others. Nothing else goes in: no zeta function and no list of zeros. Stretch the lattice far up the horn, to τ = 8i and 10i, so rows sit far apart and atoms sit close within each row. The summed energies then split into an incoming and an outgoing wave, their ratio is φ, and the curve below is computed from those sums alone, in your browser.</p><p>The slider turns the interaction from heat into a wave. At 0° the weight exp(−πα·d²) is a Boltzmann factor, the thermal side. The zeros are in that data in principle, but buried under a factor e^(−πr/2), about 10⁻¹⁸ by zero #11, which is below what double precision can hold. Turn α toward the imaginary axis and the same sum becomes a quantum phase: the kernel of free Schrödinger evolution, the one behind the optical Talbot effect. The suppression goes away and the zeros come through.</p><p class="note">What this is and isn't: a physical quantity (lattice energies over a range of interaction strengths) from which the zeros can be read, after a transform in the interaction strength. The zeros are not energy levels of the lattice, so this is not a Hilbert–Pólya system. Whether a real crystal, an ultracold-atom lattice or a photonic one could be measured precisely enough is untested. The mathematics is Riemann's 1859 theta-function argument, run on a two-dimensional lattice instead of a line.</p>
+</div>
+</details>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="loops" data-alias="loops pgt lson" aria-label="Loops">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Loops</h1><p>Trace the closed geodesics and compare their counts with primes.</p>
+</div>
+</div>
+<div class="scene-visual">
+<div class="tor-card">
+<h2>Loops are primes</h2>
+<canvas id="loops" aria-label="Closed loops on the space of tori, folded into the gold region">
+</canvas>
+<div class="row"><button id="lprev" type="button">◀</button><button id="lnext" type="button">next loop ▶</button><button id="lall" type="button" aria-pressed="false">first 40</button>
+</div>
+<div class="stat" id="lread">
+</div>
+</div>
+<details class="fold">
+<summary>Read this experiment</summary>
+<div class="fold-body"><p>Walk straight across the kaleidoscope and fold the path back into the gold region. Most paths wander forever, but some close up. The shortest closed loop runs at the golden-ratio slope, length 4·log φ ≈ 1.925. Each loop comes from a quadratic form ax² + bxy + cy², and the loops were found by counting those forms, with no zeta function involved.</p>
+</div>
+</details>
+<details class="fold">
+<summary>Prime counts</summary>
+<div class="fold-body">
+<div class="tor-card">
+<h2>Counted like primes</h2>
+<canvas id="pgt" aria-label="Number of closed loops up to each length against the prime-number-law prediction">
+</canvas>
+<div class="stat" id="pread">
+</div>
+</div><p>Primes up to x number about x / log x. Closed loops up to length L number about e^L / L: the same law, with e^L in place of x. The gold dots are actual counts of loops, 3,000 traces deep. The line is the prediction Li(e^L).</p>
+</div>
+</details>
+<details class="fold">
+<summary>Sound the loops</summary>
+<div class="fold-body">
+<div class="tor-card">
+<h2>What the loops play</h2>
+<canvas id="lson" aria-label="The spectrum heard from the closed loops, splitting exactly into soft bumps at the zeta zeros and sharp notes of the surface">
+</canvas>
+<div class="row seg"><span class="stat">resolution</span><button type="button" data-s="0.5" aria-pressed="false">0.5</button><button type="button" data-s="0.35" aria-pressed="true">0.35</button><button type="button" data-s="0.3" aria-pressed="false">0.3</button><span class="stat" id="lfit"></span>
+</div>
+<div class="stat"><span class="key" style="background:rgba(242,193,78,.55)"></span>Riemann zeros (soft bumps at γ/2) <span class="key" style="background:rgba(79,209,197,.55);margin-left:10px"></span>the surface's own notes <span class="key" style="background:#F3EFE6;height:2px;margin-left:10px"></span>heard from the loops</div>
+</div><p>Selberg's trace formula turns the list of closed loops into a spectrum, the same way Riemann's formula turns primes into zeros. The white line is computed in your browser from the lengths of about 600,000 closed loops (every one up to length 16) alone, plus smooth background terms. It splits, to within a ten-thousandth at this resolution, into two parts. The gold part is soft bumps at half the heights of the Riemann zeros: the leaky echoes from section 3. The teal part is sharp notes of the surface itself, as a drum; the lowest is at r ≈ 9.534. The note values are the published ones (Hejhal, Then). The near-perfect match is an independent check on them.</p><p class="note">Why this is close and not the answer: here the closed loops are the primes, and the surface's notes are genuine energy levels of a real operator, so for Selberg's version of zeta the Hilbert–Pólya picture holds. The Riemann zeros sit in the same spectrum, but only as broad echoes. And the surface's notes are spaced like random raindrops, while Riemann's zeros repel each other the way energy levels of a chaotic quantum system without time-reversal symmetry do. Berry and Keating's sketch of the missing system: chaotic, no time-reversal symmetry, and one closed loop of length log p for each prime p. Here the loop lengths are logs of units of quadratic fields, 2·log ε, not logs of primes.</p>
+</div>
+</details>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="knots" data-alias="knv klat" aria-label="Knots">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Knots</h1><p>Follow a torus shape along a closed path and inspect the knot it traces.</p>
+</div>
+</div>
+<div class="scene-visual">
+<div class="tor-card">
+<h2>Histories are knots</h2>
+<div class="kgrid">
+<canvas id="knv" aria-label="The space of all area-one lattices, drawn as the outside of a trefoil knot, with the closed loops of section 5 as knots around it">
+</canvas>
+<canvas id="klat" aria-label="The lattice of the selected history, squeezed by the flow and snapping back">
+</canvas>
+</div>
+<div class="row" id="kbtns">
+</div>
+<div class="row"><label for="kflow" class="stat">flow</label><input id="kflow" type="range" min="0" max="1000" value="0"><button id="kplay" type="button" aria-pressed="true">Play</button><button id="kall" type="button" aria-pressed="true">All knots</button>
+</div>
+<div class="stat" id="kstat">
+</div>
+</div>
+<details class="fold">
+<summary>Read this experiment</summary>
+<div class="fold-body"><p>Add one more direction to the space of shapes, which way the lattice is turned, and you get the space of every lattice of area 1. It is three-dimensional, and it is the outside of a <b>trefoil knot</b> (gold): the trefoil is where the lattice collapses, the cusp seen from here. Each closed loop of section 5, the surface's primes, lifts to a closed curve: a lattice squeezed along one direction and stretched along the other (right panel) until it becomes the same lattice again. Those curves are knots, and Ghys proved (2006) that they are exactly the knots of the Lorenz butterfly, and that the number of times each wraps the trefoil is the Rademacher function, an integer from the theory of modular forms.</p><p class="note">How it's drawn: each lattice gives the coefficients (g₂, g₃) of its Weierstrass equation; scaling them onto the unit sphere in ℂ² and projecting stereographically gives the picture, and g₂³ = 27g₃² is the trefoil. The check: for 12 of the first 14 loops, counting signed crossings with the trefoil gives exactly the Rademacher number (with the opposite orientation convention). The other two climb so far up the cusp that they pass within 10⁻⁵ of the trefoil and 6,000 points per curve can't separate them; their crossing counts here are unreliable, not counterexamples.</p>
+</div>
+</details>
+</div>
+</div>
+</section>
+</div>
+<div class="view-notes" data-notes-for="shapes">
+<details class="fold">
+<summary>See the torus it makes</summary>
+<div class="fold-body">
+<div class="tor-card">
+<canvas id="tor" aria-label="A torus whose drawn loops follow the chosen shape">
+</canvas>
+<div class="row">
         <button id="bS" title="τ → −1/τ">S · swap the loops</button>
         <button id="bT" title="τ → τ + 1">T · twist once</button>
         <button id="bWalk">Walk the space</button>
       </div>
-      <p>Gold loops go round one way, teal ones follow the other side of the lattice and show the twist Re τ. S swaps which loop is which and lands on the same torus. T twists once all the way round and also lands on the same torus. The 3D shape is a sketch: a flat torus cannot sit in 3D space without stretching.</p>
-    </div>
-
-    <div class="card wide">
-      <h2>3 · Waves down the horn</h2>
-      <canvas id="wave" aria-label="A wave travelling down the cusp and reflecting with a phase shift"></canvas>
-      <div class="row"><label for="er" class="stat">energy r</label><input id="er" type="range" min="25" max="3000" value="707"><span class="stat" id="rv"></span></div>
-      <div id="res"></div>
-      <canvas id="del" aria-label="Scattering time delay against energy, with dips at half the heights of the zeta zeros"></canvas>
-      <p>Far up the horn a wave is exactly y^(½+ir) coming in plus φ(½+ir)·y^(½−ir) going out, where φ(s) = √π Γ(s−½) ζ(2s−1) / (Γ(s) ζ(2s)). |φ| = 1, so nothing is lost: the only effect is a phase shift. Its rate of change, the time delay, dips sharply at r = γ/2 for every zero ½ + iγ of ζ. Gold ticks mark γ/2 for the first 24 zeros; the dips sit on them to within 0.01.</p>
-      <p class="note">Why the dips are all about the same depth: each zero ρ = β + iγ puts a pole of φ at distance (1−β)/2 to the left of the line and a zero at distance β/2 to the right, giving a dip of depth 2/(1−β) + 2/β. That is smallest, 8, exactly when β = ½. A zero off the critical line would make a deeper dip. Computed with mpmath (Pavlov–Faddeev 1972, Lax–Phillips 1976 for the scattering theory).</p>
-    </div>
-
-    <div class="card wide">
-      <h2>4 · A lattice that hears the zeros</h2>
-      <p>Section 1's point is also a crystal: τ fixes the shape of a lattice of atoms, one atom per unit of area. Give the atoms a Gaussian interaction exp(−πα·d²) and add up each atom's energy with all the others. Nothing else goes in: no zeta function and no list of zeros. Stretch the lattice far up the horn, to τ = 8i and 10i, so rows sit far apart and atoms sit close within each row. The summed energies then split into an incoming and an outgoing wave, their ratio is φ, and the curve below is computed from those sums alone, in your browser.</p>
-      <canvas id="lat" aria-label="The stretched lattice over the field of its interaction with the centre atom: a soft blob on the heat side, spreading rings on the wave side"></canvas>
-      <div class="row"><label for="rot" class="stat">heat → wave</label><input id="rot" type="range" min="0" max="83" value="83"><span class="stat" id="rotv"></span><button id="listen" type="button">Listen again</button></div>
-      <div id="heard"></div>
-      <canvas id="hear" aria-label="Time delay computed from the lattice sums, with gold ticks at half the heights of the zeta zeros"></canvas>
-      <p>The slider turns the interaction from heat into a wave. At 0° the weight exp(−πα·d²) is a Boltzmann factor, the thermal side. The zeros are in that data in principle, but buried under a factor e^(−πr/2), about 10⁻¹⁸ by zero #11, which is below what double precision can hold. Turn α toward the imaginary axis and the same sum becomes a quantum phase: the kernel of free Schrödinger evolution, the one behind the optical Talbot effect. The suppression goes away and the zeros come through.</p>
-      <p class="note">What this is and isn't: a physical quantity (lattice energies over a range of interaction strengths) from which the zeros can be read, after a transform in the interaction strength. The zeros are not energy levels of the lattice, so this is not a Hilbert–Pólya system. Whether a real crystal, an ultracold-atom lattice or a photonic one could be measured precisely enough is untested. The mathematics is Riemann's 1859 theta-function argument, run on a two-dimensional lattice instead of a line.</p>
-    </div>
-
-    <div class="card">
-      <h2>5 · Loops are primes</h2>
-      <canvas id="loops" aria-label="Closed loops on the space of tori, folded into the gold region"></canvas>
-      <div class="row"><button id="lprev" type="button">◀</button><button id="lnext" type="button">next loop ▶</button><button id="lall" type="button" aria-pressed="false">first 40</button></div>
-      <div class="stat" id="lread"></div>
-      <p>Walk straight across the kaleidoscope and fold the path back into the gold region. Most paths wander forever, but some close up. The shortest closed loop runs at the golden-ratio slope, length 4·log φ ≈ 1.925. Each loop comes from a quadratic form ax² + bxy + cy², and the loops were found by counting those forms, with no zeta function involved.</p>
-    </div>
-    <div class="card">
-      <h2>Counted like primes</h2>
-      <canvas id="pgt" aria-label="Number of closed loops up to each length against the prime-number-law prediction"></canvas>
-      <div class="stat" id="pread"></div>
-      <p>Primes up to x number about x / log x. Closed loops up to length L number about e^L / L: the same law, with e^L in place of x. The gold dots are actual counts of loops, 3,000 traces deep. The line is the prediction Li(e^L).</p>
-    </div>
-    <div class="card wide">
-      <h2>What the loops play</h2>
-      <canvas id="lson" aria-label="The spectrum heard from the closed loops, splitting exactly into soft bumps at the zeta zeros and sharp notes of the surface"></canvas>
-      <div class="row seg"><span class="stat">resolution</span><button type="button" data-s="0.5" aria-pressed="false">0.5</button><button type="button" data-s="0.35" aria-pressed="true">0.35</button><button type="button" data-s="0.3" aria-pressed="false">0.3</button><span class="stat" id="lfit"></span></div>
-      <div class="stat"><span class="key" style="background:rgba(242,193,78,.55)"></span>Riemann zeros (soft bumps at γ/2) <span class="key" style="background:rgba(79,209,197,.55);margin-left:10px"></span>the surface's own notes <span class="key" style="background:#F3EFE6;height:2px;margin-left:10px"></span>heard from the loops</div>
-      <p>Selberg's trace formula turns the list of closed loops into a spectrum, the same way Riemann's formula turns primes into zeros. The white line is computed in your browser from the lengths of about 600,000 closed loops (every one up to length 16) alone, plus smooth background terms. It splits, to within a ten-thousandth at this resolution, into two parts. The gold part is soft bumps at half the heights of the Riemann zeros: the leaky echoes from section 3. The teal part is sharp notes of the surface itself, as a drum; the lowest is at r ≈ 9.534. The note values are the published ones (Hejhal, Then). The near-perfect match is an independent check on them.</p>
-      <p class="note">Why this is close and not the answer: here the closed loops are the primes, and the surface's notes are genuine energy levels of a real operator, so for Selberg's version of zeta the Hilbert–Pólya picture holds. The Riemann zeros sit in the same spectrum, but only as broad echoes. And the surface's notes are spaced like random raindrops, while Riemann's zeros repel each other the way energy levels of a chaotic quantum system without time-reversal symmetry do. Berry and Keating's sketch of the missing system: chaotic, no time-reversal symmetry, and one closed loop of length log p for each prime p. Here the loop lengths are logs of units of quadratic fields, 2·log ε, not logs of primes.</p>
-    </div>
-    <div class="card wide">
-      <h2>6 · Histories are knots</h2>
-      <div class="kgrid"><canvas id="knv" aria-label="The space of all area-one lattices, drawn as the outside of a trefoil knot, with the closed loops of section 5 as knots around it"></canvas><canvas id="klat" aria-label="The lattice of the selected history, squeezed by the flow and snapping back"></canvas></div>
-      <div class="row" id="kbtns"></div>
-      <div class="row"><label for="kflow" class="stat">flow</label><input id="kflow" type="range" min="0" max="1000" value="0"><button id="kplay" type="button" aria-pressed="true">Play</button><button id="kall" type="button" aria-pressed="true">All knots</button></div>
-      <div class="stat" id="kstat"></div>
-      <p>Add one more direction to the space of shapes, which way the lattice is turned, and you get the space of every lattice of area 1. It is three-dimensional, and it is the outside of a <b>trefoil knot</b> (gold): the trefoil is where the lattice collapses, the cusp seen from here. Each closed loop of section 5, the surface's primes, lifts to a closed curve: a lattice squeezed along one direction and stretched along the other (right panel) until it becomes the same lattice again. Those curves are knots, and Ghys proved (2006) that they are exactly the knots of the Lorenz butterfly, and that the number of times each wraps the trefoil is the Rademacher function, an integer from the theory of modular forms.</p>
-      <p class="note">How it's drawn: each lattice gives the coefficients (g₂, g₃) of its Weierstrass equation; scaling them onto the unit sphere in ℂ² and projecting stereographically gives the picture, and g₂³ = 27g₃² is the trefoil. The check: for 12 of the first 14 loops, counting signed crossings with the trefoil gives exactly the Rademacher number (with the opposite orientation convention). The other two climb so far up the cusp that they pass within 10⁻⁵ of the trefoil and 6,000 points per curve can't separate them; their crossing counts here are unreliable, not counterexamples.</p>
-    </div>
-  </div>
+</div><p>Gold loops go round one way, teal ones follow the other side of the lattice and show the twist Re τ. S swaps which loop is which and lands on the same torus. T twists once all the way round and also lands on the same torus. The 3D shape is a sketch: a flat torus cannot sit in 3D space without stretching.</p>
 </div>
-
-
+</details>
+<details class="fold">
+<summary>Read the map</summary>
+<div class="fold-body"><p>Drag the point. The faint dots are the same torus seen from other tiles: every tile is a copy of the gold one. The tiles are images of the gold region under the modular group.</p>
+</div>
+</details>
+</div>
+</div>
+<footer class="page-footer"><a href="chords.html">Chord Space <span aria-hidden="true">↗</span></a><a id="toZeta" href="zeta.html">Critical Line <span aria-hidden="true">↗</span></a>
+</footer>
+</main>
 <div id="kz" hidden>
-  <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant"></canvas><canvas id="kzo" aria-hidden="true"></canvas>
-  <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span></div>
+  <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant">
+</canvas>
+<canvas id="kzo" aria-hidden="true">
+</canvas>
+  <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span>
+</div>
   <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom</div>
-  <div id="kzwhy" role="status"></div>
+  <div id="kzwhy" role="status">
+</div>
   <div id="kzatlasp" hidden><b>Where things live</b>
     <p><span class="t">ρ</span> hexagonal torus, j = 0 · Bitcoin and Ethereum signatures (secp256k1, y² = x³ + 7) · Ethereum consensus and Zcash (BLS12-381, y² = x³ + 4) · Ethereum precompiles (BN254, y² = x³ + 3) · graphene and every honeycomb or triangular crystal · vortex lattices in superconductors and spinning condensates · F-theory E₆ and E₈ at constant coupling (Dasgupta–Mukhi 1996) · the minimum of the Force energy.</p>
     <p><span class="t">i</span> square torus, j = 1728 · the curve y² = x³ + x · the square CuO₂ planes of cuprate superconductors · F-theory E₇ · the saddle of the Force energy.</p>
@@ -172,12 +285,24 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
     <p><span class="t">163</span> e<sup>π√163</sup> = 640320³ + 744 − 7.5×10⁻¹³ · 640320 drives the Chudnovsky formula for π.</p>
     <p><span class="t">1/φ</span> on the real line · where the golden loop ends; zoom in by φ⁴ = 6.854 and the picture repeats.</p>
     <p><span class="t">↑</span> up every cusp · j → ∞, tori stretch thin, curves pinch to a node · in type IIB string theory the coupling τ = C₀ + i/gₛ is a point of this map, weak coupling upward; where our universe sits is unknown.</p>
-    <p class="m">Why these points: a symmetric point is a critical point of every symmetric energy (physics settles there) and a shortcut for computation (cryptographers choose it), and the same shortcut helps attackers a little. ML-KEM’s lattices are the higher-dimensional cousins of this map.</p></div>
-  <div id="kzspec" hidden><canvas id="kzspc" aria-label="Spectrum of the space of tori at the current point: notes on the line, echoes of the Riemann zeros a quarter below it"></canvas><p id="kzspect"></p></div>
-  <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button></div>
+    <p class="m">Why these points: a symmetric point is a critical point of every symmetric energy (physics settles there) and a shortcut for computation (cryptographers choose it), and the same shortcut helps attackers a little. ML-KEM’s lattices are the higher-dimensional cousins of this map.</p>
+</div>
+  <div id="kzspec" hidden>
+<canvas id="kzspc" aria-label="Spectrum of the space of tori at the current point: notes on the line, echoes of the Riemann zeros a quarter below it">
+</canvas><p id="kzspect"></p>
+</div>
+  <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button>
+</div>
   <div id="kzbar">
-    <div id="kzread"></div>
-    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
+    <div id="kzread">
+</div>
+    <div id="kzbtns"><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button>
+<details class="scene-tools">
+<summary>View</summary>
+<div class="tool-pop"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button>
+</div>
+</details><button id="kzx" type="button">Exit ✕</button>
+</div>
   </div>
 </div>
 <script>if(location.hostname==="fibonacciai.github.io")document.getElementById("toZeta").href="zeta.html";</script>
@@ -200,7 +325,7 @@ var hp=document.getElementById("hp"),X0=-1.7,X1=1.7,Y1=2.7;
 var bound=(function(){var pts=[],k;for(k=0;k<=60;k++){pts.push(C(-0.5,Math.sqrt(3)/2+k*k*0.02));}var L=[pts.slice().reverse()];
   var arc=[];for(k=0;k<=60;k++){var a=TP/3-k*(TP/6)/60;arc.push(C(Math.cos(a),Math.sin(a)));}L.push(arc);
   var r=[];for(k=0;k<=60;k++)r.push(C(0.5,Math.sqrt(3)/2+k*k*0.02));L.push(r);return L;})();
-function drawHP(){var f=fit(hp),x=f.x,w=f.w,h=f.h;
+function drawHP(){if(!hp.clientWidth||!hp.clientHeight)return;var f=fit(hp),x=f.x,w=f.w,h=f.h;
   function sx(z){return (z.re-X0)/(X1-X0)*w;}function sy(z){return h-z.im/Y1*h;}
   x.clearRect(0,0,w,h);x.lineWidth=1;
   if(jOn){if(!jCache||jCache.w!==w||jCache.h!==h)jCache=buildJ(w,h);x.imageSmoothingEnabled=true;x.drawImage(jCache.c,0,0,w,h);}
@@ -261,7 +386,7 @@ var mOn=false,mb=document.getElementById("mb");mb.addEventListener("click",funct
 var jb=document.getElementById("jb");jb.addEventListener("click",function(){jOn=!jOn;jb.setAttribute("aria-pressed",String(jOn));document.getElementById("jNote").hidden=!jOn;draw();});
 /* ---------- 2. torus ---------- */
 var tor=document.getElementById("tor"),rotA=0.7;
-function drawTorus(){var f=fit(tor),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawTorus(){if(!tor.clientWidth||!tor.clientHeight)return;var f=fit(tor),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var z=tau,R=1,r=Math.max(0.18,Math.min(0.62,0.42/Math.sqrt(Math.max(0.15,z.im)))),tw=z.re;
   var ca=Math.cos(rotA),sa=Math.sin(rotA),el=0.55,ce=Math.cos(el),se=Math.sin(el),S=Math.min(w,h)*0.3;
   function P(th,ps){var X=(R+r*Math.cos(ps))*Math.cos(th),Y=(R+r*Math.cos(ps))*Math.sin(th),Z=r*Math.sin(ps);
@@ -295,7 +420,7 @@ var wave=document.getElementById("wave"),del=document.getElementById("del"),er=d
 var RS=DATA.r,DL=DATA.delay,PH=DATA.phase,GM=DATA.gammas;
 function at(r){var i=Math.max(0,Math.min(RS.length-2,Math.floor((r-RS[0])/0.02))),f=(r-RS[i])/0.02;return{d:DL[i]+(DL[i+1]-DL[i])*f,p:PH[i]+(((PH[i+1]-PH[i]+Math.PI*3)%TP)-Math.PI)*f};}
 var time=0;
-function drawWave(){var f=fit(wave),x=f.x,w=f.w,h=f.h,r=er.value/100,A=at(r),U0=0.0,U1=4.2;x.clearRect(0,0,w,h);
+function drawWave(){if(!wave.clientWidth||!wave.clientHeight)return;var f=fit(wave),x=f.x,w=f.w,h=f.h,r=er.value/100,A=at(r),U0=0.0,U1=4.2;x.clearRect(0,0,w,h);
   x.fillStyle="rgba(242,193,78,.12)";x.fillRect(0,0,w*0.08,h);x.fillStyle="rgba(243,239,230,.55)";x.font="11px JetBrains Mono, monospace";
   x.fillText("surface",6,14);x.textAlign="right";x.fillText("up the horn → (log Im τ)",w-8,14);x.textAlign="left";
   var om=0.25+r*r;function yv(u,which){var a=r*u,inc=[Math.cos(a+om*time*0.02),Math.sin(a+om*time*0.02)],out=[Math.cos(-a+A.p+om*time*0.02),Math.sin(-a+A.p+om*time*0.02)];
@@ -304,7 +429,7 @@ function drawWave(){var f=fit(wave),x=f.x,w=f.w,h=f.h,r=er.value/100,A=at(r),U0=
   for(var k=0;k<3;k++){x.strokeStyle=cols[k];x.lineWidth=lw[k];x.beginPath();for(var i=0;i<=400;i++){var u=U0+(U1-U0)*i/400,X=w*0.08+(w*0.92)*i/400,Y=h/2-yv(u,k)*h*(k===2?0.2:0.12);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);}x.stroke();}
   x.fillStyle="rgba(79,209,197,.9)";x.fillText("incoming",w*0.1,h-22);x.fillStyle="rgba(240,122,138,.9)";x.fillText("outgoing, shifted by arg φ = "+A.p.toFixed(2),w*0.1+80,h-22);
   x.fillStyle="#F2C14E";x.fillText("sum (the wave in the cusp)",w*0.1,h-8);}
-function drawDelay(){var f=fit(del),x=f.x,w=f.w,h=f.h,r=er.value/100;x.clearRect(0,0,w,h);
+function drawDelay(){if(!del.clientWidth||!del.clientHeight)return;var f=fit(del),x=f.x,w=f.w,h=f.h,r=er.value/100;x.clearRect(0,0,w,h);
   var r0=RS[0],r1=RS[RS.length-1],ymin=-11,ymax=1,pad=26;function px(v){return pad+(v-r0)/(r1-r0)*(w-pad-8);}function py(v){return 10+(ymax-v)/(ymax-ymin)*(h-34);}
   x.strokeStyle="rgba(243,239,230,.15)";x.lineWidth=1;x.beginPath();x.moveTo(pad,py(0));x.lineTo(w-8,py(0));x.stroke();
   x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";[0,-4,-8].forEach(function(v){x.fillText(String(v),pad-4,py(v)+3);});
@@ -396,7 +521,7 @@ function score(){var d=res.d,rs=res.rs,dips=[];for(var i=1;i<d.length-1;i++)if(d
   for(j=0;j<dips.length;j++){var b2=1e9;for(k=0;k<G2.length;k++)b2=Math.min(b2,Math.abs(dips[j]-G2[k]));if(b2>0.05)fals++;}
   res.hit=hit;res.fals=fals;
   document.getElementById("heard").textContent="Heard "+hit+" of 11 zeros"+(hit?" (each within "+Math.max(worst,0.01).toFixed(2)+" of γ/2)":"")+(fals?" · "+fals+" false dip"+(fals>1?"s":""):"")+" · from lattice sums only";}
-function drawHear(){var f=fit(hear),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawHear(){if(!hear.clientWidth||!hear.clientHeight)return;var f=fit(hear),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var ymin=-11,ymax=2,pad=26;function px(v){return pad+(v-R0)/(R1-R0)*(w-pad-8);}function py(v){return 22+(ymax-v)/(ymax-ymin)*(h-46);}
   x.strokeStyle="rgba(243,239,230,.15)";x.lineWidth=1;x.beginPath();x.moveTo(pad,py(0));x.lineTo(w-8,py(0));x.stroke();
   x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";[0,-4,-8].forEach(function(v){x.fillText(String(v),pad-4,py(v)+3);});
@@ -405,7 +530,7 @@ function drawHear(){var f=fit(hear),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   if(res&&res.d.length>1){x.save();x.beginPath();x.rect(pad,20,w-pad-8,h-44);x.clip();x.strokeStyle="#4FD1C5";x.lineWidth=1.5;x.beginPath();
     for(var i=0;i<res.d.length;i++){var X=px(res.rs[i]),Yv=py(Math.max(ymin-1,Math.min(ymax+1,res.d[i])));if(i)x.lineTo(X,Yv);else x.moveTo(X,Yv);}x.stroke();x.restore();}
   var lb=w<560?"delay from lattice sums":"delay from lattice sums · gold = γ/2 of true zeros";x.textAlign="right";var lw=x.measureText(lb).width;x.fillStyle="rgba(4,6,11,.85)";x.fillRect(w-16-lw,4,lw+10,15);x.fillStyle="rgba(243,239,230,.75)";x.fillText(lb,w-11,15);x.textAlign="left";}
-function drawLat(){var f=fit(lat),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawLat(){if(!lat.clientWidth||!lat.clientHeight)return;var f=fit(lat),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var theta=rot.value*Math.PI/180,c=Math.cos(theta),sn=Math.sin(theta),y=Y[0],sy=Math.sqrt(y),scale=Math.min(w/(w<560?6:9),(h-22)/(2*sy+0.9));
   document.getElementById("rotv").textContent=rot.value+"° · α = e^(i·"+rot.value+"°)";
   var cx=w/2,cy=h/2,M=Math.ceil(h/2/(sy*scale))+1,Nn=Math.ceil(w/2/(scale/sy))+1;
@@ -438,7 +563,7 @@ function red(re,im){for(var i=0;i<200;i++){var n=Math.round(re);re-=n;var m=re*r
 var lc=document.getElementById("loops"),cur=0,showAll=false,F=GEO.forms;
 function loopPts(f){var a=f[3],b=f[4],c=f[5],d=f[2],sd=Math.sqrt(d),r1=(-b+sd)/(2*a),r2=(-b-sd)/(2*a),cx=(r1+r2)/2,R=Math.abs(r1-r2)/2,L=f[0],pts=[],N=Math.max(400,Math.round(L*260));
   for(var k=0;k<=N;k++){var sv=-L/2+L*k/N,th=2*Math.atan(Math.exp(sv)),z=red(cx+R*Math.cos(th),R*Math.sin(th));pts.push(z);}return pts;}
-function drawLoops(){var f=fit(lc),x=f.x,w=f.w,h=f.h,X0=-0.6,X1=0.6,Y0=0.8,Y1=Y0+(X1-X0)*h/w;x.clearRect(0,0,w,h);
+function drawLoops(){if(!lc.clientWidth||!lc.clientHeight)return;var f=fit(lc),x=f.x,w=f.w,h=f.h,X0=-0.6,X1=0.6,Y0=0.8,Y1=Y0+(X1-X0)*h/w;x.clearRect(0,0,w,h);
   function sx(v){return (v-X0)/(X1-X0)*w;}function sy(v){return h-(v-Y0)/(Y1-Y0)*h;}
   x.fillStyle="rgba(242,193,78,.07)";x.strokeStyle="rgba(242,193,78,.8)";x.lineWidth=1.2;x.beginPath();x.moveTo(sx(-0.5),sy(Y1+1));x.lineTo(sx(-0.5),sy(Math.sqrt(3)/2));
   for(var k=0;k<=60;k++){var an=2*Math.PI/3-k*(Math.PI/3)/60;x.lineTo(sx(Math.cos(an)),sy(Math.sin(an)));}x.lineTo(sx(0.5),sy(Y1+1));x.closePath();x.fill();x.stroke();
@@ -452,7 +577,7 @@ document.getElementById("lprev").addEventListener("click",function(){cur=(cur-1+
 var la=document.getElementById("lall");la.addEventListener("click",function(){showAll=!showAll;la.setAttribute("aria-pressed",String(showAll));drawLoops();});
 /* ---- prime geodesic count ---- */
 var pc=document.getElementById("pgt");
-function drawCount(){var f=fit(pc),x=f.x,w=f.w,h=f.h,C=GEO.count,pad=34;x.clearRect(0,0,w,h);
+function drawCount(){if(!pc.clientWidth||!pc.clientHeight)return;var f=fit(pc),x=f.x,w=f.w,h=f.h,C=GEO.count,pad=34;x.clearRect(0,0,w,h);
   var L0=2,L1=16,V1=Math.log10(C[C.length-1][2])+0.2;function px(L){return pad+(L-L0)/(L1-L0)*(w-pad-10);}function py(v){return 10+(V1-Math.log10(Math.max(v,1)))/V1*(h-34);}
   x.strokeStyle="rgba(243,239,230,.1)";x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";
   for(var e=0;e<=Math.floor(V1);e+=1){x.beginPath();x.moveTo(pad,py(Math.pow(10,e)));x.lineTo(w-10,py(Math.pow(10,e)));x.stroke();x.fillText(e===0?"1":"10"+String.fromCharCode([8304,185,178,179,8308,8309,8310,8311][e]),pad-4,py(Math.pow(10,e))+3);}
@@ -466,7 +591,7 @@ var sc=document.getElementById("lson"),T=GEO.t,W=GEO.W,ELL=T.map(function(t){ret
 function heard(r0,sig){var g0=sig/Math.sqrt(2*Math.PI)*2,s=0;for(var i=0;i<T.length;i++){var l=ELL[i];s+=W[i]*g0*Math.exp(-sig*sig*l*l/2)*Math.cos(r0*l)/DEN[i];}return s;}
 var cache={};
 function curve(){if(cache[SIG])return cache[SIG];var sg=+SIG,D=GEO.sig[SIG],out=[];for(var i=0;i<GEO.r0.length;i++)out.push(heard(GEO.r0[i],sg)+D.smooth[i]);cache[SIG]=out;return out;}
-function drawSon(){var f=fit(sc),x=f.x,w=f.w,h=f.h,R=GEO.r0,D=GEO.sig[SIG],H=curve(),pad=26,ymax=2.4;x.clearRect(0,0,w,h);
+function drawSon(){if(!sc.clientWidth||!sc.clientHeight)return;var f=fit(sc),x=f.x,w=f.w,h=f.h,R=GEO.r0,D=GEO.sig[SIG],H=curve(),pad=26,ymax=2.4;x.clearRect(0,0,w,h);
   function px(r){return pad+(r-R[0])/(R[R.length-1]-R[0])*(w-pad-8);}function py(v){return 12+(ymax-v)/ymax*(h-40);}
   x.fillStyle="rgba(242,193,78,.45)";x.beginPath();x.moveTo(px(R[0]),py(0));for(var i=0;i<R.length;i++)x.lineTo(px(R[i]),py(D.zeta[i]));x.lineTo(px(R[R.length-1]),py(0));x.closePath();x.fill();
   x.fillStyle="rgba(79,209,197,.5)";x.beginPath();x.moveTo(px(R[0]),py(D.zeta[0]));for(i=0;i<R.length;i++)x.lineTo(px(R[i]),py(D.zeta[i]+D.maass[i]));for(i=R.length-1;i>=0;i--)x.lineTo(px(R[i]),py(D.zeta[i]));x.closePath();x.fill();
@@ -645,6 +770,7 @@ document.getElementById('probe-hex').onclick=()=>chooseEnergyCenter(false);
 document.getElementById('probe-square').onclick=()=>chooseEnergyCenter(true);
 document.getElementById('probe-step').oninput=drawEnergyProfile;
 document.getElementById('probe-place').onclick=()=>{
+  if(window.AtlasViews){history.pushState(null,'','#hp');window.AtlasViews.show('shapes');}
   window.__tori.setTau(probeCenter[0]+Number(document.getElementById('probe-step').value),probeCenter[1]);
   document.getElementById('hp').scrollIntoView({block:'center'});
 };
@@ -854,7 +980,7 @@ function rot(p){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math
 function P(p,w,h){var r=rot(p),d=3.2,s=Math.min(w,h)*0.42*d/(d+r[2]);return [w/2+r[0]*s,h/2-r[1]*s,r[2]];}
 function curve(x,pts,col,lw,w,h,alpha){var prev=null;for(var i=0;i<=pts.length;i++){var q=P(pts[i%pts.length],w,h);
   if(prev&&Math.hypot(q[0]-prev[0],q[1]-prev[1])<w*0.4){var depth=0.55+0.45*(1-(prev[2]+q[2]+2)/4);x.strokeStyle=col;x.globalAlpha=alpha*Math.max(0.2,Math.min(1,depth));x.lineWidth=lw*(0.7+0.6*depth);x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke();}prev=q;}x.globalAlpha=1;}
-function draw(){var f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);x.lineCap="round";
+function draw(){if(!cv.clientWidth||!cv.clientHeight)return;var f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);x.lineCap="round";
   x.shadowColor="rgba(242,193,78,.6)";x.shadowBlur=10;curve(x,KD.trefoil,"#F2C14E",4.6,w,h,0.95);x.shadowBlur=0;
   KD.knots.forEach(function(k,i){if(i===sel||(!all))return;curve(x,k.pts,PAL[i%PAL.length],1.1,w,h,0.4);});curve(x,KD.knots[sel].pts,"#FFF4D6",2.6,w,h,1);
   var k=KD.knots[sel],idx=((Math.floor(flow*k.pts.length)%k.pts.length)+k.pts.length)%k.pts.length,b=P(k.pts[idx],w,h);x.fillStyle="#FFF4D6";x.beginPath();x.arc(b[0],b[1],6,0,7);x.fill();x.strokeStyle="#08090c";x.lineWidth=2;x.stroke();
@@ -862,7 +988,7 @@ function draw(){var f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);x.lineCap="
   drawLat(k);
   var psi=k.rademacher,wd=k.winding,ok=(wd!==undefined&&psi!==null&&Math.round(wd)===Math.round(psi));
   document.getElementById("kstat").innerHTML="history of length <b>"+k.L.toFixed(4)+"</b> (trace "+k.t+", matrix ["+k.A[0]+" "+k.A[1]+"; "+k.A[2]+" "+k.A[3]+"]) · wraps the trefoil <b>"+(psi>0?"+":"")+Math.round(psi)+"</b> times (Rademacher) · winding of the discriminant along it "+(ok?"<b>agrees</b>":"disagrees");}
-function drawLat(k){var f=fit(lc),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var m=k.lat[((Math.floor(flow*k.lat.length)%k.lat.length)+k.lat.length)%k.lat.length];
+function drawLat(k){if(!lc.clientWidth||!lc.clientHeight)return;var f=fit(lc),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var m=k.lat[((Math.floor(flow*k.lat.length)%k.lat.length)+k.lat.length)%k.lat.length];
   var a=[m[0],m[2]],b=[m[1],m[3]],S=w/7,cx=w/2,cy=h/2;x.fillStyle="#F3EFE6";
   for(var i=-12;i<=12;i++)for(var j=-12;j<=12;j++){var X=cx+(i*a[0]+j*b[0])*S,Y=cy-(i*a[1]+j*b[1])*S;if(X<-4||X>w+4||Y<-4||Y>h+4)continue;x.beginPath();x.arc(X,Y,(i===0&&j===0)?4:2.4,0,7);x.fill();}
   x.strokeStyle="rgba(242,193,78,.85)";x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+a[0]*S,cy-a[1]*S);x.lineTo(cx+(a[0]+b[0])*S,cy-(a[1]+b[1])*S);x.lineTo(cx+b[0]*S,cy-b[1]*S);x.closePath();x.stroke();
@@ -881,4 +1007,5 @@ window.addEventListener("resize",draw);draw();requestAnimationFrame(frame);
 window.__knots={state:function(){return {n:KD.knots.length,sel:sel};},sel:function(i){kb.children[i].click();}};
 })();
 </script>
+</body>
 </html>

@@ -1,9 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en" class="atlas-page page-portraits">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portraits of the Zeros</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one fullscreen picture of the upper half-plane; a findings card top-left and a time strip along the bottom. */
 :root{
@@ -60,28 +59,40 @@ h1{letter-spacing:-.01em}
 .frame-table button{padding:5px 8px}
 .load{pointer-events:none}
 #data-choice{display:block;margin:10px 0;padding:8px;background:var(--panel,#161822);color:var(--ink);pointer-events:auto}
-</style>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html" aria-current="page">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
 
-<canvas id="cv" aria-label="The resonance state of a Riemann zero drawn over the upper half-plane; colour is phase, brightness is size"></canvas>
-<canvas id="ov" aria-hidden="true"></canvas>
-<div class="load" id="load" role="status"><div><span id="data-status">Loading 201 portraits…</span><label id="data-choice" hidden>Open portraits.json <input id="data-file" type="file" accept=".json,application/json"></label></div></div>
-
-<section class="card">
-  <h1>Portraits of the <i>Zeros</i></h1>
-  <div class="read" id="read"></div>
-  <p id="say"></p>
-  <div class="frame-tools">
+<canvas id="cv" aria-label="The resonance state of a Riemann zero drawn over the upper half-plane; colour is phase, brightness is size">
+</canvas>
+<canvas id="ov" aria-hidden="true">
+</canvas>
+<div class="load" id="load" role="status">
+<div><span id="data-status">Loading 201 portraits…</span><label id="data-choice" hidden>Open portraits.json <input id="data-file" type="file" accept=".json,application/json"></label>
+</div>
+</div>
+<section class="card scene-title">
+<h1>Portraits of the <i>Zeros</i>
+</h1>
+<div class="read" id="read">
+</div>
+<div class="frame-tools">
     <label>Reference zero <select id="zero-choice" disabled aria-label="Choose a reference zero"></select></label>
     <a id="critical-zero" href="zeta.html?zero=1">Open #1 on the Critical Line</a>
   </div>
-  <details id="frame-comparison">
-    <summary>Compare the bracketing frames</summary>
-    <p>The two buttons show the saved frames just below and above the reference half-height. Counts include detected whirlpools through y = 3 in the starting tile. The wave ratio is |incoming| / |outgoing|.</p>
-    <table class="frame-table"><thead><tr><th scope="col">Frame t</th><th scope="col">Whirlpools</th><th scope="col">Wave ratio</th></tr></thead>
-      <tbody><tr><td><button type="button" id="frame-before" disabled></button></td><td id="before-count"></td><td id="before-wave"></td></tr>
-      <tr><td><button type="button" id="frame-after" disabled></button></td><td id="after-count"></td><td id="after-wave"></td></tr></tbody></table>
-  </details>
-  <details>
+<details class="scene-information">
+<summary>Portrait details</summary>
+<details class="field-notes">
+<summary>How to read the field</summary>
+<div class="fold-body"><p id="say"></p>
+<details>
     <summary>What we measured</summary>
     <ul>
       <li><b>Whirlpools</b> are points where the portrait vanishes and every colour meets. In the stored frames around zero #6, the count through y = 3 rises from 18 at t = 18.7 to 20 at t = 18.8, then returns to 18 at t = 18.9.</li>
@@ -89,7 +100,7 @@ h1{letter-spacing:-.01em}
       <li><b>Edges:</b> whirlpools are born and die in opposite pairs, mostly on the mirror lines, where symmetry forces it. When they do so is not tied to the zeros (p = 0.25).</li>
     </ul>
   </details>
-  <details>
+<details>
     <summary>Where things live</summary>
     <ul>
       <li><b>ρ</b> (hexagonal torus, j = 0): Bitcoin and Ethereum’s curve secp256k1, Ethereum’s BLS12-381 and BN254, graphene, triangular vortex lattices, F-theory E₆ and E₈.</li>
@@ -97,7 +108,7 @@ h1{letter-spacing:-.01em}
       <li>Every portrait is built on the same map, so these points sit in every frame. The full atlas is in Space of Tori → Immerse → Atlas.</li>
     </ul>
   </details>
-  <details>
+<details>
     <summary>What this is</summary>
     <ul>
       <li>Each Riemann zero ρ = ½ + iγ has a shape on the space of tori: the completed Eisenstein series E*(z, s) at s = ρ/2. It is the shape behind the echo in the Space of Tori’s Notes &amp; echoes panel.</li>
@@ -106,24 +117,40 @@ h1{letter-spacing:-.01em}
       <li>Computed from the Fourier expansion with K-Bessel functions; checked against z → −1/z and z → z + 1 to 12 digits.</li>
     </ul>
   </details>
-  <p><a href="research/index.html">Collection guide and research</a></p>
-</section>
-
-<div class="strip">
-  <div class="row">
-    <button id="prev" type="button">‹ zero</button>
-    <button id="play" type="button" aria-pressed="false">Play</button>
-    <button id="next" type="button">zero ›</button>
-    <button id="marks" type="button" aria-pressed="true">Whirlpools</button>
-    <button id="home" type="button">Reset view</button>
-  </div>
-  <div class="row">
-    <div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t"></div>
-  </div>
-  <div class="legend">drag to move · scroll or pinch to zoom · gold ticks mark the half-heights of zeta zeros</div>
 </div>
-
-<script id="portrait-data" type="application/json"></script>
+</details>
+<details id="frame-comparison">
+    <summary>Compare the bracketing frames</summary>
+    <p>The two buttons show the saved frames just below and above the reference half-height. Counts include detected whirlpools through y = 3 in the starting tile. The wave ratio is |incoming| / |outgoing|.</p>
+    <table class="frame-table">
+<thead>
+<tr><th scope="col">Frame t</th><th scope="col">Whirlpools</th><th scope="col">Wave ratio</th>
+</tr>
+</thead>
+      <tbody>
+<tr><td><button type="button" id="frame-before" disabled></button></td><td id="before-count"></td><td id="before-wave"></td>
+</tr>
+      <tr><td><button type="button" id="frame-after" disabled></button></td><td id="after-count"></td><td id="after-wave"></td>
+</tr>
+</tbody>
+</table>
+  </details>
+</details>
+</section>
+<div class="strip scene-dock">
+<div class="row"><button id="prev" type="button">‹ zero</button><button id="play" type="button" aria-pressed="false">Play</button><button id="next" type="button">zero ›</button>
+<details class="scene-tools ">
+<summary>View</summary>
+<div class="tool-pop"><button id="marks" type="button" aria-pressed="true">Whirlpools</button><button id="home" type="button">Reset view</button>
+<div class="legend">drag to move · scroll or pinch to zoom · gold ticks mark the half-heights of zeta zeros</div>
+</div>
+</details>
+</div>
+<div class="row">
+    <div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t">
+</div>
+  </div>
+</div><script id="portrait-data" type="application/json"></script>
 <script>
 (function(){
 "use strict";
@@ -259,4 +286,5 @@ else if(location.protocol==="file:"){offerDataFile();}
 else{fetch("portraits.json").then(function(r){if(!r.ok)throw new Error("Dataset unavailable");return r.json();}).then(usePortraits).catch(offerDataFile);}
 })();
 </script>
+</body>
 </html>

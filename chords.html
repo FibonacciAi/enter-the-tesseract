@@ -1,9 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en" class="atlas-page page-chords">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chord Space</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: title, then three panels (chord triangle, pitch clock, the matched triangles), then findings and links. */
 :root{--bg:#07080d;--panel:#0d0f17;--ink:#eeedf4;--ink2:#bcbac9;--mute:#807e96;--edge:rgba(222,214,255,.13);
@@ -66,55 +65,102 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .lab-notes summary{cursor:pointer;color:var(--gold)}
 .lab-notes details p{padding-top:8px}
 @media(max-width:640px){.lab-notes,.lab-maps{grid-template-columns:minmax(0,1fr)}.lab-controls{row-gap:10px}}
-</style>
-<main>
-  <h1>Chord space is the <span>flat sibling</span> of the space of tori</h1>
-  <p class="lede">Record a three-note chord by its three gaps around the octave and every possible chord shape fills one triangle. Fold that triangle by its symmetries and you get a kaleidoscope with corners of 60°, 90° and 30°. The map of all tori has corners of 60°, 90° and 0°. Same still points, one corner pushed to infinity.</p>
-  <div class="row"><a class="lab-jump" href="research/index.html">Collection</a><a class="lab-jump" href="#landscape-lab">Explore the roughness map ↓</a></div>
-  <div class="grid">
-    <figure>
-      <canvas id="tri" aria-label="Triangle of all three-note chord shapes, with the augmented triad at the centre and the major and minor triads around it"></canvas>
-      <div class="row"><span class="now" id="picked">Tap a dot to hear that chord</span></div>
-      <figcaption><b>Every chord shape.</b> A dot is a chord, placed by its three gaps (semitones between neighbouring notes, wrapping round the octave). The centre is the <b>augmented triad</b>, evenly spaced, unchanged by a third-turn. The six pink dots around it are the <b>major and minor triads</b>, each one semitone away. Edges are chords with a doubled note (mirrors); corners are unisons. The shaded sliver is one tile of the kaleidoscope.</figcaption>
-    </figure>
-    <figure>
-      <canvas id="clock" aria-label="Pitch clock showing the current chord orbiting the augmented triad"></canvas>
-      <div class="row"><button id="play" type="button" aria-pressed="false">Play the hexatonic cycle</button><span class="now" id="step">C major</span></div>
-      <figcaption><b>Orbiting the still point.</b> C major → C minor → A♭ major → A♭ minor → E major → E minor → back. Each step moves one note by one semitone, and every chord stays one semitone from an evenly spaced augmented triad (gold), so the cycle circles the still point. In the torus Force view, nearby lattices flow inward toward ρ.</figcaption>
-    </figure>
-  </div>
-  <figure>
-    <canvas id="space" aria-label="Chord space in 3D (triads as a twisted prism) or 4D (seventh chords in a tetrahedron, with transposition as the fourth axis)"></canvas>
-    <div class="row"><button id="m3" type="button" aria-pressed="true">3D · triads</button><button id="m4" type="button" aria-pressed="false">4D · sevenths</button>
-      <label class="now" for="lev" id="levl" hidden>4th axis</label><input id="lev" type="range" min="0" max="300" value="0" hidden style="flex:1 1 160px;accent-color:#f2c14e"><button id="spin" type="button" aria-pressed="true">Turn</button><span class="now" id="picked3">drag to rotate · tap a dot to hear it</span></div>
-    <figcaption id="cap3"></figcaption>
-  </figure>
-  <figure>
-    <canvas id="pair" aria-label="The chord kaleidoscope triangle and the modular triangle side by side with matching corners"></canvas>
-    <figcaption><b>Corner for corner.</b> Left: the chord kaleidoscope (2, 3, 6), a flat triangle. Right: the space of tori (2, 3, ∞), a hyperbolic one. The 60° corners are the threefold still points: the augmented triad and ρ (graphene, Bitcoin’s curve). The 90° corners are twofold: the doubled tritone and the square torus i. The unison corner (30°) becomes the cusp (0°).</figcaption>
-  </figure>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html" aria-current="page">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
+<main class="atlas-main" id="main">
+<div class="workbench" data-default-view="voices">
+<nav class="view-rail" aria-label="Views"><a href="#space" data-view-link="voices">3D / 4D</a><a href="#tri" data-view-link="shape">Triangle</a><a href="#clock" data-view-link="cycle">Cycle</a><a href="#landscape-lab" data-view-link="roughness">Roughness</a>
+</nav>
+<div class="view-deck">
+<section class="instrument-view" data-view="voices" data-alias="space cap3" aria-label="Voices">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Chord Space</h1><p>Turn the prism. Tap a chord to hear where it sits among the 220 three-note combinations.</p>
+</div>
+</div>
+<div class="scene-visual">
+<figure class="instrument-figure">
+<canvas tabindex="0" id="space" aria-label="Chord space in 3D (triads as a twisted prism, drag or use arrow keys to rotate) or 4D (seventh chords in a tetrahedron, with transposition as the fourth axis)">
+</canvas>
+<div class="row"><button id="m3" type="button" aria-pressed="true">3D · triads</button><button id="m4" type="button" aria-pressed="false">4D · sevenths</button>
+      <label class="now" for="lev" id="levl" hidden>4th axis</label><input id="lev" type="range" min="0" max="300" value="0" hidden style="flex:1 1 160px;accent-color:#f2c14e"><button id="spin" type="button" aria-pressed="true">Turn</button><span class="now" id="picked3">drag to rotate · tap a dot to hear it</span>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="shape" data-alias="tri picked" aria-label="Shape">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Chord Space</h1><p>Choose any three notes around the octave. Their gaps locate one point inside the triangle.</p>
+</div>
+</div>
+<div class="scene-visual">
+<figure class="instrument-figure">
+<canvas id="tri" aria-label="Triangle of all three-note chord shapes, with the augmented triad at the centre and the major and minor triads around it">
+</canvas>
+<div class="row"><span class="now" id="picked">Tap a dot to hear that chord</span>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="cycle" data-alias="clock play" aria-label="Cycle">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Chord Space</h1><p>Follow six major and minor chords. Each step moves a single voice by one semitone.</p>
+</div>
+</div>
+<div class="scene-visual">
+<figure class="instrument-figure">
+<canvas id="clock" aria-label="Pitch clock showing the current chord orbiting the augmented triad">
+</canvas>
+<div class="row"><button id="play" type="button" aria-pressed="false">Play the hexatonic cycle</button><span class="now" id="step">C major</span>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="roughness" data-alias="landscape-lab terrain terrain-mean" aria-label="Roughness">
 <section id="landscape-lab" aria-labelledby="lab-heading">
-  <h2 id="lab-heading">Where does the chord sound smooth?</h2>
-  <p>Each point is a three-note chord. The color predicts how strongly its harmonics beat against one another. Both maps show the same chords on the same color scale.</p>
+  <h2 id="lab-heading">Roughness</h2>
+  <p>Tap a point to compare a fixed bass with the mean over all three voicings.</p>
   <div class="row lab-controls">
     <label>Model <span class="lab-choice"><select id="roughness-model"><option value="source">Original · Sethares</option><option value="hk">Hutchinson–Knopoff</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
     <label>Bass <span class="lab-choice"><select id="register"><option value="130.815">C3</option><option selected value="261.63">C4 · middle C</option><option value="523.26">C5</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
     <label>View <span class="lab-choice"><select id="extent"><option value="ring">Around augmented</option><option value="center">Central close-up</option><option value="micro">Within 0.08 semitone</option><option value="full">Whole chord triangle</option></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
   </div>
-  <div class="lab-maps">
-    <figure>
+  <div class="phone-map-choice" role="group" aria-label="Map shown"><button type="button" data-map-pick="fixed" aria-pressed="true">Fixed bass</button><button type="button" data-map-pick="mean" aria-pressed="false">Averaged bass</button>
+</div>
+<div class="lab-maps">
+    <figure data-map-kind="fixed">
       <h3>Fixed bass</h3>
-      <canvas id="terrain" width="193" height="193" aria-label="Roughness with a fixed bass. Select a point here or use the chord selector below."></canvas>
-      <figcaption>Keep the bottom note fixed. Near C–E–G♯ at middle C, one tuning change increases roughness and another decreases it.</figcaption>
+      <canvas id="terrain" width="193" height="193" aria-label="Roughness with a fixed bass. Select a point here or use the chord selector below.">
+</canvas>
+      <figcaption>Keep the bottom note at the selected pitch.</figcaption>
     </figure>
-    <figure>
+    <figure data-map-kind="mean">
       <h3>Three voicings averaged</h3>
-      <canvas id="terrain-mean" width="193" height="193" aria-label="Mean roughness after cycling the three octave gaps and returning the bass to the selected pitch."></canvas>
-      <figcaption>Take turns putting each note at the bottom, returning the bass to the same pitch each time. The mean score repeats every third of a turn.</figcaption>
+      <canvas id="terrain-mean" width="193" height="193" aria-label="Mean roughness after cycling the three octave gaps and returning the bass to the selected pitch.">
+</canvas>
+      <figcaption>Cycle which note is lowest and average the three scores.</figcaption>
     </figure>
   </div>
-  <div class="lab-scale"><span id="scale-low"></span><span class="lab-gradient" aria-hidden="true"></span><span id="scale-high"></span></div>
-  <output id="center-shape" aria-live="polite"></output>
+  <div class="lab-scale"><span id="scale-low"></span><span class="lab-gradient" aria-hidden="true"></span><span id="scale-high"></span>
+</div>
+  <output id="center-shape" aria-live="polite">
+</output>
   <p class="lab-key"><b>+</b> Augmented <b>○</b> Just major and minor <b class="lab-coral">▼</b> Stacked just thirds</p>
   <div class="row lab-controls">
     <label>Chord <span class="lab-choice"><select id="landmark"></select><span class="lab-choice-text" aria-hidden="true"></span></span></label>
@@ -123,10 +169,33 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     <button id="audition-three" type="button">Hear all three in turn</button>
     <button id="silence" type="button" disabled>Stop</button>
   </div>
-  <output id="reading" aria-live="polite"></output>
+  <output id="reading" aria-live="polite">
+</output>
   <span id="sound-status" role="status"></span>
   <p class="lab-how">Tap either map or use its arrow keys. To hear the effect of bass order, select Just major and try Next inversion. Sound uses six harmonics per note.</p>
-  <div class="lab-notes">
+  </section>
+</section>
+</div>
+</div>
+<section class="instrument-notes">
+<details class="fold">
+<summary>How the views fit together</summary>
+<div class="fold-body">
+<div id="cap3">
+</div>
+<div><b>Every chord shape.</b> A dot is a chord, placed by its three gaps (semitones between neighbouring notes, wrapping round the octave). The centre is the <b>augmented triad</b>, evenly spaced, unchanged by a third-turn. The six pink dots around it are the <b>major and minor triads</b>, each one semitone away. Edges are chords with a doubled note (mirrors); corners are unisons. The shaded sliver is one tile of the kaleidoscope.</div>
+<div><b>Orbiting the still point.</b> C major → C minor → A♭ major → A♭ minor → E major → E minor → back. Each step moves one note by one semitone, and every chord stays one semitone from an evenly spaced augmented triad (gold), so the cycle circles the still point. In the torus Force view, nearby lattices flow inward toward ρ.</div>
+<figure class="instrument-figure">
+<canvas id="pair" aria-label="The chord kaleidoscope triangle and the modular triangle side by side with matching corners">
+</canvas>
+</figure>
+<div><b>Corner for corner.</b> Left: the chord kaleidoscope (2, 3, 6), a flat triangle. Right: the space of tori (2, 3, ∞), a hyperbolic one. The 60° corners are the threefold still points: the augmented triad and ρ (graphene, Bitcoin’s curve). The 90° corners are twofold: the doubled tritone and the square torus i. The unison corner (30°) becomes the cusp (0°).</div>
+</div>
+</details>
+<details class="fold">
+<summary>Roughness and voicing transfer</summary>
+<div class="fold-body">
+<div class="lab-notes">
     <div>
       <h3>What happens at the center?</h3>
       <p>With the original model and middle C, the + in the averaged map sits on a small hilltop. Take a tiny step in any direction and roughness falls at the same rate to second order. Farther out, three high lobes rise above the center. The six circles mark smoother just major and minor voicings, all 1.301 semitones away in octave-gap distance.</p>
@@ -138,14 +207,29 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       <h3>Plato’s Key in music</h3>
       <p>Could you recognize an unnamed chord an octave away from how its roughness changes when you retune it? We sampled 24 tiny changes around each of the six circles, removed the original score, and shuffled the target names out of view.</p>
       <p>With a fixed bass, matching the six profiles as a set recovered <b>6 of 6</b> voicings at C3 and again at C5. But average over the bass choices and hide which way the map is turned, and there are <b>36 equally good matchings</b>. Major and minor remain distinguishable. The three inversions of each are interchangeable.</p>
-      <details><summary>What the matching test used</summary>
+      <details>
+<summary>What the matching test used</summary>
         <p>The profiles contain changes in model roughness at a radius of 0.10 semitone, normalized to unit length. The matcher sees those changes in circular order. It can rotate each profile when orientation is hidden. With fixed bass and a shared orientation, matching one voicing at a time gives 5/6 at C3 and 6/6 at C5. The one-to-one test uses the fact that every voicing occurs exactly once.</p>
         <p>The earlier score-only test also preserved the order of the six. Its conversion, trained on 174 other gap patterns, underestimated every C3 score and overestimated every C5 score. These experiments ask which distinctions survive a change of register in this acoustic model. <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Read the language-model experiment that inspired the analogy</a>.</p>
       </details>
     </div>
   </div>
+</div>
+</details>
+<details class="fold">
+<summary>Research findings</summary>
+<div class="fold-body">
+<div class="facts">
+    <div class="fact"><span class="k">one step from still</span>Of all 220 three-note chords, exactly the <b>24 major and minor triads</b> are one semitone of voice leading from an augmented triad. Of the 495 four-note chords, exactly the <b>dominant and half-diminished 7ths</b> are one semitone from a diminished 7th.</div>
+    <div class="fact"><span class="k">consonance is near-even</span>Among just-intonation triads with three different notes, simpler ratios sit closer to even: Spearman +0.51 for the 20 simplest (p = 0.02). 4:5:6 is 1.30 semitones from even; only <b>4.3%</b> of random triads are that close.</div>
+    <div class="fact"><span class="k">roughness near augmented</span>With a C4 bass and six harmonics per note, augmented scores <b>0.842</b>, above major (0.683) and minor (0.707). Adjacent chords on the 0.1-semitone grid score both higher and lower.</div>
+    <div class="fact"><span class="k">credit</span>Chord spaces as orbifolds: Tymoczko, <i>Science</i> 2006. Hexatonic cycles: Cohn. The matched triangles and the consonance test are this page’s additions.</div>
+  </div>
+</div>
+</details>
 </section>
-<script>
+<footer class="page-footer"><a href="research/chord-space/checks.html">Measured scales and model checks <span aria-hidden="true">↗</span></a><a href="tonnetz.html">Explore the Tonnetz <span aria-hidden="true">↗</span></a>
+</footer><script>
 (() => {
   const get = id => document.getElementById(id);
   const maps = [get('terrain'), get('terrain-mean')];
@@ -399,24 +483,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   get('silence').onclick=stopSound;
   render();
 })();
-</script>
-  <div class="facts">
-    <div class="fact"><span class="k">one step from still</span>Of all 220 three-note chords, exactly the <b>24 major and minor triads</b> are one semitone of voice leading from an augmented triad. Of the 495 four-note chords, exactly the <b>dominant and half-diminished 7ths</b> are one semitone from a diminished 7th.</div>
-    <div class="fact"><span class="k">consonance is near-even</span>Among just-intonation triads with three different notes, simpler ratios sit closer to even: Spearman +0.51 for the 20 simplest (p = 0.02). 4:5:6 is 1.30 semitones from even; only <b>4.3%</b> of random triads are that close.</div>
-    <div class="fact"><span class="k">roughness near augmented</span>With a C4 bass and six harmonics per note, augmented scores <b>0.842</b>, above major (0.683) and minor (0.707). Adjacent chords on the 0.1-semitone grid score both higher and lower.</div>
-    <div class="fact"><span class="k">credit</span>Chord spaces as orbifolds: Tymoczko, <i>Science</i> 2006. Hexatonic cycles: Cohn. The matched triangles and the consonance test are this page’s additions.</div>
-  </div>
-  <nav class="more" aria-label="More"><span>Explore further:</span>
-    <a href="tonnetz.html">The Tonnetz on the Map</a>
-    <a href="tori.html">Space of Tori</a>
-    <a href="inside.html">Inside</a>
-    <a href="portraits.html">Portraits of the Zeros</a>
-    <a href="research/index.html">Collection &amp; research</a></nav>
-</main>
+</script></main>
 <script>
 (function(){
 var NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
-function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
+function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);var px=Math.round(r.width*d),py=Math.round(r.height*d);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py;}var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
 /* ---- sound ---- */
 var AC=null;
 function play(pcs,dur){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A();}if(AC.state==="suspended")AC.resume();}catch(e){return;}
@@ -495,27 +566,64 @@ function chords(n){var out=[];(function rec(st,a){if(a.length===n){out.push(a.sl
     var g=[];for(var k=0;k<n-1;k++)g.push(v[k+1]-v[k]);g.push(12-(v[n-1]-v[0]));return {pcs:c,g:g,m:m,k:n===3?typ3(g):typ4(g)};});}
 var C3=chords(3),C4=chords(4);
 var TRI3=[[0,1],[-Math.sqrt(3)/2,-0.5],[Math.sqrt(3)/2,-0.5]],TET=[[0,0,1],[0.9428,0,-0.3333],[-0.4714,0.8165,-0.3333],[-0.4714,-0.8165,-0.3333]];
-function pos(c){if(SM.mode===3){var x=0,z=0;c.g.forEach(function(gg,i){x+=gg/12*TRI3[i][0];z+=gg/12*TRI3[i][1];});return [x*1.3,(c.m/4-0.5)*2.2,z*1.3];}
+// A 120-degree twist matches the cyclic permutation when the top of the prism is glued to its base.
+function prismPoint(x,z,t){
+  var theta=2*Math.PI*t/3,cs=Math.cos(theta),sn=Math.sin(theta);
+  return [1.3*(x*cs-z*sn),(t-.5)*2.2,1.3*(x*sn+z*cs)];
+}
+function pos(c){if(SM.mode===3){var x=0,z=0;c.g.forEach(function(gg,i){x+=gg/12*TRI3[i][0];z+=gg/12*TRI3[i][1];});return prismPoint(x,z,c.m/4);}
   var p=[0,0,0];c.g.forEach(function(gg,i){for(var d=0;d<3;d++)p[d]+=gg/12*TET[i][d];});return [p[0]*1.5,p[2]*1.5,p[1]*1.5];}
-function proj(p,w,h){var cy=Math.cos(SM.yaw),sy=Math.sin(SM.yaw),cp=Math.cos(SM.pitch),sp=Math.sin(SM.pitch);
-  var x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=cp*p[1]-sp*z;z=sp*p[1]+cp*z;var f=3.6/(3.6+z),S=Math.min(w,h)*(SM.mode===3?0.27:0.34);return [w/2+x*S*f,h/2-y*S*f,z,f];}
-function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w=fr.w,h=fr.h;x.clearRect(0,0,w,h);
+var FRAME3={scale:1,mx:0,my:0};
+function projectUnits(p){
+  var cy=Math.cos(SM.yaw),sy=Math.sin(SM.yaw),cp=Math.cos(SM.pitch),sp=Math.sin(SM.pitch);
+  var x=cy*p[0]+sy*p[2],z=-sy*p[0]+cy*p[2],y=cp*p[1]-sp*z;z=sp*p[1]+cp*z;
+  var f=3.6/(3.6+z);return [x*f,y*f,z,f];
+}
+function fitChordFrame(w,h){
+  var boundary=[];
+  if(SM.mode===3){
+    for(var k=0;k<=24;k++)for(var v of TRI3)boundary.push(projectUnits(prismPoint(v[0],v[1],k/24)));
+  }else for(var v of TET)boundary.push(projectUnits([v[0]*1.5,v[2]*1.5,v[1]*1.5]));
+  var xs=boundary.map(p=>p[0]),ys=boundary.map(p=>p[1]);
+  var left=Math.min(...xs),right=Math.max(...xs),lower=Math.min(...ys),upper=Math.max(...ys);
+  FRAME3={scale:Math.max(1,Math.min((w-36)/(right-left),(h-32)/(upper-lower))),
+          mx:(left+right)/2,my:(lower+upper)/2};
+}
+function proj(p,w,h){var q=projectUnits(p);return [w/2+(q[0]-FRAME3.mx)*FRAME3.scale,h/2-(q[1]-FRAME3.my)*FRAME3.scale,q[2],q[3]];}
+function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w=fr.w,h=fr.h;fitChordFrame(w,h);x.clearRect(0,0,w,h);
   x.strokeStyle="rgba(222,214,255,.28)";x.lineWidth=1.2;
   function seg(a,b){var p=proj(a,w,h),q=proj(b,w,h);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();}
   var list=SM.mode===3?C3:C4,lev=SM.lev;
-  if(SM.mode===3){var T=TRI3.map(function(v){return [v[0]*1.3,-1.1,v[1]*1.3];}),B=TRI3.map(function(v){return [v[0]*1.3,1.1,v[1]*1.3];});
-    for(var i=0;i<3;i++){seg(T[i],T[(i+1)%3]);seg(B[i],B[(i+1)%3]);seg(T[i],B[i]);}x.strokeStyle="rgba(242,193,78,.55)";seg([0,-1.1,0],[0,1.1,0]);}
+  if(SM.mode===3){
+    function thread(a,b,u){
+      var x0=a[0]*(1-u)+b[0]*u,z0=a[1]*(1-u)+b[1]*u;
+      x.beginPath();
+      for(var n=0;n<=40;n++){var q=proj(prismPoint(x0,z0,n/40),w,h);if(n)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);}
+      x.stroke();
+    }
+    for(var e=0;e<3;e++){
+      var a=TRI3[e],b=TRI3[(e+1)%3];
+      for(var k=0;k<9;k++){x.lineWidth=k===0?1.45:.75;x.strokeStyle=k===0?"#7dc7be":"rgba(95,194,184,.34)";thread(a,b,k/9);}
+      for(var k=0;k<=12;k++){var t=k/12;x.strokeStyle=k===0||k===12?"#79b9b4":"rgba(103,167,174,.25)";x.lineWidth=k===0||k===12?1.3:.7;seg(prismPoint(a[0],a[1],t),prismPoint(b[0],b[1],t));}
+    }
+    x.strokeStyle="rgba(255,190,110,.73)";x.lineWidth=1.25;seg([0,-1.1,0],[0,1.1,0]);
+  }
   else{var V=TET.map(function(v){return [v[0]*1.5,v[2]*1.5,v[1]*1.5];});for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)seg(V[i],V[j]);}
   var drawn=list.map(function(c){var p=pos(c),q=proj(p,w,h);var vis=true;
     if(SM.mode===4){var d=Math.abs(((c.m-lev)%3+4.5)%3-1.5);vis=d<0.5;}return {c:c,q:q,vis:vis};}).filter(function(d){return d.vis;});
   drawn.sort(function(a,b){return b.q[2]-a.q[2];});
   if(SM.mode===3){/* hexatonic helix: the 6 triads of C E G# ring, in voice-leading order */
     var ring=[[0,4,7],[0,3,7],[0,3,8],[11,3,8],[11,4,8],[11,4,7]].map(function(t){var k=t.slice().sort(function(a,b){return a-b;}).join();return C3.filter(function(c){return c.pcs.join()===k;})[0];});
-    x.strokeStyle="rgba(240,130,143,.55)";x.lineWidth=1.6;x.beginPath();ring.forEach(function(c,i){var q=proj(pos(c),w,h);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();x.stroke();}
+    x.strokeStyle="rgba(250,157,154,.92)";x.lineWidth=1.6;x.beginPath();ring.forEach(function(c,i){var q=proj(pos(c),w,h);if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();x.stroke();}
   SM.pts=drawn;drawn.forEach(function(d){var k=d.c.k,r=(k==="other"?2.6:(k==="augmented"||k==="diminished 7th")?7:5)*d.q[3];x.beginPath();x.arc(d.q[0],d.q[1],r,0,7);x.fillStyle=COL[k];x.fill();});
-  document.getElementById("cap3").innerHTML=SM.mode===3?"<b>3D: every three-note chord.</b> Across: its shape (the triangle above). Up: where it sits in pitch. The top and bottom are glued with a third-turn twist. The gold axis is the four augmented triads; the major and minor triads (pink) wind around it, and the pink loop is one hexatonic cycle (C, Cm, A♭, A♭m, E, Em). Teal: diminished triads.":
+  if(SM.captionMode===SM.mode)return;SM.captionMode=SM.mode;
+  document.getElementById("cap3").innerHTML=SM.mode===3?"<b>3D: every three-note chord.</b> Across: its shape (the chord triangle). Up: where it sits in pitch. The top and bottom are glued with a third-turn twist. The gold axis is the four augmented triads; the major and minor triads (pink) wind around it, and the pink loop is one hexatonic cycle (C, Cm, A♭, A♭m, E, Em). Teal: diminished triads.":
     "<b>4D: every four-note chord.</b> Three dimensions show its shape inside a tetrahedron; the slider is the fourth, where it sits in pitch (glued with a quarter-turn). The gold centre is the diminished 7th, the still point. Pink: dominant 7ths; violet: half-diminished; both sit one semitone from the centre. Teal: major and minor 7ths, two away.";}
 var drag3=null;var sp3=document.getElementById("space");
+sp3.addEventListener("keydown",function(e){
+  var d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
+  if(d){e.preventDefault();SM.yaw+=d[0];SM.pitch=Math.max(-1.4,Math.min(1.4,SM.pitch+d[1]));drawSpace();}
+});
 sp3.addEventListener("pointerdown",function(e){sp3.setPointerCapture(e.pointerId);drag3={x:e.clientX,y:e.clientY,yaw:SM.yaw,pitch:SM.pitch,moved:false};});
 sp3.addEventListener("pointermove",function(e){if(!drag3)return;var dx=e.clientX-drag3.x,dy=e.clientY-drag3.y;if(Math.abs(dx)+Math.abs(dy)>4)drag3.moved=true;SM.yaw=drag3.yaw+dx*0.01;SM.pitch=Math.max(-1.4,Math.min(1.4,drag3.pitch+dy*0.01));drawSpace();});
 sp3.addEventListener("pointerup",function(e){if(drag3&&!drag3.moved){var r=sp3.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
@@ -527,9 +635,10 @@ document.getElementById("m3").onclick=function(){setMode3(3);};document.getEleme
 document.getElementById("lev").addEventListener("input",function(){SM.lev=this.value/100;drawSpace();});
 document.getElementById("spin").onclick=function(){SM.spin=!SM.spin;this.setAttribute("aria-pressed",String(SM.spin));};
 var rm3=matchMedia("(prefers-reduced-motion: reduce)").matches;
-(function loop3(){if(SM.spin&&!drag3&&!rm3){SM.yaw+=0.004;if(SM.mode===4){SM.lev=(SM.lev+0.004)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}drawSpace();}requestAnimationFrame(loop3);})();
+(function loop3(){if(SM.spin&&!drag3&&!rm3&&!sp3.closest("[inert]")){SM.yaw+=0.004;if(SM.mode===4){SM.lev=(SM.lev+0.004)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}drawSpace();}requestAnimationFrame(loop3);})();
 
 function draw(){drawTri();drawClock();drawPair();drawSpace();}addEventListener("resize",draw);draw();
 })();
 </script>
+</body>
 </html>

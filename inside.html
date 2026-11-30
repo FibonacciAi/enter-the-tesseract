@@ -1,9 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en" class="atlas-page page-inside">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inside</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one fullscreen field you sit inside; a caption top-left and one control row at the bottom, both removable. */
 :root{
@@ -68,50 +67,63 @@ h1{letter-spacing:-.01em}
 .guide-link{color:var(--lit);font:500 12px var(--sans);justify-self:start}
 .cap{box-sizing:border-box;width:min(395px,calc(100vw - 32px));max-width:none;max-height:58vh;overflow:auto;align-content:start;z-index:2;overscroll-behavior:contain}
 @media(max-width:640px){.cap{max-height:48vh}}
-</style>
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html" aria-current="page">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
 
-<canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>
+<canvas id="c" aria-label="A fullscreen field of moving geometry centred on you">
+</canvas>
 <div id="nogl" class="nogl" hidden>This page needs WebGL2, which this browser did not provide.</div>
-
-<section class="chrome cap" id="cap" aria-live="polite">
-  <h1 id="ttl">The <i>hypercube</i></h1>
-  <div class="eq" id="eq">cortex: cos 6u</div>
-  <details id="cube-counts">
+<section class="chrome cap scene-title" id="cap">
+<h1 id="ttl">The <i>hypercube</i>
+</h1>
+<div class="eq" id="eq">cortex: cos 6u</div>
+<details class="scene-information">
+<summary>About this shape</summary>
+<details class="field-notes">
+<summary>Field notes</summary>
+<div class="fold-body"><p id="txt"></p>
+<div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span>
+</div>
+</div>
+</details>
+<details id="cube-counts">
     <summary>Count the faces</summary>
     <label>Count <select id="cube-order"><option value="0">vertices</option><option value="1">edges</option><option selected value="2">square faces</option><option value="3">cubic cells</option></select></label>
-    <output id="cube-result" aria-live="polite"></output>
+    <output id="cube-result" aria-live="polite">
+</output>
     <p id="cube-reason"></p>
   </details>
-  <a class="guide-link" href="research/index.html">Collection guide</a>
-  <p id="txt"></p>
-  <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
+</details>
 </section>
-<div class="chrome hint" id="hint"></div>
-
-<div class="chrome bar" id="bar">
-  <div class="row">
-    <div class="seg" role="group" aria-label="Space">
+<div class="chrome hint" id="hint">
+</div>
+<div class="chrome bar scene-dock" id="bar">
+<div class="row">
+<div class="seg" role="group" aria-label="Space">
       <button id="mComb" aria-pressed="false">Honeycomb</button>
       <button id="mHyp" aria-pressed="true">Hypercube</button>
       <button id="mSee" aria-pressed="false">Form constants</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
     </div>
-    <div class="seg" role="group" aria-label="Dimensions" id="dims">
+<div class="seg" role="group" aria-label="Dimensions" id="dims">
       <button id="d4" aria-pressed="false">4D</button>
       <button id="d5" aria-pressed="true">5D</button>
     </div>
-    <button id="bShape">Cubes</button>
-    <button id="bComb" hidden>{4,3,5}</button>
-    <button id="bRest" aria-pressed="false">Rest</button>
-    <button id="bCol" aria-pressed="false">Colour</button>
-    <button id="bSnd" aria-pressed="false">Sound</button>
-    <button id="bStill" aria-pressed="false">Still</button>
-    <button id="bFull">Fullscreen</button>
-    <button id="bHide">Hide</button>
-  </div>
+<details class="scene-tools ">
+<summary>Controls</summary>
+<div class="tool-pop"><button id="bShape">Cubes</button><button id="bComb" hidden>{4,3,5}</button><button id="bRest" aria-pressed="false">Rest</button><button id="bCol" aria-pressed="false">Colour</button><button id="bSnd" aria-pressed="false">Sound</button><button id="bStill" aria-pressed="false">Still</button><button id="bFull">Fullscreen</button><button id="bHide">Hide</button>
 </div>
-
-<script>
+</details>
+</div>
+</div><script>
 function showCubeCounts(dimension) {
   const k=Number(document.getElementById('cube-order').value);
   function choose(n,k) {
@@ -142,6 +154,7 @@ if(!gl){
   document.getElementById('bar').hidden=true;
   document.getElementById('felt').hidden=true;
   document.getElementById('eq').hidden=true;
+  document.querySelector('.scene-information').open=true;
   document.getElementById('cube-counts').open=true;
   return;
 }
@@ -545,7 +558,8 @@ var ttl=document.getElementById('ttl'),eq=document.getElementById('eq'),txt=docu
 
 // ---------- state ----------
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var still=false;
+var still=Boolean(reduce);
+document.getElementById('bStill').setAttribute('aria-pressed',String(still));
 var combNear=1, thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
 var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
 var T=0, Toff=0, S=0, spin=0, zoom=1;
@@ -756,10 +770,13 @@ addEventListener('hashchange',onHash);
 
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 
+// Adapt the drawing buffer if the device cannot sustain the large shader.
+var renderQuality=.65,slowFrames=0;
+if(reduce) renderQuality=.4;
 // ---------- render ----------
 function resize(){
   var dpr=Math.min(window.devicePixelRatio||1,2);
-  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:(mode===3?0.9e6:2.6e6);
+  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=(mode===2?0.7e6:(mode===3?0.9e6:2.6e6))*renderQuality;
   if(px>cap)dpr*=Math.sqrt(cap/px);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   gl.viewport(0,0,cv.width,cv.height);
@@ -772,7 +789,10 @@ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){
 
 var last=performance.now();
 function frame(now){
-  var dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now;
+  var elapsed=now-last;
+  if(!document.hidden && last && elapsed>110)slowFrames++;else slowFrames=0;
+  if(slowFrames>=3 && renderQuality>.18){renderQuality=Math.max(.18,renderQuality*.65);slowFrames=0;resize();}
+  var dt=Math.min(0.05,Math.max(0,elapsed/1000)); last=now;
   var sp=still?0:(reduce?0.25:1);
   T+=dt*sp; S=(S+dt*sp*0.115)%LEN; spin+=dt*sp*0.012;
   // springs: steering relaxes back to centre when you let go
@@ -891,4 +911,5 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+</body>
 </html>

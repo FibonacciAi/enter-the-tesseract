@@ -1,9 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en" class="atlas-page page-tonnetz">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Tonnetz on the Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: two panels side by side (stacked on phones): the note grid, and the space of all tori with the Tonnetz marked. */
 :root{--bg:#07080d;--panel:#0d0f17;--ink:#eeedf4;--ink2:#bcbac9;--mute:#807e96;--edge:rgba(222,214,255,.13);--gold:#f2c14e;--teal:#62d6c4;--rose:#f0828f;
@@ -42,34 +41,89 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 #listen-state{font-size:13px;color:var(--ink2)}
 #mp{cursor:crosshair}
 #read-status:empty{display:none}
-</style>
-<main>
-  <h1>The Tonnetz is a point on the <i>map of all tori</i></h1>
-  <p class="lede">Walk right by a fifth or up-right by a major third. Whenever a note returns, it marks a corner of a repeating cell. Glue its opposite edges to make a torus. Change the tuning to see that cell and its place on the map move together.</p>
-  <section class="info" aria-labelledby="choose-tuning">
-    <h2 id="choose-tuning">Equal divisions of the octave</h2>
-    <div id="tunings" role="group" aria-labelledby="choose-tuning"></div>
-    <p id="tuning-reading" aria-live="polite"></p>
-  </section>
-  <div class="grid">
-    <figure>
-      <canvas id="tn" aria-label="Triangular pitch grid with its repeat cell"></canvas>
-      <figcaption><b>The repeat cell.</b> Gold dots are the starting pitch class. Teal and rose edges trace two independent routes back to it. The grid shows note names in 12-tone tuning and step numbers in the others.</figcaption>
-      <div id="periods" class="periods"></div>
-    </figure>
-    <figure>
-      <canvas id="mp" aria-label="Reduced torus shapes of the tunings with the selected point highlighted"></canvas>
-      <figcaption><b>The same cell on the map.</b> Gold marks the selected shape. Labelled points can also be selected here. The two copies of ρ at the lower corners are identified. The middle point i is the square torus.</figcaption>
-      <div id="map-reading" class="eq"></div>
-    </figure>
-  </div>
-  <section class="info" aria-labelledby="hear-title">
-    <h2 id="hear-title">How close are the intervals?</h2>
-    <p id="tuning-errors"></p>
-    <div class="listen"><button id="hear-tuning" type="button">Hear this tuning</button><button id="hear-just" type="button">Hear just intervals</button><span id="listen-state" role="status"></span></div>
-    <p>Each button plays a fifth, then a major third, both above middle C. The just reference uses 3:2 and 5:4.</p>
-  </section>
-  <div class="facts">
+</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="index.html">Tesseract Flight</a><a href="chords.html">Chord Space</a><a href="tonnetz.html" aria-current="page">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
+<main class="atlas-main" id="main">
+<div class="workbench" data-default-view="lattice">
+<nav class="view-rail" aria-label="Views"><a href="#tn" data-view-link="lattice">Pitch lattice</a><a href="#mp" data-view-link="torus-map">Torus map</a>
+</nav>
+<div class="view-deck">
+<section class="instrument-view" data-view="lattice" data-alias="tn periods" aria-label="Lattice">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Tonnetz</h1><p>Follow a fifth across the lattice. A return to the same pitch outlines the cell that repeats.</p>
+</div>
+</div>
+<div class="scene-visual">
+<figure class="instrument-figure">
+<canvas id="tn" aria-label="Triangular pitch grid with its repeat cell">
+</canvas>
+<div id="periods" class="periods">
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="instrument-view" data-view="torus-map" data-alias="mp map-reading" aria-label="Torus map">
+<div class="scene-stage ">
+<div class="scene-copy">
+<div class="scene-intro">
+<h1>Tonnetz</h1><p>Find the same tuning on the map of torus shapes. The amber mark follows your choice.</p>
+</div>
+</div>
+<div class="scene-visual">
+<figure class="instrument-figure">
+<canvas id="mp" aria-label="Reduced torus shapes of the tunings with the selected point highlighted">
+</canvas>
+<div id="map-reading" class="eq">
+</div>
+</figure>
+</div>
+</div>
+</section>
+</div>
+<div class="tuning-bank">
+<h2 id="choose-tuning">Divisions of the octave</h2>
+<div id="tunings" role="group" aria-labelledby="choose-tuning">
+</div><p id="tuning-reading" aria-live="polite"></p>
+</div>
+<div class="view-notes" data-notes-for="lattice">
+<details class="fold">
+<summary>Read this view</summary>
+<div class="fold-body"><p><b>The repeat cell.</b> Gold dots are the starting pitch class. Teal and rose edges trace two independent routes back to it. The grid shows note names in 12-tone tuning and step numbers in the others.</p>
+</div>
+</details>
+</div>
+<div class="view-notes" data-notes-for="torus-map">
+<details class="fold">
+<summary>Read this view</summary>
+<div class="fold-body"><p><b>The same cell on the map.</b> Gold marks the selected shape. Labelled points can also be selected here. The two copies of ρ at the lower corners are identified. The middle point i is the square torus.</p>
+</div>
+</details>
+</div>
+</div>
+<section class="instrument-notes">
+<details class="fold">
+<summary>Hear the intervals</summary>
+<div class="fold-body">
+<h2 id="hear-title">How close are the intervals?</h2><p id="tuning-errors"></p>
+<div class="listen"><button id="hear-tuning" type="button">Hear this tuning</button><button id="hear-just" type="button">Hear just intervals</button><span id="listen-state" role="status"></span>
+</div><p>Each button plays a fifth, then a major third, both above middle C. The just reference uses 3:2 and 5:4.</p>
+</div>
+</details>
+<details class="fold">
+<summary>Repeat cells and commas</summary>
+<div class="fold-body">
+<div class="facts">
     <div class="fact"><span class="k">12-tone shape</span><b>τ = −1/3 + 2i/√3</b>, the ratio of the two repeat directions, reduced into the starting triangle.</div>
     <div class="fact"><span class="k">12-tone family</span>A CM point of discriminant <b>−432 = −3 · 12²</b>: the hexagonal family of ρ, stretched by the 12 notes.</div>
     <div class="fact"><span class="k">12-tone j-invariant</span><b>j ≈ −38.33 + 1114.63 i</b>, an algebraic number of degree 6 (class number 6).</div>
@@ -79,16 +133,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
     <div class="fact"><span class="k">honest odds</span>If thirds were random multiples of fifths, about <b>2</b> hexagonal tunings would be expected up to 1000; there is <b>1</b>. This count depends on that random-third model. Among the scanned tunings through 72, 65-tone is the next closest.</div>
     <div class="fact"><span class="k">why a torus</span>Pitch classes repeat in two independent directions on the grid. Anything that repeats in two directions is a torus, with a definite shape.</div>
   </div>
-  <nav class="more" aria-label="More">
-    <a href="index.html">Home</a>
-    <a href="chords.html">Chord Space</a>
-    <a href="tori.html">Space of Tori</a>
-    <a href="inside.html">Inside</a>
-    <a href="portraits.html">Portraits of the Zeros</a>
-    <a href="zeta.html">Critical Line</a>
-    <a href="research/index.html">Research guide</a>
-    <a href="tonnetz.png">Download the comparison image</a>
-  </nav>
+</div>
+</details>
+</section>
+<footer class="page-footer"><a href="tonnetz.png">Open the comparison image <span aria-hidden="true">↗</span></a><a href="tori.html">Explore the Space of Tori <span aria-hidden="true">↗</span></a>
+</footer>
 </main>
 <script id="tuning-data" type="application/json">{"presets":[{"n":12,"f":7,"t":4,"tau":[-0.333333,1.154701],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[0,3],"octaves":1,"ratio":"128/125","cents":41.05885840549558}],"distance":0.3318095935507609},{"n":19,"f":11,"t":6,"tau":[0.115385,1.265729],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,5],"octaves":1,"ratio":"3125/3072","cents":29.613568458786794}],"distance":0.523803732771981},{"n":31,"f":18,"t":10,"tau":[0.346154,2.065138],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.8757399855908342},{"n":53,"f":31,"t":17,"tau":[-0.403226,1.480624],"periods":[{"v":[8,1],"octaves":5,"ratio":"32805/32768","cents":1.9537207879341596},{"v":[-5,6],"octaves":-1,"ratio":"15625/15552","cents":8.107278862072004}],"distance":0.5427556449695361},{"n":61,"f":36,"t":20,"tau":[-0.5,0.866025],"periods":[{"v":[9,-4],"octaves":4,"ratio":"20000/19683","cents":27.65984767085246},{"v":[-5,9],"octaves":0,"ratio":"1990656/1953125","cents":32.95157954342368}],"distance":0},{"n":65,"f":38,"t":21,"tau":[-0.447368,0.987573],"periods":[{"v":[9,-7],"octaves":3,"ratio":"78732/78125","cents":13.399010734643111},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.14310118108315603}],"dots":[[5,-0.5,1.443376],[7,-0.5,2.020726],[8,-0.0,2.309401],[9,0.214286,1.113461],[10,-0.0,2.886751],[11,0.071429,1.360897],[12,-0.333333,1.154701],[13,-0.5,3.752777],[14,-0.0,1.732051],[15,0.166667,1.443376],[16,-0.307692,1.065877],[17,-0.5,4.907477],[18,-0.333333,1.732051],[19,0.115385,1.265729],[21,-0.166667,2.020726],[22,-0.315789,1.002766],[23,-0.192308,1.532199],[25,0.357143,1.030983],[26,0.0,1.732051],[27,-0.166667,2.598076],[28,0.125,1.515544],[29,-0.447368,1.321828],[31,0.346154,2.065138],[32,-0.357143,0.989743],[33,0.5,3.175426],[34,-0.035714,1.051602],[35,-0.5,1.443376],[37,-0.394737,1.686471],[39,0.5,3.752777],[40,0.5,2.165064],[41,-0.214286,1.690812],[42,0.0,4.041452],[43,-0.423077,2.864546],[45,0.115385,2.99778],[46,0.392857,1.422756],[47,-0.337838,1.100086],[48,0.378378,1.123492],[49,0.306452,1.368879],[50,0.461538,3.330867],[51,-0.131579,2.324595],[52,-0.125,2.814583],[53,-0.403226,1.480624],[54,0.178571,1.670192],[55,-0.192308,3.663954],[56,0.5,1.732051],[58,-0.178571,1.79391],[59,-0.289474,2.689237],[60,-0.142857,2.474358],[61,-0.5,0.866025],[63,-0.5,2.598076],[64,0.25,3.464102],[65,-0.447368,0.987573],[67,0.038462,4.463362],[69,-0.423077,4.596596],[70,0.25,2.165064],[71,0.342105,1.078733],[72,0.225806,2.011414]]}</script>
 <script>
@@ -138,7 +187,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
     for(const [v,color] of [[v1,'#62d6c4'],[v2,'#f0828f']]){
       ctx.beginPath();ctx.moveTo(...pixel(0,0));ctx.lineTo(...node(...v));ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
     }
-    ctx.font='600 '+Math.max(8,Math.min(16,scale*.30))+'px system-ui,sans-serif';
+    ctx.font='600 '+Math.max(8,Math.min(16,scale*.30))+'px Atlas, "Atlas Symbols", system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
     for(const [[x,y],pc] of nodes){
       ctx.beginPath();ctx.arc(x,y,Math.max(5,scale*.22),0,2*Math.PI);
@@ -197,7 +246,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
     function dot(point,color,label,dx,dy,selected=false){
       const [x,y]=p(point),rad=selected?6:4;
       ctx.beginPath();ctx.arc(x,y,rad,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle='#080911';ctx.stroke();
-      ctx.font=(selected?'700 ':'500 ')+'12px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.font=(selected?'700 ':'500 ')+'12px Atlas, "Atlas Symbols", system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
       const tw=ctx.measureText(label).width,tx=Math.max(3,Math.min(w-tw-4,x+dx)),ty=Math.max(10,Math.min(h-11,y+dy));
       ctx.fillStyle='rgba(7,8,13,.86)';ctx.fillRect(tx-3,ty-8,tw+6,16);ctx.fillStyle=color;ctx.fillText(label,tx,ty);
     }
@@ -266,4 +315,5 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   addEventListener('resize',draw);select(12);
 })();
 </script>
+</body>
 </html>
