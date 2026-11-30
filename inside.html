@@ -73,6 +73,7 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 <div class="chrome bar" id="bar">
   <div class="row">
     <div class="seg" role="group" aria-label="Space">
+      <button id="mComb" aria-pressed="false">Honeycomb</button>
       <button id="mHyp" aria-pressed="true">Hypercube</button>
       <button id="mSee" aria-pressed="false">Your seeing</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
@@ -82,6 +83,7 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
       <button id="d5" aria-pressed="true">5D</button>
     </div>
     <button id="bShape">Cubes</button>
+    <button id="bComb" hidden>{4,3,5}</button>
     <button id="bRest" aria-pressed="false">Rest</button>
     <button id="bCol" aria-pressed="false">Colour</button>
     <button id="bSnd" aria-pressed="false">Sound</button>
@@ -129,6 +131,11 @@ uniform float uCol;   // 0 colourless, 1 colour shows lean
 uniform float uThru;  // a wall is passing through you
 uniform int uSA,uSB; uniform float uSF;  // shape crossfade
 uniform float uBeat;  // the rhythm, in beats
+// honeycomb: hyperbolic 3-space, hyperboloid model, folded by the four mirrors of a Coxeter simplex [p,q,r]
+uniform vec4 uN0,uN1,uN2,uN3;   // mirror normals (spacelike, unit)
+uniform vec4 uP0;               // a corner of the honeycomb
+uniform float uCe;              // cos(pi/r), the angle between the two mirrors that hold an edge
+uniform mat4 uCamM;             // camera frame (a Lorentz matrix)
 
 const float PI=3.14159265359, TAU=6.28318530718;
 
@@ -349,11 +356,43 @@ vec3 hyper(vec2 fc){
   return acc;
 }
 
+float md(vec4 a,vec4 b){return dot(a.xyz,b.xyz)-a.w*b.w;}
+void refl(inout vec4 x,inout vec4 v,vec4 n){float a=md(x,n);if(a<0.0){x-=2.0*a*n;v-=2.0*md(v,n)*n;}}
+
+vec3 honey(vec2 fc){
+  vec2 uv=fc/(0.5*min(uRes.x,uRes.y));
+  vec4 x=uCamM[3];
+  vec4 v=uCamM*vec4(normalize(vec3(uv,uFov)),0.0);
+  float pix=2.0/(uFov*min(uRes.x,uRes.y));
+  float t=0.0; vec3 acc=vec3(0.0);
+  for(int i=0;i<120;i++){
+    for(int k=0;k<5;k++){refl(x,v,uN0);refl(x,v,uN1);refl(x,v,uN2);refl(x,v,uN3);}
+    float a=md(x,uN2), b=md(x,uN3);
+    float de=asinh(sqrt(max((a*a+b*b+2.0*a*b*uCe)/(1.0-uCe*uCe),0.0)));   // distance to the nearest edge
+    float dv=acosh(max(-md(x,uP0),1.0));                                   // distance to the nearest corner
+    float w=max(pix*sinh(max(t,0.02))*1.3,0.0015);                         // keeps every line razor-thin on screen
+    float fog=exp(-t*0.6);
+    float pulse=0.8+0.35*sin(TAU*(uBeat-t*0.45));                          // each beat leaves you and travels outward
+    float s=clamp(de*0.8,0.35*w+0.001,0.3);
+    float ue=de/w, uvv=dv/(2.2*w);
+    acc+=fog*pulse*s/w*(exp(-ue*ue)*vec3(0.80,0.82,0.88)*0.75
+                       +exp(-uvv*uvv)*vec3(1.0,0.95,0.85)*0.6);
+    vec4 xn=cosh(s)*x+sinh(s)*v; v=sinh(s)*x+cosh(s)*v; x=xn;
+    x/=sqrt(max(-md(x,x),1e-6)); v+=md(v,x)*x; v/=sqrt(max(md(v,v),1e-6));
+    t+=s;
+    if(t>6.5||fog<0.02) break;
+  }
+  acc=1.0-exp(-acc*1.1);
+  acc=mix(acc*vec3(0.9,0.96,1.08),acc*vec3(1.05,1.0,0.94),uCalm);
+  return acc;
+}
+
 void main(){
   vec2 fc=gl_FragCoord.xy-0.5*uRes;
   vec3 col;
   if(uMode==0) col=seeing(fc/(0.5*min(uRes.x,uRes.y)));
   else if(uMode==2) col=hyper(fc);
+  else if(uMode==3) col=honey(fc);
   else col=kaleido(fc/(0.5*length(uRes)));
   col=pow(col*uFade,vec3(0.92));
   o=vec4(col,1.0);
@@ -365,7 +404,7 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLo
 gl.useProgram(pr);
 var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
 
 // ---------- content ----------
 var FORMS=[
@@ -384,19 +423,79 @@ var HYP={
   t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
   t4:'Darkness, and a lattice in four dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
   col:' Colour on: violet surfaces lie in your three dimensions, gold ones bend out of them.'};
-var HINT=['drag to steer · tap for the next form<br>it brightens where you look · H hides','drag to steer · scroll to zoom<br>it brightens where you look · H hides','drag to look around · tap for the next shape<br>Rest lines the slice up with the cube · H hides'];
+var HINT=['drag to steer · tap for the next form<br>it brightens where you look · H hides','drag to steer · scroll to zoom<br>it brightens where you look · H hides',
+  'drag to look around · tap for the next shape<br>Rest lines the slice up with the cube · H hides',
+  'drag to steer · tap for the next honeycomb<br>you fly forever; every corner is the same · H hides'];
 var SHAPE_TXT={
   Cubes:'Cubes: a tesseract or penteract on every lattice point. This hypercubic lattice is the one lattice gauge theory puts spacetime on to compute the strong force. Cut straight, a tesseract shows a cube; cut across its long diagonal it shows an octahedron at the middle, and every tilt between gives another exact polyhedron.',
   Chambers:'Chambers: the walls are where the lattice\u2019s lowest standing wave, \u03a3 cos 2\u03c0x\u1d62, is zero, sharpened by its odd overtones. They are Chladni figures in four or five dimensions: vibration and shape are the same object here.',
   Tori:'Tori: a ring with its tube spun through the hidden directions. In physics every stable, regular motion lives on a torus (KAM theory): planetary orbits and the field lines in a fusion reactor both wind around nested tori.',
   Spheres:'Spheres: a ball in four or five dimensions. Crossing your 3D slice it appears as a point, swells to a sphere, shrinks and vanishes: how anything higher-dimensional would pass through our space.',
   Shells:'Shells: the logarithmic spiral r = e^{\u03b8/5}, the conch\u2019s growth curve, which keeps its shape as it grows. It is also a straight line in the log-polar map your eye uses, the same map behind Your seeing.'};
+var COMBS=[
+  {s:[4,3,5],cell:'cubes',per:20,ang:'72°',flat:'90°',
+   t:'Hyperbolic space, filled with cubes. In flat space only four cubes fit around an edge, because their corners are right angles. Here space curves away, the cube’s angles shrink to 72°, and five fit. Twenty cubes meet at every corner, and every corner is identical.'},
+  {s:[5,3,4],cell:'dodecahedra',per:8,ang:'90°',flat:'116.6°',
+   t:'Dodecahedra, which cannot fill flat space at all. Here their angles shrink from 116.6° to exactly 90°, so four fit around each edge and eight meet at every corner, like cubes do in flat space.'},
+  {s:[3,5,3],cell:'icosahedra',per:12,ang:'120°',flat:'138.2°',
+   t:'Icosahedra. Their angles shrink from 138.2° to 120°, so three fit around each edge and twelve meet at every corner.'},
+  {s:[5,3,5],cell:'dodecahedra',per:20,ang:'72°',flat:'116.6°',
+   t:'Dodecahedra again, squeezed further: their angles shrink to 72°, five fit around each edge, and twenty meet at every corner.'}];
+var COMB_TAIL=' These are the only four ways to fill hyperbolic space with one bounded regular solid. The census you sent counts mixed versions: 10,242 tilings that use three solids at once.';
+var comb=0, CB=null, CAM=null;
+function mdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]-a[3]*b[3];}
+function jacobi(A){var n=4,a=A.map(function(r){return r.slice();}),V=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  for(var sw=0;sw<80;sw++){var off=0,p,q,k;for(p=0;p<n;p++)for(q=p+1;q<n;q++)off+=a[p][q]*a[p][q];if(off<1e-24)break;
+    for(p=0;p<n;p++)for(q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-18)continue;var th=(a[q][q]-a[p][p])/(2*a[p][q]);
+      var tt=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(tt*tt+1),s=tt*c;
+      for(k=0;k<n;k++){var x=a[k][p],y=a[k][q];a[k][p]=c*x-s*y;a[k][q]=s*x+c*y;}
+      for(k=0;k<n;k++){x=a[p][k];y=a[q][k];a[p][k]=c*x-s*y;a[q][k]=s*x+c*y;}
+      for(k=0;k<n;k++){x=V[k][p];y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y;}}}
+  return {d:[a[0][0],a[1][1],a[2][2],a[3][3]],V:V};}
+function solve4(A,b){var M=A.map(function(r,i){return r.concat([b[i]]);}),n=4;
+  for(var c=0;c<n;c++){var piv=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;var tmp=M[c];M[c]=M[piv];M[piv]=tmp;
+    for(r=0;r<n;r++){if(r===c)continue;var f=M[r][c]/M[c][c];for(var k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+  return M.map(function(r,i){return r[n]/r[i];});}
+function buildComb(sym){
+  var p=sym[0],q=sym[1],r=sym[2],PI=Math.PI;
+  var ang=[[0,PI/p,PI/2,PI/2],[PI/p,0,PI/q,PI/2],[PI/2,PI/q,0,PI/r],[PI/2,PI/2,PI/r,0]];
+  var G=ang.map(function(row,i){return row.map(function(x,j){return i===j?1:-Math.cos(x);});});
+  var E=jacobi(G), neg=0; for(var k=1;k<4;k++)if(E.d[k]<E.d[neg])neg=k;
+  var pos=[0,1,2,3].filter(function(k){return k!==neg;});
+  var N=[0,1,2,3].map(function(i){return [E.V[i][pos[0]]*Math.sqrt(E.d[pos[0]]),E.V[i][pos[1]]*Math.sqrt(E.d[pos[1]]),E.V[i][pos[2]]*Math.sqrt(E.d[pos[2]]),E.V[i][neg]*Math.sqrt(-E.d[neg])];});
+  var A=N.map(function(n){return [n[0],n[1],n[2],-n[3]];});
+  var P=[0,1,2,3].map(function(k){var e=[0,0,0,0];e[k]=1;var x=solve4(A,e);var m=Math.sqrt(Math.max(-mdot(x,x),1e-12));if(x[3]<0)m=-m;return x.map(function(z){return z/m;});});
+  for(k=0;k<4;k++)if(mdot(P[k],N[k])<0)N[k]=N[k].map(function(z){return -z;});
+  return {N:N,P:P,ce:Math.cos(PI/r)};
+}
+function frameAt(P){
+  var e4=P.slice(), cols=[[1,0,0,0],[0,1,0,0],[0,0,1,0]], out=[];
+  cols.forEach(function(v){var c=mdot(v,e4);v=v.map(function(z,i){return z+c*e4[i];});
+    out.forEach(function(u){var d=mdot(v,u);v=v.map(function(z,i){return z-d*u[i];});});
+    var nn=Math.sqrt(mdot(v,v));out.push(v.map(function(z){return z/nn;}));});
+  out.push(e4);return out;}
+function reortho(F){F=F.map(function(c){return c.slice();});
+  var e4=F[3],m=Math.sqrt(Math.max(-mdot(e4,e4),1e-12));F[3]=e4.map(function(z){return z/m;});
+  for(var j=2;j>=0;j--){var v=F[j],c=mdot(v,F[3]);v=v.map(function(z,i){return z+c*F[3][i];});
+    for(var k=j+1;k<3;k++){var d=mdot(v,F[k]);v=v.map(function(z,i){return z-d*F[k][i];});}
+    var nn=Math.sqrt(Math.max(mdot(v,v),1e-12));F[j]=v.map(function(z){return z/nn;});}
+  return F;}
+function rotCols(F,i,j,a){var c=Math.cos(a),s=Math.sin(a),A=F[i],B=F[j];F[i]=A.map(function(z,k){return c*z-s*B[k];});F[j]=A.map(function(z,k){return s*z+c*B[k];});}
+function boostCols(F,s){var ch=Math.cosh(s),sh=Math.sinh(s),A=F[2],B=F[3];F[2]=A.map(function(z,k){return ch*z+sh*B[k];});F[3]=A.map(function(z,k){return sh*z+ch*B[k];});}
+function foldCam(){for(var it=0;it<64;it++){var moved=false;for(var i=0;i<4;i++){var n=CB.N[i],d=mdot(CAM[3],n);
+    if(d<0){CAM=CAM.map(function(c){var e=mdot(c,n);return c.map(function(z,k){return z-2*e*n[k];});});moved=true;}}if(!moved)break;}}
+function steer(dyaw,dpitch){if(!CAM)return;rotCols(CAM,0,2,dyaw);rotCols(CAM,1,2,dpitch);}
+function setComb(k){comb=((k%COMBS.length)+COMBS.length)%COMBS.length;CB=buildComb(COMBS[comb].s);
+  var c=CB.P[3].map(function(z,i){return z+0.08*CB.P[0][i]+0.03*CB.P[1][i];});var m=Math.sqrt(-mdot(c,c));
+  CAM=frameAt(c.map(function(z){return z/m;}));rotCols(CAM,0,2,0.37);rotCols(CAM,1,2,0.21);
+  document.getElementById('bComb').textContent='{'+COMBS[comb].s.join(',')+'}';lastForm=-1;hypKey='';}
+setComb(0);
 var ttl=document.getElementById('ttl'),eq=document.getElementById('eq'),txt=document.getElementById('txt');
 
 // ---------- state ----------
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var still=false;
-var thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
+var combNear=1, thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
 var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
 var T=0, Toff=0, S=0, spin=0, zoom=1;
 var C=[0,0], Ct=[0,0], pan=[0,0], pant=[0,0];
@@ -428,6 +527,10 @@ function setCaption(){
       eq.textContent=FORMS[cur].n+' · '+FORMS[cur].eq+' · u = log r, v = angle';
       txt.textContent=FORMS[cur].t;
       setFelt('f'+cur,'felt: '+FORMS[cur].felt,FORMS[cur].calm);}
+  } else if(mode===3){
+    if(lastForm!==-4){lastForm=-4;var C3=COMBS[comb];ttl.innerHTML='The <i>honeycomb</i>';
+      eq.textContent='{'+C3.s.join(',')+'} · '+C3.cell+' · '+C3.s[2]+' around every edge · '+C3.per+' at every corner · angle '+C3.ang+' (flat: '+C3.flat+')';
+      txt.textContent=C3.t+COMB_TAIL;}
   } else if(mode===2){
     if(lastForm!==-3){lastForm=-3;ttl.innerHTML='The <i>hypercube</i>';txt.textContent=(N5?HYP.t5:HYP.t4)+' '+(SHAPE_TXT[shapeLabel]||'')+(colourT?HYP.col:'');}
   } else if(lastForm!==-2){lastForm=-2;
@@ -438,16 +541,20 @@ function setCaption(){
 function setMode(m,instant){
   if(m===mode&&!instant)return;
   document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
+  document.getElementById('mComb').setAttribute('aria-pressed',m===3);
+  document.getElementById('bComb').hidden=(m!==3);
   document.getElementById('mSee').setAttribute('aria-pressed',m===0);
   ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
-  try{history.replaceState(null,'',['#seeing','#kaleidoscope','#hypercube'][m]);}catch(e){}
+  try{history.replaceState(null,'',['#seeing','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
   if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
 }
 document.getElementById('mSee').onclick=function(){setMode(0);};
 document.getElementById('mHyp').onclick=function(){setMode(2);};
+document.getElementById('mComb').onclick=function(){setMode(3);};
+document.getElementById('bComb').onclick=function(){setComb(comb+1);};
 function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';}
 document.getElementById('d4').onclick=function(){setDims(4);};
 document.getElementById('d5').onclick=function(){setDims(5);};
@@ -478,20 +585,24 @@ var NOTES=[9.5337,12.1730,13.7798,14.3585];
 var JUST=[1,1.25,1.5,2];
 var OSC=[], CUBE=[], CF0=41.2, busM=null, busC=null, subG=null, nG=null;
 function retune(){if(!AC||!sounding)return;var r0=18*NOTES[0], now=AC.currentTime;
-  var inCube=mode===2;
+  var inCube=mode===2||mode===3;
   busM.gain.setTargetAtTime(inCube?0:1,now,0.5);
   if(inCube){
     var slant=clamp((1-cubeAlign)/0.45,0,1);
     var pulse=0.55+0.45*Math.pow(0.5+0.5*Math.sin(2*Math.PI*beat),3);   // the drone swells on each beat
     busC.gain.setTargetAtTime(pulse,now,0.06);
-    CUBE.forEach(function(c,k){
+    if(mode===3){var sy=COMBS[comb].s;
+      CUBE.forEach(function(c,k){if(k>2){c[1].gain.setTargetAtTime(0,now,0.3);return;}
+        c[0].frequency.setTargetAtTime(CF0*sy[k],now,0.4);c[1].gain.setTargetAtTime(0.15/(1+0.15*sy[k]),now,0.4);});
+      subG.gain.setTargetAtTime(0.12+0.5*thru,now,0.2);nG.gain.setTargetAtTime(0.7*thru,now,0.2);
+    } else CUBE.forEach(function(c,k){
       if(k===4&&!N5){c[1].gain.setTargetAtTime(0,now,0.3);return;}
       var f=CF0*(k+1)*(1+0.045*slant*(k%2?1:-1)*(0.5+0.25*k));
       c[0].frequency.setTargetAtTime(f,now,0.3);
       c[1].gain.setTargetAtTime(0.17*cubeShare[k]/(1+0.35*k),now,0.3);
     });
-    subG.gain.setTargetAtTime(0.15+0.5*thru,now,0.2);
-    nG.gain.setTargetAtTime(0.9*thru,now,0.2);
+    if(mode===2){subG.gain.setTargetAtTime(0.15+0.5*thru,now,0.2);
+    nG.gain.setTargetAtTime(0.9*thru,now,0.2);}
   } else busC.gain.setTargetAtTime(0,now,0.5);
   OSC.forEach(function(o,k){var f=18*NOTES[k]+(r0*JUST[k]-18*NOTES[k])*calm;o.frequency.setTargetAtTime(f,AC.currentTime,0.25);});}
 function startSound(){
@@ -540,7 +651,7 @@ var ptrs={}, down=null, pinch0=0, zoom0=1;
 cv.addEventListener('pointerdown',function(e){
   cv.setPointerCapture(e.pointerId); ptrs[e.pointerId]=[e.clientX,e.clientY];
   var ks=Object.keys(ptrs);
-  if(ks.length===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,c0:Ct.slice(),p0:pant.slice(),yw:yaw,pt:pitch};cv.classList.add('drag');}
+  if(ks.length===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,c0:Ct.slice(),p0:pant.slice(),yw:yaw,pt:pitch,lx:e.clientX,ly:e.clientY};cv.classList.add('drag');}
   else if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;if(down)down.moved=true;}
 });
 cv.addEventListener('pointermove',function(e){
@@ -551,7 +662,8 @@ cv.addEventListener('pointermove',function(e){
   var dx=e.clientX-down.x, dy=e.clientY-down.y;
   if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;
   var m=Math.min(innerWidth,innerHeight)/2;
-  if(mode===2){yaw=down.yw-dx/m*1.2;pitch=clamp(down.pt-dy/m*1.2,-1.5,1.5);}
+  if(mode===3){var ddx=e.clientX-down.lx, ddy=e.clientY-down.ly; down.lx=e.clientX; down.ly=e.clientY; steer(-ddx/m*1.0,-ddy/m*1.0);}
+  else if(mode===2){yaw=down.yw-dx/m*1.2;pitch=clamp(down.pt-dy/m*1.2,-1.5,1.5);}
   else if(mode===0){Ct=[down.c0[0]+dx/m,down.c0[1]-dy/m];}
   else{
     var h=Math.hypot(innerWidth,innerHeight)/2;
@@ -565,7 +677,7 @@ function up(e){
   if(Object.keys(ptrs).length)return;
   cv.classList.remove('drag');
   if(down&&!down.moved&&performance.now()-down.t<350){
-    if(hidden)setHidden(false); else if(mode===0)nextForm(); else if(mode===2)nextShape();
+    if(hidden)setHidden(false); else if(mode===0)nextForm(); else if(mode===2)nextShape(); else if(mode===3)setComb(comb+1);
   }
   down=null;
 }
@@ -579,12 +691,12 @@ addEventListener('keydown',function(e){
   if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   var k=e.key.toLowerCase();
   if(k==='h')setHidden(!hidden);
-  else if(k==='m')setMode((mode+1)%3);
+  else if(k==='m')setMode((mode+1)%4);
   else if(k==='s')document.getElementById('bSnd').click();
-  else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();else if(mode===2)nextShape();}
+  else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();else if(mode===2)nextShape();else if(mode===3)setComb(comb+1);}
   else if(k==='escape'&&hidden)setHidden(false);
 });
-function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='seeing'?0:2),true);}
+function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='seeing'?0:(h==='honeycomb'?3:2)),true);}
 addEventListener('hashchange',onHash);
 
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
@@ -592,7 +704,7 @@ function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 // ---------- render ----------
 function resize(){
   var dpr=Math.min(window.devicePixelRatio||1,2);
-  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:2.6e6;
+  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:(mode===3?0.9e6:2.6e6);
   if(px>cap)dpr*=Math.sqrt(cap/px);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   gl.viewport(0,0,cv.width,cv.height);
@@ -667,9 +779,26 @@ function frame(now){
   gl.uniformMatrix3fv(U.uCam,false,[cy,0,-sy, sy*spp,cp,cy*spp, sy*cp,-spp,cy*cp]);
   gl.uniform1f(U.uFov,fov);
   gl.uniform1f(U.uIso,iso);
+  // ---- honeycomb flight ----
+  if(mode===3&&CAM){
+    var fly=dt*sp*0.16; boostCols(CAM,fly);
+    if(!down) steer(dt*sp*0.035*Math.sin(0.07*T),dt*sp*0.025*Math.sin(0.05*T+1.0));
+    foldCam(); CAM=reortho(CAM);
+    gl.uniform4fv(U.uN0,CB.N[0]);gl.uniform4fv(U.uN1,CB.N[1]);gl.uniform4fv(U.uN2,CB.N[2]);gl.uniform4fv(U.uN3,CB.N[3]);
+    gl.uniform4fv(U.uP0,CB.P[0]);gl.uniform1f(U.uCe,CB.ce);
+    gl.uniformMatrix4fv(U.uCamM,false,[].concat(CAM[0],CAM[1],CAM[2],CAM[3]));
+    var dvc=Math.acosh(Math.max(-mdot(CAM[3],CB.P[0]),1));
+    combNear=dvc; thru=Math.exp(-dvc*dvc*10);
+  }
   // how this place feels: symmetry as the measure
   var cT;
-  if(mode===2){
+  if(mode===3){
+    cT=clamp(1-Math.exp(-combNear*combNear*6),0,1);
+    if(combNear<0.18)setFelt('cv','felt: correct, heavy · at a corner where '+COMBS[comb].per+' '+COMBS[comb].cell+' meet',0.1);
+    else if(combNear<0.45)setFelt('cn','felt: correct, settling · passing a corner',0.5);
+    else setFelt('cc','felt: correct, open · inside a cell',1);
+  }
+  else if(mode===2){
     cT=clamp((align-0.55)/0.43,0,1);
     var tilt=Math.round(Math.asin(Math.sqrt(clamp(hid,0,1)))*180/Math.PI);
     var key=(N5?'5':'4')+tilt;
@@ -694,7 +823,7 @@ function frame(now){
   eye=[eye[0]+(eyeT[0]-eye[0])*k,eye[1]+(eyeT[1]-eye[1])*k];
   var nrm=mode!==1?0.5*Math.min(cv.width,cv.height):0.5*Math.hypot(cv.width,cv.height);
   gl.uniform2f(U.uEye,eye[0]*cv.width/2/nrm,eye[1]*cv.height/2/nrm);
-  gl.uniform1f(U.uSeen,seen);gl.uniform1f(U.uCalm,calm);
+  gl.uniform1f(U.uSeen,mode===3?0:seen);gl.uniform1f(U.uCalm,calm);
   gl.drawArrays(gl.TRIANGLES,0,3);
   var dim=mode===2&&!hidden&&now-lastAct>9000;
   ['cap','bar','hint'].forEach(function(id){document.getElementById(id).classList.toggle('dim',dim);});
