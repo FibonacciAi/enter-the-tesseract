@@ -46,6 +46,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 #kzbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 7px) max(12px,env(safe-area-inset-left,0px));background:rgba(9,11,17,.96);border-top:1px solid rgba(243,239,230,.10)}
 #kzread{font:11.5px/1.5 var(--mono);color:var(--ink);min-width:0;flex:1 1 300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kzread b{color:var(--gold);font-weight:500}#kzread .m{color:var(--mute)}
 #kzbtns{display:flex;gap:6px;flex-wrap:wrap}
+#kzatlasp{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:min(430px,calc(100vw - 24px));overflow:auto;padding:10px 13px;border-radius:12px;background:rgba(9,11,17,.95);border:1px solid rgba(243,239,230,.12);font:400 12.5px/1.45 var(--sans);color:var(--ink)}#kzatlasp[hidden]{display:none}#kzatlasp b{font:600 14px var(--display);color:var(--gold)}#kzatlasp p{margin:7px 0 0}#kzatlasp .t{display:inline-block;min-width:26px;padding:0 5px;margin-right:4px;border-radius:4px;background:rgba(242,193,78,.16);color:var(--gold);font:600 11px var(--mono);text-align:center}#kzatlasp .m{color:var(--mute)}
 #kzspec{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:min(520px,calc(100vw - 24px));padding:10px 12px 9px;border-radius:12px;background:rgba(9,11,17,.96);border:1px solid rgba(243,239,230,.12);box-shadow:0 10px 30px rgba(0,0,0,.45)}#kzspec[hidden]{display:none}
 #kzspc{display:block;width:100%;height:158px;border-radius:0;background:none}
 #kzspect{margin:6px 0 0;font:400 12px/1.45 var(--sans);color:var(--mute)}#kzspect b{color:var(--ink);font-weight:600}
@@ -150,11 +151,19 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
   <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span></div>
   <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom</div>
   <div id="kzwhy" role="status"></div>
+  <div id="kzatlasp" hidden><b>Where things live</b>
+    <p><span class="t">ρ</span> hexagonal torus, j = 0 · Bitcoin and Ethereum signatures (secp256k1, y² = x³ + 7) · Ethereum consensus and Zcash (BLS12-381, y² = x³ + 4) · Ethereum precompiles (BN254, y² = x³ + 3) · graphene and every honeycomb or triangular crystal · vortex lattices in superconductors and spinning condensates · F-theory E₆ and E₈ at constant coupling (Dasgupta–Mukhi 1996) · the minimum of the Force energy.</p>
+    <p><span class="t">i</span> square torus, j = 1728 · the curve y² = x³ + x · the square CuO₂ planes of cuprate superconductors · F-theory E₇ · the saddle of the Force energy.</p>
+    <p><span class="t">√2 i</span>, <span class="t">√−7</span> j = 8000 and −3375 · curves with a small extra symmetry that makes them fast (GLV method).</p>
+    <p><span class="t">163</span> e<sup>π√163</sup> = 640320³ + 744 − 7.5×10⁻¹³ · 640320 drives the Chudnovsky formula for π.</p>
+    <p><span class="t">1/φ</span> on the real line · where the golden loop ends; zoom in by φ⁴ = 6.854 and the picture repeats.</p>
+    <p><span class="t">↑</span> up every cusp · j → ∞, tori stretch thin, curves pinch to a node · in type IIB string theory the coupling τ = C₀ + i/gₛ is a point of this map, weak coupling upward; where our universe sits is unknown.</p>
+    <p class="m">Why these points: a symmetric point is a critical point of every symmetric energy (physics settles there) and a shortcut for computation (cryptographers choose it), and the same shortcut helps attackers a little. ML-KEM’s lattices are the higher-dimensional cousins of this map.</p></div>
   <div id="kzspec" hidden><canvas id="kzspc" aria-label="Spectrum of the space of tori at the current point: notes on the line, echoes of the Riemann zeros a quarter below it"></canvas><p id="kzspect"></p></div>
   <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button></div>
   <div id="kzbar">
     <div id="kzread"></div>
-    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
+    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
   </div>
 </div>
 <script>if(location.hostname==="fibonacciai.github.io")document.getElementById("toZeta").href="zeta.html";</script>
@@ -613,7 +622,20 @@ function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt
   ox.font=(w<600?"10px":"11px")+" JetBrains Mono, monospace";var mw=0;lines.forEach(function(l){mw=Math.max(mw,ox.measureText(l).width);});
   var bx=w-mw-24,by=hd.bottom+8;if(bx<8)bx=8;ox.fillStyle="rgba(8,9,12,.82)";ox.fillRect(bx,by,mw+16,lines.length*15+8);
   lines.forEach(function(l,k){ox.fillStyle=k===0?"#F2C14E":"rgba(243,239,230,.85)";ox.fillText(l,bx+8,by+16+k*15);});}
-function drawOverlay(){var w=W,h=H;if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);}ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,w,h);drawDual(w,h);drawForce(w,h);if(dim!==2||!showSP)return;
+
+/* ---- Atlas: where real things live in the space of tori. Every entry is a fact with a source. ---- */
+var atlasOn=false;
+var ATLAS=[{at:[0.5,Math.sqrt(3)/2],tag:"ρ"},{at:[0,1],tag:"i"},{at:[0,Math.SQRT2],tag:"√2 i"},{at:[0.5,Math.sqrt(7)/2],tag:"√−7"},{at:[0.5,Math.sqrt(163)/2],tag:"163"}];
+document.getElementById("kzatlas").addEventListener("click",function(){atlasOn=!atlasOn;this.setAttribute("aria-pressed",String(atlasOn));document.getElementById("kzatlasp").hidden=!atlasOn;if(atlasOn&&dim!==2)setDim(2);dirty=true;});
+function drawAtlas(w,h){var box=document.getElementById("kzatlasp");if(!atlasOn||dim!==2){return;}
+  var hd=document.getElementById("kzhead").getBoundingClientRect(),bar=document.getElementById("kzbar").getBoundingClientRect();box.style.top=(hd.bottom+8)+"px";box.style.maxHeight=Math.max(120,bar.top-hd.bottom-24)+"px";
+  var P=function(t){return [w/2+(t[0]-view.x)/view.s,h/2-(t[1]-view.y)/view.s];};ox.font="600 11px JetBrains Mono, monospace";
+  ATLAS.forEach(function(e){for(var n=-4;n<=4;n++){var q=P([e.at[0]+Math.round(view.x)+n,e.at[1]]);if(q[0]<-20||q[0]>w+20||q[1]<-20||q[1]>h+20)continue;
+    ox.beginPath();ox.arc(q[0],q[1],5,0,7);ox.fillStyle="#F2C14E";ox.fill();ox.lineWidth=2;ox.strokeStyle="#08090c";ox.stroke();
+    var tw=ox.measureText(e.tag).width;ox.fillStyle="rgba(8,9,12,.85)";ox.fillRect(q[0]+8,q[1]-17,tw+8,15);ox.fillStyle="#F2C14E";ox.fillText(e.tag,q[0]+12,q[1]-6);}});
+  var g=P([(Math.sqrt(5)-1)/2+Math.round(view.x),0]);if(g[0]>0&&g[0]<w){var gy=Math.min(g[1],bar.top-6);ox.beginPath();ox.arc(g[0],gy-3,4,0,7);ox.fillStyle="#F2C14E";ox.fill();ox.fillStyle="rgba(8,9,12,.85)";ox.fillRect(g[0]+8,gy-17,34,15);ox.fillStyle="#F2C14E";ox.fillText("1/φ",g[0]+12,gy-6);}
+}
+function drawOverlay(){var w=W,h=H;if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);}ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,w,h);drawDual(w,h);drawForce(w,h);drawAtlas(w,h);if(dim!==2||!showSP)return;
   var now=performance.now()/1000;ox.font=(w<600?"10px":"11px")+" JetBrains Mono, monospace";var lastY=1e9;
   HEEG.slice().sort(function(a,b){return a[2]-b[2];}).forEach(function(H9){var xs=H9[1]+Math.round(view.x-H9[1]);var X=w/2+(xs-view.x)/view.s,Y=h/2-(H9[2]-view.y)/view.s;if(X<-40||X>w+40||Y<-20||Y>h+20)return;
     var big=H9[0]===163,r=big?8+2*Math.sin(now*3):5;ox.beginPath();ox.arc(X,Y,r+4,0,7);ox.fillStyle="rgba(8,9,12,.6)";ox.fill();ox.beginPath();ox.arc(X,Y,r,0,7);ox.fillStyle=big?"#F2C14E":"#FFF4D6";ox.fill();
