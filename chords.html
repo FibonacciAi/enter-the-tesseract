@@ -17,7 +17,7 @@ h1 span{color:var(--gold)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}}
 figure{margin:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0}
 canvas{width:100%;display:block;max-width:100%}
-#tri{aspect-ratio:1.12/1}#space{aspect-ratio:1.5/1;touch-action:none;cursor:grab}#clock{aspect-ratio:1/1}#pair{aspect-ratio:2.4/1}
+#space{aspect-ratio:1.5/1;touch-action:none;cursor:grab}#clock{aspect-ratio:1/1}#pair{aspect-ratio:2.4/1}
 figcaption{font-size:13.5px;color:var(--ink2)}
 figcaption b{color:var(--ink);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -65,7 +65,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .lab-notes summary{cursor:pointer;color:var(--gold)}
 .lab-notes details p{padding-top:8px}
 @media(max-width:640px){.lab-notes,.lab-maps{grid-template-columns:minmax(0,1fr)}.lab-controls{row-gap:10px}}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/chord-shapes.css"><script defer src="assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Enter the Tesseract</a>
 <details class="site-directory">
@@ -76,8 +76,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </details>
 </header>
 <main class="atlas-main" id="main">
-<div class="workbench" data-default-view="voices">
-<nav class="view-rail" aria-label="Views"><a href="#space" data-view-link="voices">3D / 4D</a><a href="#tri" data-view-link="shape">Triangle</a><a href="#clock" data-view-link="cycle">Cycle</a><a href="#landscape-lab" data-view-link="roughness">Roughness</a>
+<div class="workbench" data-default-view="shape">
+<nav class="view-rail" aria-label="Chord Space views"><a href="#tri" data-view-link="shape">Triangle</a><a href="#space" data-view-link="voices">3D / 4D</a><a href="#clock" data-view-link="cycle">Cycle</a><a href="#landscape-lab" data-view-link="roughness">Roughness</a>
 </nav>
 <div class="view-deck">
 <section class="instrument-view" data-view="voices" data-alias="space cap3" aria-label="Voices">
@@ -99,35 +99,59 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   </figure></div>
 </div>
 </section>
-<section class="instrument-view" data-view="shape" data-alias="tri picked" aria-label="Shape">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Chord Space</h1><p>Choose any three notes around the octave. Their gaps locate one point inside the triangle.</p>
-</div>
-</div>
-<div class="scene-visual">
-<figure class="instrument-figure">
-<canvas id="tri" aria-label="Triangle of all three-note chord shapes, with the augmented triad at the centre and the major and minor triads around it">
-</canvas>
-<div class="row"><span class="now" id="picked">Tap a dot to hear that chord</span>
-</div>
-</figure>
-</div>
-</div>
+<section id="tri" class="instrument-view" data-view="shape" data-alias="tri picked voice-loop chord-map" aria-labelledby="shape-heading">
+  <div class="shape-room">
+    <header class="shape-intro">
+      <div><p class="room-name">Chord Space</p><h1 id="shape-heading">Follow a voice</h1></div>
+      <p>Slide C–E–G♯ up four semitones. All three pitch classes return. Follow C4 for three turns to hear it reach C5.</p>
+    </header>
+    <div class="diagram-switch" role="group" aria-label="Choose a diagram">
+      <button type="button" aria-controls="voice-loop" aria-pressed="true">Voice loop</button>
+      <button type="button" aria-controls="chord-map" aria-pressed="false">Gap triangle</button>
+    </div>
+    <div class="shape-panes" data-diagram="voice-loop">
+      <section class="voice-pane" id="voice-loop" aria-labelledby="voice-heading">
+        <div class="pane-heading"><h2 id="voice-heading">Pitch circle</h2><label class="solo-switch"><input id="orbit-solo" type="checkbox">Solo first voice</label></div>
+        <canvas id="voice-orbit" role="img" aria-label="Three voices on a twelve-note pitch circle. The first voice follows C to E to G sharp and back to C an octave higher."></canvas>
+        <ul class="voice-reading" aria-label="Voice pitches at the last landing">
+          <li><i class="marker-first" aria-hidden="true"></i><span>First</span> <b>C4</b></li>
+          <li><i class="marker-second" aria-hidden="true"></i><span>Second</span> <b>E4</b></li>
+          <li><i class="marker-third" aria-hidden="true"></i><span>Third</span> <b>G♯4</b></li>
+        </ul>
+        <div class="shape-transport" role="group" aria-label="Voice loop playback">
+          <button class="scene-primary" id="orbit-play" type="button"><i class="play-glyph" aria-hidden="true"></i><span>Play loop</span></button>
+          <button id="orbit-step" type="button" title="Move forward one turn without sound">Step</button>
+          <button id="orbit-reset" type="button" disabled>Reset</button>
+          <span class="turn-count" id="orbit-count">Turn 0 / 3</span>
+        </div>
+        <span id="orbit-landing" class="chord-sr" aria-live="polite" aria-atomic="true"></span>
+        <span id="orbit-status" class="shape-status" role="status"></span>
+      </section>
+      <section class="gap-pane" id="chord-map" aria-labelledby="gap-heading">
+        <div class="pane-heading"><h2 id="gap-heading">Gap triangle</h2><span>Octave = 12 semitones</span></div>
+        <canvas id="gap-grid" tabindex="0" aria-label="Chord shapes on a triangular grid. Arrow keys select a point. Enter plays its chord." aria-describedby="gap-hint"></canvas>
+        <p id="gap-hint">Tap a dot to hear it. The six neighbours of the centre are major and minor triads.</p>
+        <div class="gap-controls">
+          <label for="gap-choice">Chord shape<select id="gap-choice"></select></label>
+          <button id="gap-play" type="button">Play chord</button>
+        </div>
+        <output id="picked" aria-live="polite">C · E · G♯</output>
+      </section>
+    </div>
+  </div>
 </section>
 <section class="instrument-view" data-view="cycle" data-alias="clock play" aria-label="Cycle">
 <div class="scene-stage ">
 <div class="scene-copy">
 <div class="scene-intro">
-<h1>Chord Space</h1><p>Follow six major and minor chords. Each step moves a single voice by one semitone.</p>
+<h1>Six-chord cycle</h1><p>Hear C major turn into C minor. Each step moves one note a semitone and holds the other two in place.</p>
 </div>
 </div>
 <div class="scene-visual">
 <figure class="instrument-figure">
 <canvas id="clock" aria-label="Pitch clock showing the current chord orbiting the augmented triad">
 </canvas>
-<div class="row"><button id="play" type="button" aria-pressed="false">Play the hexatonic cycle</button><span class="now" id="step">C major</span>
+<div class="row"><button id="play" type="button" aria-pressed="false">Play cycle</button><button id="cycle-step" type="button">Next chord</button><span class="now" id="step" aria-live="polite">C major</span>
 </div>
 </figure>
 </div>
@@ -184,7 +208,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div class="fold-body">
 <div id="cap3">
 </div>
-<div><b>Every chord shape.</b> A dot is a chord, placed by its three gaps (semitones between neighbouring notes, wrapping round the octave). The centre is the <b>augmented triad</b>, evenly spaced, unchanged by a third-turn. The six pink dots around it are the <b>major and minor triads</b>, each one semitone away. Edges are chords with a doubled note (mirrors); corners are unisons. The shaded sliver is one tile of the kaleidoscope.</div>
+<div><b>Three turns of the augmented triad.</b> A turn raises every voice by four semitones. The pitch classes return to C, E and G♯ after each turn. The voice that starts on C4 lands on E4, then G♯4, then C5. The gaps stay at 4 · 4 · 4 throughout the slide.</div>
+<div><b>Every chord shape.</b> A dot is a chord, placed by its three gaps (semitones between neighbouring notes, wrapping round the octave). The centre is the <b>augmented triad</b>, evenly spaced, unchanged by a third-turn. The six highlighted neighbours around it are the <b>major and minor triads</b>, each one semitone away. Edges are chords with a doubled note (mirrors); corners are unisons. The shaded sliver is one tile of the kaleidoscope.</div>
 <div><b>Orbiting the still point.</b> C major → C minor → A♭ major → A♭ minor → E major → E minor → back. Each step moves one note by one semitone, and every chord stays one semitone from an evenly spaced augmented triad (gold), so the cycle circles the still point. In the torus Force view, nearby lattices flow inward toward ρ.</div>
 <figure class="instrument-figure">
 <canvas id="pair" aria-label="The chord kaleidoscope triangle and the modular triangle side by side with matching corners">
@@ -482,20 +507,36 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   get('audition').onclick=()=>hear(false);
   get('audition-three').onclick=()=>hear(true);
   get('silence').onclick=stopSound;
-  render();
+  const roughnessPanel=get('landscape-lab').closest('[data-view]');
+  function enterRoughness() {
+    if(!roughnessPanel.hasAttribute('data-active'))stopSound();
+    else if(!currentMap)render();
+  }
+  new MutationObserver(enterRoughness).observe(roughnessPanel,{attributes:true,attributeFilter:['data-active']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound();});
+  window.addEventListener('pagehide',stopSound);
+  enterRoughness();
 })();
 </script></main>
+<script src="assets/chord-shapes.js"></script>
 <script>
 (function(){
 var NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);var px=Math.round(r.width*d),py=Math.round(r.height*d);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py;}var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
 /* ---- sound ---- */
 var AC=null, chordBus=null, playRequest=0;
+function audioContext(){
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  return AC;
+}
+function stopChord(){
+  playRequest++;
+  if(chordBus)chordBus.gain.setTargetAtTime(0,AC.currentTime,.009);
+}
 async function play(pcs,dur=.8){
   var token=++playRequest;
   try{
-    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-    await AC.resume();
+    await audioContext().resume();
     if(token!==playRequest)return;
     var t=AC.currentTime+.015, bus=AC.createGain(), voices=pcs.length;
     if(chordBus)chordBus.gain.setTargetAtTime(0,AC.currentTime,.01);
@@ -516,7 +557,6 @@ async function play(pcs,dur=.8){
   }
 }
 /* ---- chord triangle ---- */
-var TRI={pts:[]};
 var chordPatterns={
   "4,4,4":"augmented","4,3,5":"major","3,4,5":"minor","3,3,6":"diminished",
   "3,3,3,3":"diminished 7th","4,3,3,2":"dominant 7th","3,3,4,2":"half-diminished 7th",
@@ -533,27 +573,7 @@ function kindOf(a,b,c){
   if(a===0||b===0||c===0)return a+b===0||b+c===0||a+c===0?"unison":"doubled";
   return identifyGaps([a,b,c]).kind;
 }
-function drawTri(){var cv=document.getElementById("tri"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
-  var m=26,side=Math.min(w-2*m,(h-2*m)*2/Math.sqrt(3)),cx=w/2,top=(h-side*Math.sqrt(3)/2)/2;
-  var A=[cx,top],B=[cx-side/2,top+side*Math.sqrt(3)/2],C=[cx+side/2,top+side*Math.sqrt(3)/2];
-  function P(a,b,c){return [(a*A[0]+b*B[0]+c*C[0])/12,(a*A[1]+b*B[1]+c*C[1])/12];}
-  /* one tile: centre, a corner, an edge midpoint */
-  var O=P(4,4,4),V=P(12,0,0),E=P(6,6,0);x.beginPath();x.moveTo(O[0],O[1]);x.lineTo(V[0],V[1]);x.lineTo(E[0],E[1]);x.closePath();x.fillStyle="rgba(169,155,240,.12)";x.fill();
-  x.strokeStyle="rgba(222,214,255,.5)";x.lineWidth=1.6;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.lineTo(C[0],C[1]);x.closePath();x.stroke();
-  x.strokeStyle="rgba(222,214,255,.12)";x.lineWidth=1;[[A,B,C],[B,C,A],[C,A,B]].forEach(function(t){var mid=[(t[1][0]+t[2][0])/2,(t[1][1]+t[2][1])/2];x.beginPath();x.moveTo(t[0][0],t[0][1]);x.lineTo(mid[0],mid[1]);x.stroke();});
-  TRI.pts=[];
-  for(var a=0;a<=12;a++)for(var b=0;b<=12-a;b++){var c=12-a-b,p=P(a,b,c),k=kindOf(a,b,c);
-    var col={augmented:"#f2c14e",major:"#f0828f",minor:"#f0828f",diminished:"#62d6c4",unison:"#807e96",doubled:"rgba(128,126,150,.6)",other:"rgba(188,186,201,.45)"}[k],r=k==="augmented"?8:(k==="major"||k==="minor")?6:k==="diminished"?5:3;
-    x.beginPath();x.arc(p[0],p[1],r,0,7);x.fillStyle=col;x.fill();TRI.pts.push({p:p,a:a,b:b,c:c,k:k});}
-  x.font="500 12px JetBrains Mono, monospace";x.textAlign="center";
-  function lab(t,pt,dy,col){var tw=x.measureText(t).width;x.fillStyle="rgba(7,8,13,.85)";x.fillRect(pt[0]-tw/2-4,pt[1]+dy-11,tw+8,16);x.fillStyle=col;x.fillText(t,pt[0],pt[1]+dy+1);}
-  lab("augmented (60°)",O,-14,"#f2c14e");var mj=P(4,3,5);lab("major",mj,18,"#f0828f");var mn=P(3,4,5);lab("minor",mn,18,"#f0828f");
-  lab("unison (30°)",V,-10,"#bcbac9");lab("doubled tritone (90°)",E,18,"#bcbac9");
-}
-document.getElementById("tri").addEventListener("click",function(e){var r=this.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
-  TRI.pts.forEach(function(q){var d=Math.hypot(q.p[0]-mx,q.p[1]-my);if(d<bd){bd=d;best=q;}});if(!best||bd>18)return;
-  var pcs=[0,best.a,best.a+best.b].map(function(v){return v%12;});play(pcs,1.0);
-  document.getElementById("picked").textContent="gaps "+best.a+" · "+best.b+" · "+best.c+" → "+pcs.map(function(p){return NAMES[p];}).join(" ")+" ("+best.k+")";});
+const shapes=mountChordShapes({fit,kindOf,play,stopChord,audioContext});
 /* ---- pitch clock and the hexatonic cycle ---- */
 var CYC=[["C major",[0,4,7]],["C minor",[0,3,7]],["A♭ major",[8,0,3]],["A♭ minor",[8,11,3]],["E major",[4,8,11]],["E minor",[4,7,11]]],ci=0,timer=null;
 function nearestAug(ch){var best=null,bd=99;for(var r=0;r<4;r++){var aug=[r,r+4,r+8],d=0;var used=[];ch.forEach(function(p){var m=99,mi=-1;aug.forEach(function(q,i){if(used.indexOf(i)>=0)return;var dd=Math.min((p-q+12)%12,(q-p+12)%12);if(dd<m){m=dd;mi=i;}});used.push(mi);d+=m;});if(d<bd){bd=d;best=aug;}}return best;}
@@ -567,8 +587,32 @@ function drawClock(){var cv=document.getElementById("clock"),f=fit(cv),x=f.x,w=f
   for(var pc=0;pc<12;pc++){var q=P(pc),on=ch.indexOf(pc)>=0,au=aug.indexOf(pc)>=0;x.beginPath();x.arc(q[0],q[1],on?15:12,0,7);x.fillStyle=on?"#f0828f":au?"rgba(242,193,78,.25)":"#151826";x.fill();x.strokeStyle="rgba(222,214,255,.3)";x.lineWidth=1;x.stroke();x.fillStyle=on?"#07080d":"#eeedf4";x.fillText(NAMES[pc],q[0],q[1]+1);}
   x.font="500 12px JetBrains Mono, monospace";x.fillStyle="#f2c14e";x.fillText("augmented "+aug.map(function(p){return NAMES[(p+12)%12];}).join(" "),cx,cy);
   document.getElementById("step").textContent=CYC[ci][0];}
-document.getElementById("play").addEventListener("click",function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",String(on));this.textContent=on?"Stop":"Play the hexatonic cycle";
-  clearInterval(timer);if(on){play(CYC[ci][1],0.9);timer=setInterval(function(){ci=(ci+1)%CYC.length;drawClock();play(CYC[ci][1],0.9);},matchMedia("(prefers-reduced-motion: reduce)").matches?1800:1100);}});
+const cyclePlay=document.getElementById("play");
+function stopCycle(){
+  clearInterval(timer);timer=null;
+  cyclePlay.setAttribute("aria-pressed","false");cyclePlay.textContent="Play cycle";
+}
+function hearCycleChord(){
+  // B3 is the semitone below C4. Keep the two common tones in the same register.
+  play(CYC[ci][1].map(pitch=>pitch===11?-1:pitch),.9);
+}
+function advanceCycle(){ci=(ci+1)%CYC.length;drawClock();hearCycleChord();}
+cyclePlay.onclick=()=>{
+  if(timer!==null){stopCycle();stopChord();return;}
+  cyclePlay.setAttribute("aria-pressed","true");cyclePlay.textContent="Stop";
+  hearCycleChord();
+  timer=setInterval(advanceCycle,matchMedia("(prefers-reduced-motion: reduce)").matches?1800:1100);
+};
+document.getElementById("cycle-step").onclick=()=>{stopCycle();advanceCycle();};
+const deck=document.querySelector(".view-deck");
+let activeView=deck.querySelector("[data-active]");
+function stopInstruments(){shapes.stop();stopCycle();stopChord();}
+new MutationObserver(()=>{
+  const next=deck.querySelector("[data-active]");
+  if(next!==activeView){if(activeView)stopInstruments();activeView=next;refreshSpin();}
+}).observe(deck,{subtree:true,attributes:true,attributeFilter:["data-active"]});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopInstruments();});
+window.addEventListener("pagehide",stopInstruments);
 /* ---- matched triangles ---- */
 function drawPair(){var cv=document.getElementById("pair"),f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var half=w/2;
   /* left: Euclidean 30-60-90 */
@@ -692,14 +736,20 @@ function drawSpace(){var cv=document.getElementById("space"),fr=fit(cv),x=fr.x,w
     x.fillStyle=glow;x.fillRect(px-radius*2.6,py-radius*2.6,radius*5.2,radius*5.2);
     x.beginPath();x.arc(px,py,radius,0,2*Math.PI);x.lineWidth=2;x.strokeStyle="#ffe7b7";x.stroke();
   }
+  updatePrismCaption();
+}
+function updatePrismCaption(){
   if(SM.captionMode===SM.mode)return;SM.captionMode=SM.mode;
   document.getElementById("cap3").innerHTML=SM.mode===3?"<b>3D: every three-note chord.</b> Across: its shape (the chord triangle). Up: where it sits in pitch. The top and bottom are glued with a third-turn twist. The gold axis is the four augmented triads; the major and minor triads (pink) wind around it, and the pink loop is one hexatonic cycle (C, Cm, A♭, A♭m, E, Em). Teal: diminished triads.":
     "<b>4D: every four-note chord.</b> Three dimensions show its shape inside a tetrahedron; the slider is the fourth, where it sits in pitch (glued with a quarter-turn). The gold centre is the diminished 7th, the still point. Pink: dominant 7ths; violet: half-diminished; both sit one semitone from the centre. Teal: major and minor 7ths, two away.";}
 var drag3=null, sp3=document.getElementById("space"), spinButton=document.getElementById("spin");
+const prismPanel=sp3.closest("[data-view]");
+let spinFrame=0,lastTurn=0;
 function setSpin(on){
   SM.spin=on;
   spinButton.setAttribute("aria-pressed",String(on));
   spinButton.textContent=on?"Pause turn":"Turn";
+  refreshSpin();
 }
 function auditionChord(chord){
   if(!chord)return;
@@ -757,18 +807,35 @@ spinButton.onclick=function(){
 };
 setSpin(SM.spin);
 motionPreference.addEventListener("change",e=>setSpin(!e.matches));
-var lastTurn=0;
-(function loop3(now){
-  var dt=lastTurn?Math.min(50,now-lastTurn):0;lastTurn=now;
-  if(SM.spin&&!drag3&&!document.hidden&&!sp3.closest("[inert]")){
+function refreshSpin(){
+  if(SM.spin&&!document.hidden&&prismPanel.hasAttribute("data-active")){
+    if(!spinFrame)spinFrame=requestAnimationFrame(turnPrism);
+  } else {
+    cancelAnimationFrame(spinFrame);spinFrame=0;lastTurn=0;
+  }
+}
+function turnPrism(now){
+  spinFrame=0;
+  const dt=lastTurn?Math.min(50,now-lastTurn):0;lastTurn=now;
+  if(!drag3){
     SM.yaw+=dt*.00024;
     if(SM.mode===4){SM.lev=(SM.lev+dt*.00024)%3;document.getElementById("lev").value=Math.round(SM.lev*100);}
     drawSpace();
   }
-  requestAnimationFrame(loop3);
-})(0);
-
-function draw(){drawTri();drawClock();drawPair();drawSpace();}addEventListener("resize",draw);draw();
+  refreshSpin();
+}
+document.addEventListener("visibilitychange",refreshSpin);
+const pairFold=document.getElementById("pair").closest("details");
+pairFold.addEventListener("toggle",()=>{if(pairFold.open)drawPair();});
+function draw(){
+  const view=deck.querySelector("[data-active]")?.dataset.view;
+  if(view==="shape")shapes.draw();
+  if(view==="cycle")drawClock();
+  if(view==="voices")drawSpace();
+  if(pairFold.open)drawPair();
+}
+updatePrismCaption();
+addEventListener("resize",draw);draw();
 })();
 </script>
 </body>
