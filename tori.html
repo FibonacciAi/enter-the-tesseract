@@ -155,6 +155,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
     <p><span class="t">ρ</span> hexagonal torus, j = 0 · Bitcoin and Ethereum signatures (secp256k1, y² = x³ + 7) · Ethereum consensus and Zcash (BLS12-381, y² = x³ + 4) · Ethereum precompiles (BN254, y² = x³ + 3) · graphene and every honeycomb or triangular crystal · vortex lattices in superconductors and spinning condensates · F-theory E₆ and E₈ at constant coupling (Dasgupta–Mukhi 1996) · the minimum of the Force energy.</p>
     <p><span class="t">i</span> square torus, j = 1728 · the curve y² = x³ + x · the square CuO₂ planes of cuprate superconductors · F-theory E₇ · the saddle of the Force energy.</p>
     <p><span class="t">√2 i</span>, <span class="t">√−7</span> j = 8000 and −3375 · curves with a small extra symmetry that makes them fast (GLV method).</p>
+    <p><span class="t">P</span> measured: phosphorene’s rectangular cell, a ≈ 3.31 Å, b ≈ 4.38 Å, sits at τ ≈ 1.32 i. <span class="t">Y</span> measured: the CuO₂ planes of YBa₂Cu₃O₇, a ≈ 3.82 Å, b ≈ 3.89 Å, at τ ≈ 1.017 i, a hair above the square point (standard lattice constants, approximate).</p>
     <p><span class="t">163</span> e<sup>π√163</sup> = 640320³ + 744 − 7.5×10⁻¹³ · 640320 drives the Chudnovsky formula for π.</p>
     <p><span class="t">1/φ</span> on the real line · where the golden loop ends; zoom in by φ⁴ = 6.854 and the picture repeats.</p>
     <p><span class="t">↑</span> up every cusp · j → ∞, tori stretch thin, curves pinch to a node · in type IIB string theory the coupling τ = C₀ + i/gₛ is a point of this map, weak coupling upward; where our universe sits is unknown.</p>
@@ -625,7 +626,7 @@ function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt
 
 /* ---- Atlas: where real things live in the space of tori. Every entry is a fact with a source. ---- */
 var atlasOn=false;
-var ATLAS=[{at:[0.5,Math.sqrt(3)/2],tag:"ρ"},{at:[0,1],tag:"i"},{at:[0,Math.SQRT2],tag:"√2 i"},{at:[0.5,Math.sqrt(7)/2],tag:"√−7"},{at:[0.5,Math.sqrt(163)/2],tag:"163"}];
+var ATLAS=[{at:[0.5,Math.sqrt(3)/2],tag:"ρ"},{at:[0,1],tag:"i"},{at:[0,4.376/3.314],tag:"P"},{at:[0,3.885/3.820],tag:"Y"},{at:[0,Math.SQRT2],tag:"√2 i"},{at:[0.5,Math.sqrt(7)/2],tag:"√−7"},{at:[0.5,Math.sqrt(163)/2],tag:"163"}];
 document.getElementById("kzatlas").addEventListener("click",function(){atlasOn=!atlasOn;this.setAttribute("aria-pressed",String(atlasOn));document.getElementById("kzatlasp").hidden=!atlasOn;if(atlasOn&&dim!==2)setDim(2);dirty=true;});
 function drawAtlas(w,h){var box=document.getElementById("kzatlasp");if(!atlasOn||dim!==2){return;}
   var hd=document.getElementById("kzhead").getBoundingClientRect(),bar=document.getElementById("kzbar").getBoundingClientRect();box.style.top=(hd.bottom+8)+"px";box.style.maxHeight=Math.max(120,bar.top-hd.bottom-24)+"px";
