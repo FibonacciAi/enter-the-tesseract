@@ -11,7 +11,7 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.07;letter-spacing:-.045em;margin
 .intro{max-width:62ch;font-size:18px}.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:18px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden;margin-top:24px}.feature div{padding:clamp(14px,3vw,24px)}.feature h2{margin:0 0 9px}.feature img{display:block;width:100%;height:auto}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.grid article{border-top:1px solid var(--rule);padding:16px 0 12px}.links{display:flex;gap:7px 18px;flex-wrap:wrap}.code{padding:0;list-style:none}.code li{padding:10px 0;border-top:1px solid var(--rule)}.code strong{margin-right:8px}.code a{display:inline-block;margin-right:12px}
 @media(max-width:640px){.grid,.feature{grid-template-columns:minmax(0,1fr)}.feature{gap:0}.feature div{padding-bottom:9px}}
-</style><link rel="stylesheet" href="../assets/atlas.css"><script defer src="../assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="../assets/atlas.css"><link rel="stylesheet" href="../assets/math-entry.css"><script defer src="../assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
@@ -22,37 +22,26 @@ h1{font-size:clamp(34px,6vw,60px);line-height:1.07;letter-spacing:-.045em;margin
 </details>
 </header>
 <main class="atlas-main index-main" id="main">
-<h1>Collection guide</h1>
-<div class="index-layout">
-<div class="index-visual">
-<figure class="index-plate" data-plate="chords"><a href="../chords.html#space"><img src="../assets/plates/chords.webp" width="800" height="520" alt="Chord Space instrument preview" fetchpriority="high"></a>
-<figcaption><strong>Chord Space</strong><span>Hear how moving a single note changes a chord.</span>
-</figcaption>
-</figure>
-<figure class="index-plate" data-plate="tonnetz" hidden><a href="../tonnetz.html"><img src="../assets/plates/tonnetz.webp" width="800" height="520" alt="Tonnetz instrument preview" loading="lazy"></a>
-<figcaption><strong>Tonnetz</strong><span>Trace a tuning from its pitch lattice to the map of tori.</span>
-</figcaption>
-</figure>
-<figure class="index-plate" data-plate="tori" hidden><a href="../tori.html"><img src="../assets/plates/tori.webp" width="800" height="520" alt="Space of Tori instrument preview" loading="lazy"></a>
-<figcaption><strong>Space of Tori</strong><span>Move through the shapes of lattices and hear their resonances.</span>
-</figcaption>
-</figure>
-<figure class="index-plate" data-plate="inside" hidden><a href="../inside.html"><img src="../assets/plates/inside.webp" width="800" height="520" alt="Inside instrument preview" loading="lazy"></a>
-<figcaption><strong>Inside</strong><span>Fly through a hypercube, a honeycomb or a kaleidoscope.</span>
-</figcaption>
-</figure>
-<figure class="index-plate" data-plate="portraits" hidden><a href="../portraits.html"><img src="../assets/plates/portraits.webp" width="800" height="520" alt="Portraits of the Zeros instrument preview" loading="lazy"></a>
-<figcaption><strong>Portraits of the Zeros</strong><span>Step between measured resonance portraits.</span>
-</figcaption>
-</figure>
-<figure class="index-plate" data-plate="zeta" hidden><a href="../zeta.html"><img src="../assets/plates/zeta.webp" width="800" height="520" alt="Critical Line instrument preview" loading="lazy"></a>
-<figcaption><strong>Critical Line</strong><span>Travel the phase field of the Riemann zeta function.</span>
-</figcaption>
-</figure>
-</div>
-<nav class="index-list" aria-label="Open an instrument"><a href="../chords.html#space" data-preview="chords">Chord Space<span aria-hidden="true">↗</span></a><a href="../tonnetz.html" id="tonnetz-title" data-preview="tonnetz">Tonnetz<span aria-hidden="true">↗</span></a><a href="../tori.html" data-preview="tori">Space of Tori<span aria-hidden="true">↗</span></a><a href="../inside.html" data-preview="inside">Inside<span aria-hidden="true">↗</span></a><a href="../portraits.html" data-preview="portraits">Portraits of the Zeros<span aria-hidden="true">↗</span></a><a href="../zeta.html" data-preview="zeta">Critical Line<span aria-hidden="true">↗</span></a>
-</nav>
-</div>
+<section class="entry-hero guide-hero" aria-labelledby="guide-title">
+  <div class="entry-copy">
+    <p class="entry-name">Space of Tori</p>
+    <h1 id="guide-title">Dive into a cusp</h1>
+    <p>Fly over a surface made of torus shapes. Head for the fraction ⅓ and watch the ridges unfold.</p>
+    <div class="entry-actions"><a class="entry-primary" href="../tori.html?dive=3">Dive in 3D <span aria-hidden="true">↗</span></a><a class="entry-secondary" href="../tori.html?dive=4">Dive in 4D</a></div>
+  </div>
+  <figure class="dive-plate"><img src="../assets/plates/cusp-dive.webp" width="700" height="487" alt="The folded 4D projection near the cusp at one third" fetchpriority="high"><figcaption>4D projection near ⅓</figcaption></figure>
+</section>
+<section class="guide-experiments" aria-labelledby="more-experiments">
+  <h2 id="more-experiments">More experiments</h2>
+  <nav aria-label="Choose an experiment">
+    <a id="tonnetz-title" href="../tonnetz.html#paths"><span>Tonnetz</span><strong>Hear two paths to F♯</strong><i aria-hidden="true">↗</i></a>
+    <a href="../chords.html#tri"><span>Chord Space</span><strong>Follow one voice up an octave</strong><i aria-hidden="true">↗</i></a>
+    <a href="../inside.html#hypercube"><span>Inside</span><strong>Compare a 4D and 5D cube</strong><i aria-hidden="true">↗</i></a>
+    <a href="../zeta.html"><span>Critical Line</span><strong>Find the first zeta zero</strong><i aria-hidden="true">↗</i></a>
+    <a href="../portraits.html"><span>Portraits of the Zeros</span><strong>Play a changing portrait</strong><i aria-hidden="true">↗</i></a>
+    <a href="../tori.html#hp"><span>Space of Tori</span><strong>Choose a torus on the map</strong><i aria-hidden="true">↗</i></a>
+  </nav>
+</section>
 <section class="index-research" id="code">
 <h2>Research</h2>
 <div class="index-papers"><a href="chord-space/checks.html">Does the chord hill survive? <span>↗</span></a><a href="hilbert-half-turn/index.html">Hilbert half-turn <span>↗</span></a>

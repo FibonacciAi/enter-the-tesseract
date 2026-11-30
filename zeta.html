@@ -83,7 +83,7 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 @media (max-width:900px){#btns{justify-content:flex-start}#ctl #read{flex:none}#btns button,#btns input{height:30px;padding:0 9px}#btns input{width:96px}.sep{display:none}}
 #head a,#err a{pointer-events:auto;color:var(--gold)}
 #err{background:#080a10;z-index:5}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script>
 </head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
@@ -101,7 +101,7 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 </canvas>
 <div class="hud panel" id="head">
   <h1>Critical Line<button id="info" type="button" aria-expanded="false" aria-label="About this page">i</button>
-</h1><p>Colour shows the phase of ζ(s). The gold line is Re s = ½. At low heights the marks use tabulated ordinates; above the table the page looks for sign changes of Hardy’s Z. The formal Lean proof and its independent checks are described in the <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean and Mathlib statement</a>.</p>
+</h1><div class="entry-cue">Find a zero and look for its marker on the gold line.</div><p>Colour shows the phase of ζ(s). The gold line is Re s = ½. At low heights the marks use tabulated ordinates; above the table the page looks for sign changes of Hardy’s Z. The formal Lean proof and its independent checks are described in the <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean and Mathlib statement</a>.</p>
   <p><a href="research/index.html">Collection guide and research</a></p>
   <span id="alt"></span>
 </div>
@@ -112,12 +112,13 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
   <button id="spin4" aria-pressed="false">Turn</button>
 </div>
 <div class="hud panel" id="ctl">
+  <output id="zero-visit" aria-live="polite"></output>
   <div id="read" aria-live="off">
 </div>
-  <div id="btns"><button id="fly" aria-pressed="false">Fly up</button><button id="d3" aria-pressed="false">3D</button><button id="d4" aria-pressed="false">4D</button><input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t"><button id="go">Go</button><a id="portrait-link" class="lnk" href="portraits.html">Portraits · #1–10</a>
+  <div id="btns"><button id="visit-zero" class="entry-primary" type="button">Find first zero</button><a id="portrait-link" class="lnk" href="portraits.html">Portraits · #1–10</a>
 <details class="scene-tools ">
 <summary>Controls</summary>
-<div class="tool-pop"><button id="mode" aria-label="Change colouring">Phase</button><button id="cam" aria-pressed="false">Close-up</button><button id="warp" title="Jump to the next power of ten">Warp ×10</button><button id="son" aria-pressed="false">Primes</button><button id="gap" aria-pressed="false">Gaps</button><button id="snd" aria-pressed="false">Sound</button><button id="home">Reset</button><a id="tori" class="lnk" href="tori.html" title="Explore the echoes of the zeros on the space of tori">Space of tori</a>
+<div class="tool-pop"><button id="fly" aria-pressed="false">Fly up</button><button id="d3" aria-pressed="false">3D</button><button id="d4" aria-pressed="false">4D</button><input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t"><button id="go">Go</button><button id="mode" aria-label="Change colouring">Phase</button><button id="cam" aria-pressed="false">Close-up</button><button id="warp" title="Jump to the next power of ten">Warp ×10</button><button id="son" aria-pressed="false">Primes</button><button id="gap" aria-pressed="false">Gaps</button><button id="snd" aria-pressed="false">Sound</button><button id="home">Reset</button><a id="tori" class="lnk" href="tori.html" title="Explore the echoes of the zeros on the space of tori">Space of tori</a>
 </div>
 </details>
 </div>
@@ -125,7 +126,7 @@ body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!importan
 <div class="hud" id="why" role="status">
 </div>
 <div id="err">
-<div>This view requires WebGL 2.<br><a id="portrait-fallback" href="portraits.html">Open the portrait viewer</a>
+<div>The moving field needs WebGL2. Explore the tabulated heights here.<br><button type="button" id="fallback-visit">Find first zero</button> <output id="fallback-height" aria-live="polite"></output><br><a id="portrait-fallback" href="portraits.html">Open the portrait viewer</a>
 </div>
 </div><script id="fn" type="x-shader">
 const float PI=3.141592653589793, TAU=6.283185307179586;
@@ -333,7 +334,18 @@ linkPortrait(document.getElementById("portrait-fallback"),requestedZero);
 
 /* ---------- GL setup ---------- */
 var gl=document.getElementById("gl").getContext("webgl2",{antialias:false,preserveDrawingBuffer:true});
-if(!gl){document.getElementById("err").style.display="grid";return;}
+function zeroReading(n){return 'Zero #'+n+' · height '+ZEROS[n-1].toFixed(6);}
+if(!gl){
+  document.getElementById("err").style.display="grid";
+  let n=requestedZero;
+  const button=document.getElementById('fallback-visit'),out=document.getElementById('fallback-height');
+  function fallback(){
+    out.textContent=zeroReading(n);
+    button.textContent=n===ZEROS.length?'First zero':'Next zero';
+    linkPortrait(document.getElementById('portrait-fallback'),n);
+  }
+  if(n)fallback();button.onclick=()=>{n=n%ZEROS.length+1;fallback();};return;
+}
 var cvg=gl.canvas,ov=document.getElementById("ov"),ox=ov.getContext("2d");
 var FN=document.getElementById("fn").textContent;
 function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
@@ -626,12 +638,22 @@ var gapB=document.getElementById("gap");
 gapB.addEventListener("click",function(){gaps=!gaps;gapB.setAttribute("aria-pressed",String(gaps));gp.k=-1;dirty=true;});
 var sonB=document.getElementById("son");
 sonB.addEventListener("click",function(){sonar=!sonar;sonB.setAttribute("aria-pressed",String(sonar));document.body.classList.toggle("sonar",sonar);son.T=-1;dirty=true;});
+var lastVisit=0;
+const visitButton=document.getElementById('visit-zero'), visitReading=document.getElementById('zero-visit');
+function updateVisit(n){
+  lastVisit=n;visitReading.textContent=n?zeroReading(n):'';
+  visitButton.textContent=n===0?'Find first zero':n===ZEROS.length?'First zero':'Next zero';
+}
+visitButton.addEventListener('click',()=>{
+  document.getElementById('zn').value='#'+(lastVisit%ZEROS.length+1);
+  go();
+});
 function go(){var v=parseFloat(String(document.getElementById("zn").value).replace(/[#,\s]/g,""));if(!(v>0))return;
-  var T;if(v<=ZEROS.length&&Number.isInteger(v)){T=ZEROS[v-1];view.s=Math.min(view.s,0.02);}else{T=Math.min(v,TMAX-50);if(T>HI)view.s=Math.min(view.s,0.01);}
-  view.x=0.5;view.y=T;clampView();centreOn(T);clampView();pointer=d3?null:toPx(0.5,T);bump();}
+  var T;if(v<=ZEROS.length&&Number.isInteger(v)){T=ZEROS[v-1];updateVisit(v);view.s=Math.min(view.s,0.02);}else{T=Math.min(v,TMAX-50);updateVisit(0);if(T>HI)view.s=Math.min(view.s,0.01);}
+  setFly(false);view.x=0.5;view.y=T;clampView();centreOn(T);clampView();pointer=d3?null:toPx(0.5,T);bump();}
 document.getElementById("go").addEventListener("click",go);
 document.getElementById("zn").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
-document.getElementById("home").addEventListener("click",function(){setFly(false);v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
+document.getElementById("home").addEventListener("click",function(){updateVisit(0);setFly(false);v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
 window.addEventListener("resize",function(){resize();clampView();});
 (function(){var rd=document.getElementById("why"),ct=document.getElementById("ctl"),last="";
   function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0,p4=document.getElementById("p4"),ph=0;if(!p4.hidden){p4.style.bottom=Math.round(window.innerHeight-top+sh)+"px";ph=p4.getBoundingClientRect().height;}v=Math.max(0,Math.round(window.innerHeight-top+sh+ph+8))+"px";}

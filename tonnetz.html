@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 #listen-state{font-size:13px;color:var(--ink2)}
 #mp{cursor:crosshair}
 #read-status:empty{display:none}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
@@ -52,10 +52,30 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 </details>
 </header>
 <main class="atlas-main" id="main">
-<div class="workbench" data-default-view="lattice">
-<nav class="view-rail" aria-label="Views"><a href="#tn" data-view-link="lattice">Pitch lattice</a><a href="#mp" data-view-link="torus-map">Torus map</a>
+<div class="workbench" data-default-view="paths">
+<nav class="view-rail" aria-label="Views"><a href="#paths" data-view-link="paths">Two paths</a><a href="#tn" data-view-link="lattice">Free play</a><a href="#mp" data-view-link="torus-map">Tuning map</a>
 </nav>
 <div class="view-deck">
+<section id="paths" class="instrument-view" data-view="paths" data-alias="paths" aria-labelledby="paths-title">
+  <div class="entry-hero paths-hero">
+    <div class="entry-copy">
+      <p class="entry-name">Tonnetz</p>
+      <h1 id="paths-title">Two paths to F♯</h1>
+      <p>Start on D. Listen for the last note on each route.</p>
+      <div class="entry-actions">
+        <button class="entry-primary" type="button" id="paths-play">Play both paths</button>
+        <button class="entry-secondary" type="button" id="paths-step">Step through</button>
+      </div>
+      <p class="entry-status" id="paths-read" aria-live="polite" aria-atomic="true">Ready on D</p>
+      <p class="entry-status" id="paths-audio" role="status"></p>
+    </div>
+    <figure class="paths-figure">
+      <div class="path-board" id="path-board" role="group" aria-label="Play a note on either route"><canvas id="paths-grid" aria-hidden="true"></canvas></div>
+      <figcaption class="paths-legend"><span><i></i>Four fifths</span><span><i></i>One major third</span></figcaption>
+    </figure>
+  </div>
+  <details class="fold"><summary>Why do they sound the same?</summary><div class="fold-body"><p>In 12-tone equal temperament, four fifths take you up 28 semitones. Remove two octaves and you have four semitones, one major third. Here every note plays in the same octave so you can compare the two endings directly.</p></div></details>
+</section>
 <section class="instrument-view" data-view="lattice" data-alias="tn periods" aria-label="Lattice">
 <div class="scene-stage music-room lattice-room">
 <div class="scene-copy">
@@ -72,6 +92,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
   <div class="play-actions"><button id="play-pitch" class="listen-button" type="button"><i aria-hidden="true"></i>Play pitch</button></div>
 </figcaption>
 </figure>
+<div class="tuning-bank">
+<h2 id="choose-tuning">Notes per octave</h2>
+<div id="tunings" role="group" aria-labelledby="choose-tuning">
+</div>
+</div>
+
 </div>
 </div>
 </section>
@@ -92,11 +118,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 </div>
 </div>
 </section>
-</div>
-<div class="tuning-bank">
-<h2 id="choose-tuning">Notes per octave</h2>
-<div id="tunings" role="group" aria-labelledby="choose-tuning">
-</div>
 </div>
 <div class="view-notes" data-notes-for="lattice">
 <details class="fold">
@@ -143,6 +164,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
 </footer>
 </main>
 <script id="tuning-data" type="application/json">{"presets":[{"n":12,"f":7,"t":4,"tau":[-0.333333,1.154701],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[0,3],"octaves":1,"ratio":"128/125","cents":41.05885840549558}],"distance":0.3318095935507609},{"n":19,"f":11,"t":6,"tau":[0.115385,1.265729],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,5],"octaves":1,"ratio":"3125/3072","cents":29.613568458786794}],"distance":0.523803732771981},{"n":31,"f":18,"t":10,"tau":[0.346154,2.065138],"periods":[{"v":[4,-1],"octaves":2,"ratio":"81/80","cents":21.50628959671478},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.8757399855908342},{"n":53,"f":31,"t":17,"tau":[-0.403226,1.480624],"periods":[{"v":[8,1],"octaves":5,"ratio":"32805/32768","cents":1.9537207879341596},{"v":[-5,6],"octaves":-1,"ratio":"15625/15552","cents":8.107278862072004}],"distance":0.5427556449695361},{"n":61,"f":36,"t":20,"tau":[-0.5,0.866025],"periods":[{"v":[9,-4],"octaves":4,"ratio":"20000/19683","cents":27.65984767085246},{"v":[-5,9],"octaves":0,"ratio":"1990656/1953125","cents":32.95157954342368}],"distance":0},{"n":65,"f":38,"t":21,"tau":[-0.447368,0.987573],"periods":[{"v":[9,-7],"octaves":3,"ratio":"78732/78125","cents":13.399010734643111},{"v":[-1,8],"octaves":2,"ratio":"393216/390625","cents":11.445289946708723}],"distance":0.14310118108315603}],"dots":[[5,-0.5,1.443376],[7,-0.5,2.020726],[8,-0.0,2.309401],[9,0.214286,1.113461],[10,-0.0,2.886751],[11,0.071429,1.360897],[12,-0.333333,1.154701],[13,-0.5,3.752777],[14,-0.0,1.732051],[15,0.166667,1.443376],[16,-0.307692,1.065877],[17,-0.5,4.907477],[18,-0.333333,1.732051],[19,0.115385,1.265729],[21,-0.166667,2.020726],[22,-0.315789,1.002766],[23,-0.192308,1.532199],[25,0.357143,1.030983],[26,0.0,1.732051],[27,-0.166667,2.598076],[28,0.125,1.515544],[29,-0.447368,1.321828],[31,0.346154,2.065138],[32,-0.357143,0.989743],[33,0.5,3.175426],[34,-0.035714,1.051602],[35,-0.5,1.443376],[37,-0.394737,1.686471],[39,0.5,3.752777],[40,0.5,2.165064],[41,-0.214286,1.690812],[42,0.0,4.041452],[43,-0.423077,2.864546],[45,0.115385,2.99778],[46,0.392857,1.422756],[47,-0.337838,1.100086],[48,0.378378,1.123492],[49,0.306452,1.368879],[50,0.461538,3.330867],[51,-0.131579,2.324595],[52,-0.125,2.814583],[53,-0.403226,1.480624],[54,0.178571,1.670192],[55,-0.192308,3.663954],[56,0.5,1.732051],[58,-0.178571,1.79391],[59,-0.289474,2.689237],[60,-0.142857,2.474358],[61,-0.5,0.866025],[63,-0.5,2.598076],[64,0.25,3.464102],[65,-0.447368,0.987573],[67,0.038462,4.463362],[69,-0.423077,4.596596],[70,0.25,2.165064],[71,0.342105,1.078733],[72,0.225806,2.011414]]}</script>
+<script src="assets/tonnetz-paths.js"></script>
 <script>
 (() => {
   const data = JSON.parse(document.getElementById('tuning-data').textContent);
@@ -309,7 +331,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
     if(near&&near[0]<=14)select(near[1]);
   });
   let audio,voice,request=0;
-  async function sound(groups,message){
+  async function sound(groups,message,errorOutput){
     const token=++request;
     try{
       audio??=new (window.AudioContext||window.webkitAudioContext)();
@@ -330,11 +352,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offse
       get('listen-state').textContent=message;
     }catch{
       if(token===request){
-        if(message)get('listen-state').textContent='Audio is unavailable in this browser.';
+        if(errorOutput)errorOutput.textContent='Audio is unavailable here. The highlighted notes still show both routes.';
+        else if(message)get('listen-state').textContent='Audio is unavailable in this browser.';
         else get('pitch-frequency').textContent='Audio is unavailable in this browser.';
       }
     }
   }
+  mountTonnetzPaths(tuning,names,pc=>sound([[2**(pc/12)]],'',get('paths-audio')),()=>{
+    request++;
+    if(voice)voice.gain.setTargetAtTime(0,audio.currentTime,.008);
+  });
   function hear(just){
     const intervals=just?[1.5,1.25]:[2**(tuning.f/tuning.n),2**(tuning.t/tuning.n)];
     const title=just?'Just reference':tuning.n+'-tone tuning';

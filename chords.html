@@ -65,7 +65,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .lab-notes summary{cursor:pointer;color:var(--gold)}
 .lab-notes details p{padding-top:8px}
 @media(max-width:640px){.lab-notes,.lab-maps{grid-template-columns:minmax(0,1fr)}.lab-controls{row-gap:10px}}
-</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/chord-shapes.css"><script defer src="assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/chord-shapes.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
@@ -103,7 +103,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="shape-room">
     <header class="shape-intro">
       <div><p class="room-name">Chord Space</p><h1 id="shape-heading">Follow a voice</h1></div>
-      <p>Slide C–E–G♯ up four semitones. All three pitch classes return. Follow C4 for three turns to hear it reach C5.</p>
+      <p>Play the loop and follow the gold note. It starts on middle C and comes back one octave higher.</p>
     </header>
     <div class="diagram-switch" role="group" aria-label="Choose a diagram">
       <button type="button" aria-controls="voice-loop" aria-pressed="true">Voice loop</button>
@@ -112,18 +112,18 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     <div class="shape-panes" data-diagram="voice-loop">
       <section class="voice-pane" id="voice-loop" aria-labelledby="voice-heading">
         <div class="pane-heading"><h2 id="voice-heading">Pitch circle</h2><label class="solo-switch"><input id="orbit-solo" type="checkbox">Solo first voice</label></div>
-        <canvas id="voice-orbit" role="img" aria-label="Three voices on a twelve-note pitch circle. The first voice follows C to E to G sharp and back to C an octave higher."></canvas>
-        <ul class="voice-reading" aria-label="Voice pitches at the last landing">
-          <li><i class="marker-first" aria-hidden="true"></i><span>First</span> <b>C4</b></li>
-          <li><i class="marker-second" aria-hidden="true"></i><span>Second</span> <b>E4</b></li>
-          <li><i class="marker-third" aria-hidden="true"></i><span>Third</span> <b>G♯4</b></li>
-        </ul>
         <div class="shape-transport" role="group" aria-label="Voice loop playback">
           <button class="scene-primary" id="orbit-play" type="button"><i class="play-glyph" aria-hidden="true"></i><span>Play loop</span></button>
           <button id="orbit-step" type="button" title="Move forward one turn without sound">Step</button>
           <button id="orbit-reset" type="button" disabled>Reset</button>
           <span class="turn-count" id="orbit-count">Turn 0 / 3</span>
         </div>
+        <canvas id="voice-orbit" role="img" aria-label="Three voices on a twelve-note pitch circle. The first voice follows C to E to G sharp and back to C an octave higher."></canvas>
+        <ul class="voice-reading" aria-label="Voice pitches at the last landing">
+          <li><i class="marker-first" aria-hidden="true"></i><span>First</span> <b>C4</b></li>
+          <li><i class="marker-second" aria-hidden="true"></i><span>Second</span> <b>E4</b></li>
+          <li><i class="marker-third" aria-hidden="true"></i><span>Third</span> <b>G♯4</b></li>
+        </ul>
         <span id="orbit-landing" class="chord-sr" aria-live="polite" aria-atomic="true"></span>
         <span id="orbit-status" class="shape-status" role="status"></span>
       </section>

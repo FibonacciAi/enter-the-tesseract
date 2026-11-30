@@ -1,0 +1,135 @@
+/* The first experiment sits beside its controls and keeps its instructions visible on touch. */
+.atlas-page .entry-hero {
+  display:grid;grid-template-columns:minmax(245px,.72fr) minmax(0,1.45fr);
+  align-items:center;gap:clamp(22px,4vw,66px);position:relative;isolation:isolate;
+  min-height:clamp(395px,64svh,740px);padding:clamp(26px,4vw,62px) 0;
+}
+.atlas-page .entry-copy {z-index:1;min-width:0}
+.atlas-page .entry-copy .entry-name {
+  margin:0 0 12px;color:var(--mint);font:600 14px/1.3 var(--ui);letter-spacing:.025em;
+}
+.atlas-page .entry-copy h1 {
+  margin:0;color:var(--ink);font:500 clamp(46px,6.3vw,100px)/.99 var(--ui);
+  letter-spacing:-.065em;max-width:11ch;text-wrap:balance;
+}
+.atlas-page .entry-copy>p:not(.entry-name,.entry-status){
+  margin:16px 0 0;max-width:36ch;color:#c5d4d3;font:400 clamp(16px,1.6vw,22px)/1.42 var(--ui);
+}
+.entry-actions {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:22px 0 0}
+.atlas-page .entry-primary,.atlas-page .workbench button.entry-primary,.atlas-page #kzbtns>button.entry-primary,
+.atlas-page .scene-dock button.entry-primary,.atlas-page #btns>button.entry-primary {
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;height:auto;
+  padding:11px 18px;background:#ffc189;color:#231a11;border:1px solid transparent;border-radius:5px;
+  font:650 16px/1.2 var(--ui);text-decoration:none;white-space:nowrap;cursor:pointer;
+}
+.atlas-page :is(a,button).entry-primary:hover,.atlas-page .workbench .entry-primary:hover {background:#ffcf9e;color:#21170c}
+.atlas-page .entry-actions .entry-secondary,.atlas-page .workbench .entry-actions button.entry-secondary {
+  display:inline-flex;align-items:center;justify-content:center;min-height:46px;height:auto;padding:7px 3px;
+  background:none;border:0;border-radius:0;color:#e3eeea;font:550 15px/1.3 var(--ui);
+  text-decoration:underline;text-decoration-color:#64938c;text-underline-offset:4px;cursor:pointer;
+}
+.atlas-page .entry-copy .entry-status {margin:14px 0 0;min-height:1.4em;color:var(--mint);font:500 14px/1.4 var(--ui)}
+.atlas-page .entry-copy .entry-status:empty {display:none}
+.atlas-page .dive-plate,.atlas-page .paths-figure {margin:0;padding:0;min-width:0;background:none;border:0;border-radius:0;display:block}
+.atlas-page .dive-plate figcaption {text-align:right;margin:0;padding:5px 2px;color:#a1b6b8;font:500 12px/1.4 var(--ui)}
+.dive-plate img {display:block;width:100%;height:auto;max-height:64svh;object-fit:contain;background:#040509}
+.dive-hero::before,.guide-hero::before {
+  content:"";position:absolute;inset:0 calc(-1 * var(--measure));background:#040509;z-index:-1;
+}
+.atlas-page .dive-hero,.atlas-page .guide-hero {gap:0;grid-template-columns:minmax(235px,.65fr) minmax(0,1.45fr)}
+.atlas-page .dive-dimensions {display:inline-flex;align-items:center}
+.page-tori #kzbtns .dive-dimensions button {
+  min-width:43px;min-height:44px;padding:6px 8px;border-radius:0;border-color:#4b5a61;font:550 14px/1 var(--ui);
+}
+.page-tori #kzbtns>button,.page-tori #kzbtns .scene-tools>summary {min-height:44px}
+.page-tori #kzbtns .tool-pop {min-width:min(295px,calc(100vw - 28px))}
+.page-tori #kzbtns .tool-pop button {min-height:40px}
+.page-tori #kzalt {max-width:62ch;white-space:normal}
+.page-tori #kzhead {pointer-events:none}
+.page-tori #kzbtns {gap:6px}
+.page-tori #kzbtns .scene-tools {margin-left:auto}
+.page-tori #kzx {min-width:44px}
+.atlas-page .path-board {
+  position:relative;height:clamp(245px,47svh,520px);overflow:hidden;border-block:1px solid #294349;
+  background:radial-gradient(ellipse at 53% 50%,#102e30,#09151a 75%);
+}
+.path-board canvas {width:100%;height:100%;aspect-ratio:auto;background:transparent}
+.page-tonnetz .workbench .path-board button {
+  position:absolute;transform:translate(-50%,-50%);z-index:1;width:clamp(44px,4.8vw,68px);height:clamp(44px,4.8vw,68px);
+  border-radius:50%;border:3px solid #edbd78;background:#142025;color:#f7f2e9;padding:0;
+  font:600 clamp(17px,2.1vw,28px)/1 var(--ui);
+}
+.page-tonnetz .workbench .path-board button[data-branch="third"] {border-color:#81d8c9}
+.page-tonnetz .workbench .path-board button.sounding {background:#ffcc8b;color:#23190d;box-shadow:0 0 0 5px #ebba7152}
+.page-tonnetz .workbench .path-board button[data-branch="third"].sounding {background:#8ce4d1;box-shadow:0 0 0 5px #75cebb52}
+.atlas-page .paths-legend {display:flex;flex-wrap:wrap;gap:9px 22px;margin:12px 0 0;color:#d0dedb;font:500 14px/1.4 var(--ui)}
+.paths-legend span {display:inline-flex;align-items:center;gap:8px}
+.paths-legend i {width:22px;height:3px;background:#efbc73}.paths-legend span+span i {background:#80d8c8}
+.atlas-page.page-guide .index-main {padding-top:0}
+.atlas-page .guide-experiments {padding:clamp(26px,4vw,54px) 0 15px}
+.atlas-page .guide-experiments h2 {margin:0 0 14px;color:var(--ink);font:500 clamp(26px,3.4vw,46px)/1.1 var(--ui);letter-spacing:-.04em}
+.guide-experiments nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,84px)}
+.atlas-page .guide-experiments a {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:3px 12px;
+  padding:14px 2px 17px;border-top:1px solid var(--hair);text-decoration:none;color:var(--ink);
+}
+.guide-experiments a span {grid-column:1;font:500 13px/1.35 var(--ui);color:#a8bdbb}
+.guide-experiments a strong {grid-column:1;font:500 clamp(20px,2.15vw,30px)/1.2 var(--ui);letter-spacing:-.035em}
+.guide-experiments a i {grid-column:2;grid-row:1/3;align-self:center;font:normal 22px/1 var(--ui);color:var(--mint)}
+.guide-experiments a:hover strong {text-decoration:underline;text-underline-offset:4px}
+.page-chords .voice-pane .shape-transport {margin:0 0 4px;border-top:0;border-bottom:1px solid var(--hair);padding:8px 0 10px}
+.atlas-page .scene-title .entry-cue,.page-zeta #head .entry-cue {color:#d0dfdd;max-width:35ch;font:400 15px/1.42 var(--ui);margin:8px 0}
+.page-inside #dims {margin:0}
+.page-inside #cube-current,.page-zeta #zero-visit,.page-portraits .track-label {font:550 14px/1.3 var(--ui);color:var(--mint)}
+.page-inside #bar .scene-tools {margin-left:auto}
+.page-inside #bar .tool-pop [aria-label="Space"] {display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;padding-bottom:5px;border-bottom:1px solid var(--hair)}
+.page-portraits .strip .track {width:auto;flex:1 1 100px}
+.page-portraits .strip .row:has(.track-label) {display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+.page-portraits .scene-title .frame-tools {margin:10px 0}
+.page-zeta body.idle:not(.bare) :is(#head,#ctl) {opacity:1;pointer-events:auto}
+.page-zeta #btns {overflow:visible}
+.page-zeta #btns .tool-pop {max-height:60svh;overflow:auto;min-width:min(300px,calc(100vw - 32px))}
+.page-zeta #btns #zn {width:115px;min-height:40px}
+.page-zeta #ctl #read {display:none}
+.page-zeta body.about #ctl #read {display:block}
+.page-zeta #zero-visit:empty {display:none}
+.page-zeta #err {z-index:12;font:500 16px/1.5 var(--ui)}
+.page-zeta #err :is(button,a) {display:inline-flex;align-items:center;min-height:44px;margin:4px}
+.atlas-page :is(.scene-dock,#btns,#kzbtns) :is(button,summary,.lnk):focus-visible,.atlas-page :is(.entry-actions,.path-board) :focus-visible {outline:2px solid #e9fffa;outline-offset:3px}
+@media(max-width:760px) {
+  .atlas-page .entry-hero,.atlas-page .dive-hero,.atlas-page .guide-hero {grid-template-columns:1fr;gap:18px;min-height:0;padding:26px 0 16px}
+  .atlas-page .entry-copy h1 {font-size:clamp(39px,9vw,62px);max-width:none}
+  .atlas-page .entry-copy .entry-name {margin-bottom:6px}
+  .atlas-page .entry-copy>p:not(.entry-name,.entry-status){margin-top:9px;font-size:16px}
+  .entry-actions {margin-top:14px}
+  .atlas-page .dive-plate img {width:100%;height:clamp(205px,34svh,355px);object-fit:cover;object-position:50% 55%}
+  .atlas-page .path-board {height:clamp(190px,32svh,340px)}
+  .atlas-page .paths-legend {font-size:13px}
+  .atlas-page .guide-experiments nav {grid-template-columns:1fr}
+  .atlas-page .guide-experiments a {padding-block:11px}
+  .atlas-page .scene-dock .seg button,.atlas-page .scene-dock button,.page-zeta #btns>button,.page-zeta #btns>.lnk,.atlas-page .scene-tools>summary {min-height:44px;font-size:13px}
+  .page-tori #kzbar {padding:5px 7px}
+  .page-tori #kzread {display:none}
+  .page-tori #kzbtns {width:100%;justify-content:space-between;flex-wrap:wrap}
+  .page-tori #kzbtns>button.entry-primary {min-height:44px;font-size:14px;padding:8px}
+  .page-tori #kzbtns .dive-dimensions button {min-width:38px}
+  .page-tori #kzhead {max-width:calc(100vw - 40px)}
+  .page-tori #kz4 {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:0 10px}
+  .page-tori #kz4 label {grid-row:1}
+  .page-tori #kz4 #kzr1 {grid-column:1;grid-row:2}
+  .page-tori #kz4 #kzr2 {grid-column:2;grid-row:2}
+  .page-tori #kz4 input {width:100%;min-width:0;height:32px}
+  .page-tori #kzspin {grid-column:3;grid-row:1/3;min-height:44px}
+  .page-portraits .strip .row:has(.track-label) {order:2}
+  .page-portraits .strip>.row:first-child {order:1}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .atlas-page .entry-hero {grid-template-columns:minmax(242px,.85fr) minmax(0,1.15fr);gap:17px;padding:14px 0}
+  .atlas-page .entry-copy h1 {font-size:clamp(33px,5vw,54px)}
+  .atlas-page .entry-copy>p:not(.entry-name,.entry-status) {font-size:14px;margin-top:6px}
+  .atlas-page .entry-actions {margin-top:9px}
+  .atlas-page .entry-copy .entry-status {margin-top:6px}
+  .atlas-page .path-board {height:clamp(175px,60svh,245px)}
+  .atlas-page .dive-plate img {height:clamp(165px,60svh,280px);object-fit:contain}
+  .page-zeta #btns .tool-pop,.page-inside #bar .tool-pop {max-height:57svh;overflow:auto}
+}

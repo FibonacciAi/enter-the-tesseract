@@ -59,7 +59,7 @@ h1{letter-spacing:-.01em}
 .frame-table button{padding:5px 8px}
 .load{pointer-events:none}
 #data-choice{display:block;margin:10px 0;padding:8px;background:var(--panel,#161822);color:var(--ink);pointer-events:auto}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
@@ -81,14 +81,16 @@ h1{letter-spacing:-.01em}
 <section class="card scene-title">
 <h1>Portraits of the <i>Zeros</i>
 </h1>
+<p class="entry-cue">Play the frames to watch the colour field change. Pause on any pattern you want to explore.</p>
 <div class="read" id="read">
 </div>
+<details class="scene-information">
+<summary>Choose a zero &amp; read more</summary>
 <div class="frame-tools">
     <label>Reference zero <select id="zero-choice" disabled aria-label="Choose a reference zero"></select></label>
     <a id="critical-zero" href="zeta.html?zero=1">Open #1 on the Critical Line</a>
   </div>
-<details class="scene-information">
-<summary>Portrait details</summary>
+
 <details class="field-notes">
 <summary>How to read the field</summary>
 <div class="fold-body"><p id="say"></p>
@@ -138,7 +140,7 @@ h1{letter-spacing:-.01em}
 </details>
 </section>
 <div class="strip scene-dock">
-<div class="row"><button id="prev" type="button">‹ zero</button><button id="play" type="button" aria-pressed="false">Play</button><button id="next" type="button">zero ›</button>
+<div class="row"><button id="play" class="entry-primary" type="button" aria-pressed="false">Play frames</button><button id="prev" aria-label="Previous zero" type="button">← Zero</button><button id="next" aria-label="Next zero" type="button">Zero →</button>
 <details class="scene-tools ">
 <summary>View</summary>
 <div class="tool-pop"><button id="marks" type="button" aria-pressed="true">Whirlpools</button><button id="home" type="button">Reset view</button>
@@ -147,7 +149,7 @@ h1{letter-spacing:-.01em}
 </details>
 </div>
 <div class="row">
-    <div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t">
+    <label class="track-label" for="t">Frame height</label><div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t">
 </div>
   </div>
 </div><script id="portrait-data" type="application/json"></script>
@@ -267,7 +269,7 @@ function jump(dir){
 document.getElementById("next").onclick=function(){jump(1);};document.getElementById("prev").onclick=function(){jump(-1);};
 document.getElementById("marks").onclick=function(){marks=!marks;this.setAttribute("aria-pressed",String(marks));overlay();};
 document.getElementById("home").onclick=function(){view={x:0,y:1.05,w:2.6};draw();};
-var timer=null;document.getElementById("play").onclick=function(){playing=!playing;this.setAttribute("aria-pressed",String(playing));this.textContent=playing?"Pause":"Play";
+var timer=null;document.getElementById("play").onclick=function(){playing=!playing;this.setAttribute("aria-pressed",String(playing));this.textContent=playing?"Pause":"Play frames";
   clearInterval(timer);if(playing)timer=setInterval(function(){k=(k+1)%F.length;document.getElementById("t").value=k;draw();},matchMedia("(prefers-reduced-motion: reduce)").matches?600:140);};
 var pts={},drag=null,pinch=null;
 cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);

@@ -121,17 +121,6 @@
   }
   revealHash();window.addEventListener('hashchange',revealHash);
 
-  const plates=Array.from(document.querySelectorAll('[data-plate]'));
-  for(const item of document.querySelectorAll('[data-preview]')){
-    const preview=()=>{
-      for(const plate of plates) plate.hidden=plate.dataset.plate!==item.dataset.preview;
-      for(const a of document.querySelectorAll('[data-preview]')) a.toggleAttribute('data-selected',a===item);
-    };
-    item.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')preview();});
-    item.addEventListener('focus',preview);
-  }
-  document.querySelector('[data-preview]')?.setAttribute('data-selected','');
-
   // Keep the fullscreen field's own Hide and recovery interactions authoritative.
   if(root.classList.contains('page-inside')) {
     const cap=document.getElementById('cap');

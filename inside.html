@@ -67,7 +67,7 @@ h1{letter-spacing:-.01em}
 .guide-link{color:var(--lit);font:500 12px var(--sans);justify-self:start}
 .cap{box-sizing:border-box;width:min(395px,calc(100vw - 32px));max-width:none;max-height:58vh;overflow:auto;align-content:start;z-index:2;overscroll-behavior:contain}
 @media(max-width:640px){.cap{max-height:48vh}}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script></head>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script></head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
 <details class="site-directory">
@@ -84,9 +84,10 @@ h1{letter-spacing:-.01em}
 <section class="chrome cap scene-title" id="cap">
 <h1 id="ttl">The <i>hypercube</i>
 </h1>
-<div class="eq" id="eq">cortex: cos 6u</div>
+<p class="entry-cue" id="cube-cue">Switch between 4D and 5D to see what an extra dimension adds.</p>
 <details class="scene-information">
 <summary>About this shape</summary>
+<div class="eq" id="eq">cortex: cos 6u</div>
 <details class="field-notes">
 <summary>Field notes</summary>
 <div class="fold-body"><p id="txt"></p>
@@ -107,19 +108,20 @@ h1{letter-spacing:-.01em}
 </div>
 <div class="chrome bar scene-dock" id="bar">
 <div class="row">
-<div class="seg" role="group" aria-label="Space">
+<div class="seg" role="group" aria-label="Dimensions" id="dims">
+      <button id="d4" aria-pressed="true">4D</button>
+      <button id="d5" aria-pressed="false">5D</button>
+    </div>
+<output id="cube-current" aria-live="polite"></output>
+<details class="scene-tools ">
+<summary>Scenes &amp; controls</summary>
+<div class="tool-pop"><div class="seg" role="group" aria-label="Space">
       <button id="mComb" aria-pressed="false">Honeycomb</button>
       <button id="mHyp" aria-pressed="true">Hypercube</button>
       <button id="mSee" aria-pressed="false">Form constants</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
     </div>
-<div class="seg" role="group" aria-label="Dimensions" id="dims">
-      <button id="d4" aria-pressed="false">4D</button>
-      <button id="d5" aria-pressed="true">5D</button>
-    </div>
-<details class="scene-tools ">
-<summary>Controls</summary>
-<div class="tool-pop"><button id="bShape">Cubes</button><button id="bComb" hidden>{4,3,5}</button><button id="bRest" aria-pressed="false">Rest</button><button id="bCol" aria-pressed="false">Colour</button><button id="bSnd" aria-pressed="false">Sound</button><button id="bStill" aria-pressed="false">Still</button><button id="bFull">Fullscreen</button><button id="bHide">Hide</button>
+<button id="bShape">Cubes</button><button id="bComb" hidden>{4,3,5}</button><button id="bRest" aria-pressed="false">Rest</button><button id="bCol" aria-pressed="false">Colour</button><button id="bSnd" aria-pressed="false">Sound</button><button id="bStill" aria-pressed="false">Still</button><button id="bFull">Fullscreen</button><button id="bHide">Hide</button>
 </div>
 </details>
 </div>
@@ -131,6 +133,8 @@ function showCubeCounts(dimension) {
     for(let i=1;i<=k;i++) ways=ways*(n-i+1)/i;
     return ways;
   }
+  const squares=choose(dimension,2)*2**(dimension-2);
+  document.getElementById('cube-current').textContent=squares+' square faces';
   const label=['vertices','edges','square faces','cubic cells'][k];
   const four=choose(4,k)*2**(4-k), five=choose(5,k)*2**(5-k);
   const fixed=dimension-k, freeSets=choose(dimension,k);
@@ -151,7 +155,14 @@ var gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer
 if(!gl){
   document.getElementById('nogl').hidden=false;
   document.getElementById('nogl').textContent='The moving view needs WebGL2. The face counts work here.';
-  document.getElementById('bar').hidden=true;
+  document.querySelector('#bar .scene-tools').hidden=true;
+  const dimension=Number(new URLSearchParams(location.search).get('dimension'))===5?5:4;
+  function chooseCount(n) {
+    for(const d of [4,5]) document.getElementById('d'+d).setAttribute('aria-pressed',String(d===n));
+    showCubeCounts(n);
+  }
+  chooseCount(dimension);
+  for(const d of [4,5])document.getElementById('d'+d).onclick=()=>chooseCount(d);
   document.getElementById('felt').hidden=true;
   document.getElementById('eq').hidden=true;
   document.querySelector('.scene-information').open=true;
@@ -561,7 +572,7 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 var still=Boolean(reduce);
 document.getElementById('bStill').setAttribute('aria-pressed',String(still));
 var combNear=1, thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
-var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
+var mode=2, N5=0, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
 var T=0, Toff=0, S=0, spin=0, zoom=1;
 var C=[0,0], Ct=[0,0], pan=[0,0], pant=[0,0];
 var fade=1, fadeTarget=1, pendingMode=-1;
@@ -604,17 +615,17 @@ function setCaption(){
 }
 
 function setMode(m,instant){
-  if(m===mode&&!instant)return;
+  if(!instant&&m===(pendingMode<0?mode:pendingMode))return;
   document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
   document.getElementById('mComb').setAttribute('aria-pressed',m===3);
   document.getElementById('bComb').hidden=(m!==3);
   document.getElementById('cube-counts').hidden=(m!==2);
   document.getElementById('mSee').setAttribute('aria-pressed',m===0);
-  ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
+  ['dims','bRest','bCol','bShape','cube-current','cube-cue'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
   try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
-  if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
+  if(instant||reduce||m===mode){pendingMode=-1;fadeTarget=1;if(instant||reduce)fade=1;mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
 }
 document.getElementById('mSee').onclick=function(){setMode(0);};

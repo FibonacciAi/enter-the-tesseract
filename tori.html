@@ -62,7 +62,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 #kbtns button{height:28px;padding:0 9px;font-size:12px}#kbtns button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 #force-lab{margin:18px 0}#force-lab a{color:var(--gold)}#force-lab label{display:inline-flex;align-items:center;gap:8px}#probe-step{width:min(30vw,155px)}
 #energy-profile{width:min(100%,640px);height:auto;align-self:center}#immerse-status:empty{display:none}
-</style><link rel="stylesheet" href="assets/atlas.css"><script defer src="assets/atlas.js"></script>
+</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script>
 </head>
 <body>
 <header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
@@ -75,15 +75,31 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 </header>
 
 <main class="wrap atlas-main" id="main">
-<div class="workbench" data-default-view="shapes">
-<nav class="view-rail" aria-label="Views"><a href="#hp" data-view-link="shapes">Shape map</a><a href="#force-lab" data-view-link="energy">Energy</a><a href="#wave" data-view-link="waves">Waves</a><a href="#loops" data-view-link="loops">Loops</a><a href="#knv" data-view-link="knots">Knots</a>
+<div class="workbench" data-default-view="dive">
+<nav class="view-rail" aria-label="Views"><a href="#cusp" data-view-link="dive">Cusp dive</a><a href="#hp" data-view-link="shapes">Shape map</a><a href="#force-lab" data-view-link="energy">Energy</a><a href="#wave" data-view-link="waves">Waves</a><a href="#loops" data-view-link="loops">Loops</a><a href="#knv" data-view-link="knots">Knots</a>
 </nav>
 <div class="view-deck">
+<section id="cusp" class="instrument-view" data-view="dive" data-alias="cusp" aria-labelledby="cusp-title">
+  <div class="entry-hero dive-hero">
+    <div class="entry-copy">
+      <p class="entry-name">Space of Tori</p>
+      <h1 id="cusp-title">Dive into a cusp</h1>
+      <p>Fly towards the fraction ⅓. Watch the tiled surface stretch into ridges as you get closer.</p>
+      <div class="entry-actions">
+        <button type="button" class="entry-primary" data-dive="3">Dive in 3D <span aria-hidden="true">↗</span></button>
+        <button type="button" class="entry-secondary" data-dive="4">Dive in 4D</button>
+      </div>
+      <p id="dive-status" class="entry-status" role="status"></p>
+    </div>
+    <figure class="dive-plate"><img src="assets/plates/cusp-dive.webp" width="700" height="487" fetchpriority="high" alt="The folded 4D projection near the cusp at one third"><figcaption>4D projection near ⅓</figcaption></figure>
+  </div>
+  <details class="fold dive-note"><summary>What am I looking at?</summary><div class="fold-body"><p>Each point names a torus shape. Near a cusp, one loop gets very short compared with the other. In 3D the height shows the size of the modular function <i>j</i> on a logarithmic scale. The 4D view projects both parts of its complex value along with the two coordinates of the shape. Switch dimensions inside the dive to compare the same place.</p></div></details>
+</section>
 <section class="instrument-view" data-view="shapes" data-alias="hp tor immerse" aria-label="Shapes">
 <div class="scene-stage ">
 <div class="scene-copy">
 <div class="scene-intro">
-<h1>Space of Tori</h1><p>Move the point to reshape a torus, or step inside the repeating geometry.</p><button id="immerse" type="button" class="scene-primary">Immerse</button>
+<h1>Shape map</h1><p>Drag the gold point to choose a torus. Open its sketch below to see how the loops wrap.</p><button id="immerse" type="button" class="scene-primary">Open the 2D atlas</button>
 <div class="layer-links"><button type="button" data-layer="kzatlas">Atlas</button><button type="button" data-layer="kzforce">Force</button><button type="button" data-layer="kzspecb">Notes &amp; echoes</button>
 </div><span class="stat" id="immerse-status" role="status"></span>
 </div>
@@ -268,14 +284,14 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 <footer class="page-footer"><a href="chords.html">Chord Space <span aria-hidden="true">↗</span></a><a id="toZeta" href="zeta.html">Critical Line <span aria-hidden="true">↗</span></a>
 </footer>
 </main>
-<div id="kz" hidden>
+<div id="kz" role="dialog" aria-modal="true" aria-labelledby="dive-title" hidden>
   <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant">
 </canvas>
 <canvas id="kzo" aria-hidden="true">
 </canvas>
-  <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span>
+  <div id="kzhead"><b id="dive-title">Torus atlas</b><span id="kzalt"></span>
 </div>
-  <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom</div>
+  <div id="kzhint">Drag to look around · pinch or scroll to zoom</div>
   <div id="kzwhy" role="status">
 </div>
   <div id="kzatlasp" hidden><b>Where things live</b>
@@ -297,12 +313,11 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
   <div id="kzbar">
     <div id="kzread">
 </div>
-    <div id="kzbtns"><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button>
-<details class="scene-tools">
-<summary>View</summary>
-<div class="tool-pop"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button>
-</div>
-</details><button id="kzx" type="button">Exit ✕</button>
+    <div id="kzbtns">
+      <button id="kzdive" type="button" class="entry-primary">Dive to a cusp</button>
+      <div class="dive-dimensions" role="group" aria-label="Projection"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button></div>
+      <details class="scene-tools"><summary>More</summary><div class="tool-pop"><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button></div>
+</details><button id="kzx" type="button">Exit</button>
 </div>
   </div>
 </div>
@@ -915,7 +930,7 @@ var focus=false;function readout(){var t=probe&&dim===2?toT(probe[0],probe[1]):[
   else msg="A torus with no mirror symmetry. Its shape is the point "+x.toFixed(3)+" + "+y.toFixed(3)+"i in the gold region; every tile shows the same colours because j only depends on the shape.";
   why.innerHTML=msg;var bar=document.getElementById("kzbar").getBoundingClientRect(),st=document.getElementById("kz4"),sh2=st.hidden?0:st.getBoundingClientRect().height;why.style.bottom=(innerHeight-bar.top+sh2+8)+"px";}
 var pts={},pinch=null,drag=null,hold=0;
-cv.addEventListener("pointerdown",function(e){focus=false;cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
+cv.addEventListener("pointerdown",function(e){anim=null;focus=false;cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
   if(ids.length===1){drag={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y},c:{yaw:cam.yaw,pitch:cam.pitch}};clearTimeout(hold);if(dim===2)hold=setTimeout(function(){probe=[e.clientX,e.clientY];drag=null;dirty=true;},300);}
   if(ids.length===2){clearTimeout(hold);var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:toT((a[0]+b[0])/2,(a[1]+b[1])/2)};drag=null;}});
 cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Object.keys(pts).length){if(dim===2){probe=[e.clientX,e.clientY];dirty=true;}return;}if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];
@@ -927,45 +942,83 @@ cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Objec
   clamp();dirty=true;});
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
-cv.addEventListener("wheel",function(e){e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
+cv.addEventListener("wheel",function(e){anim=null;e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
 var anim=null;function flyTo(x,y,s,ms){var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
-var dives=[[1/3,0],[2/5,0],[3/8,0],[0.6180339887,0],[0,0]],di=0;
-document.getElementById("kzdive").addEventListener("click",function(){var d=dives[di++%dives.length];flyTo(d[0],H*2e-5*0.5,2e-5,2600);});
-document.getElementById("kz163").addEventListener("click",function(){showSP=true;this.setAttribute("aria-pressed","true");
+var cuspStops=[[1,3],[2,5],[3,8],[0,1]], nextCusp=0, diveOpener=null;
+function diveToCusp() {
+  const [p,q]=cuspStops[nextCusp];
+  nextCusp=(nextCusp+1)%cuspStops.length;
+  document.getElementById('kzdive').textContent='Next cusp';
+  document.getElementById('dive-title').textContent='Cusp at '+(q===1?String(p):p+'/'+q);
+  const scale=2e-5;
+  flyTo(p/q,H*scale/2,scale,matchMedia('(prefers-reduced-motion: reduce)').matches?1:2600);
+}
+document.getElementById('kzdive').addEventListener('click',diveToCusp);
+document.getElementById("kz163").addEventListener("click",function(){document.getElementById("dive-title").textContent="Special points";showSP=true;this.setAttribute("aria-pressed","true");
   if(dim!==2){var y=Math.sqrt(163)/2;flyTo(0.5,y,Math.max(1.2/W,1.6/H),1800);setTimeout(function(){focus=true;dirty=true;},1850);return;}
   var top=7.0,bot=0.6,s0=(top-bot)/(H*0.78);flyTo(0.25,(top+bot)/2,Math.max(s0,1.6/W),1600);
   setTimeout(function(){focus=true;probe=null;dirty=true;},1650);});
-document.getElementById("kzhome").addEventListener("click",function(){dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
+document.getElementById("kzhome").addEventListener("click",function(){document.getElementById("dive-title").textContent="Torus atlas";dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
 document.getElementById("kzd2").addEventListener("click",function(){setDim(2);});document.getElementById("kzd3").addEventListener("click",function(){setDim(3);});document.getElementById("kzd4").addEventListener("click",function(){setDim(4);});
 document.getElementById("kzr1").addEventListener("input",function(){rot4.a=this.value/1000*Math.PI;dirty=true;});document.getElementById("kzr2").addEventListener("input",function(){rot4.b=this.value/1000*Math.PI/2;dirty=true;});
 document.getElementById("kzspin").addEventListener("click",function(){spin=!spin;this.setAttribute("aria-pressed",String(spin));});
 document.getElementById("kzcol").addEventListener("click",function(){colMode=1-colMode;this.textContent=colMode?"tile colour":"j colour";dirty=true;});
 document.getElementById("kzmir").addEventListener("click",function(){mir=!mir;this.setAttribute("aria-pressed",String(mir));dirty=true;});
-function exit(){if(actx&&sndOn){sndOn=false;document.getElementById("kzsnd").setAttribute("aria-pressed","false");master.gain.setTargetAtTime(0,actx.currentTime,0.1);}kz.hidden=true;document.body.style.overflow="";if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});}
+function setImmersiveFocus(on) {
+  document.getElementById('main').inert=on;
+  document.querySelector('.sitebar').inert=on;
+}
+function exit() {
+  anim=null;
+  if(actx&&sndOn){
+    sndOn=false;document.getElementById('kzsnd').setAttribute('aria-pressed','false');
+    master.gain.setTargetAtTime(0,actx.currentTime,.1);
+  }
+  kz.hidden=true;document.body.style.overflow='';setImmersiveFocus(false);
+  const opener=diveOpener;
+  function restore(){if(kz.hidden&&opener)opener.focus({preventScroll:true});}
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().then(restore,restore);
+  else restore();
+}
 document.getElementById("kzx").addEventListener("click",exit);window.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kz.hidden)exit();});
-function openImmersive(layer) {
+function openImmersive(layer,dimension,opener) {
+  diveOpener=opener||document.getElementById('immerse');
+  const status=document.getElementById(dimension?'dive-status':'immerse-status');
+  status.textContent='';
   kz.hidden=false;document.body.style.overflow="hidden";
   if(!gl&&!init()){
     kz.hidden=true;document.body.style.overflow="";
-    document.getElementById('immerse-status').textContent='Immersive layers need WebGL2. The energy probe and the 2D maps work here.';
-    document.getElementById('immerse-status').scrollIntoView({block:'nearest'});
+    status.textContent='This browser could not open the WebGL2 dive. ';
+    const link=document.createElement('a');link.href='#hp';link.textContent='Explore the 2D shape map';status.append(link);
+    status.scrollIntoView({block:'nearest'});
     return;
   }
   resize();view={x:0,y:1.15,s:Math.max(2.6/W,2.2/H)};dirty=true;
-  if(layer){
-    setDim(2);
-    for(const id of ['kzatlas','kzforce','kzspecb']){
-      const b=document.getElementById(id);
-      if((b.getAttribute('aria-pressed')==='true') !== (id===layer))b.click();
-    }
+  setImmersiveFocus(true);anim=null;nextCusp=0;
+  document.getElementById('kzdive').textContent='Dive to a cusp';
+  document.getElementById('dive-title').textContent='Torus atlas';
+  document.querySelector('#kzbtns .scene-tools').open=false;
+  for(const id of ['kzatlas','kzforce','kzspecb']){
+    const button=document.getElementById(id);
+    if((button.getAttribute('aria-pressed')==='true') !== (id===layer))button.click();
   }
-  if(kz.requestFullscreen)kz.requestFullscreen().catch(function(){});
+  setDim(dimension||2);
+  if(dimension)diveToCusp();
+  if(kz.requestFullscreen&&navigator.userActivation?.isActive)kz.requestFullscreen().catch(function(){});
+  document.getElementById(dimension?'kzdive':'kzd2').focus({preventScroll:true});
 }
-document.getElementById("immerse").addEventListener("click",()=>openImmersive());
-document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer));
+document.getElementById('immerse').addEventListener('click',e=>openImmersive(null,0,e.currentTarget));
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer,0,b));
+document.querySelectorAll('[data-dive]').forEach(b=>b.onclick=()=>openImmersive(null,Number(b.dataset.dive),b));
+const initialDive=new URLSearchParams(location.search).get('dive');
+if(!location.hash&&['3','4'].includes(initialDive))window.addEventListener('DOMContentLoaded',()=>{
+  openImmersive(null,Number(initialDive),document.querySelector('[data-dive="'+initialDive+'"]'));
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!kz.hidden&&wasFullscreen)exit();wasFullscreen=!!document.fullscreenElement;});
+var wasFullscreen=false;
 window.addEventListener("resize",function(){if(!kz.hidden)resize();});
-var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
-  else if(dim>2&&!kz.hidden&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(!kz.hidden&&dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
+  else if(dim>2&&!kz.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
 window.__kz={dim:function(d){setDim(d);},open:function(){document.getElementById("immerse").click();},view:view,set:function(x,y,s){view.x=x;view.y=y;view.s=s;dirty=true;},probe:function(px,py){probe=[px,py];dirty=true;}};
 })();
 </script>
