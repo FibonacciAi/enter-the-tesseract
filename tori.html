@@ -88,6 +88,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
       <div class="entry-actions">
         <button type="button" class="entry-primary" data-dive="3" disabled>Dive in 3D <span aria-hidden="true">↗</span></button>
         <button type="button" class="entry-secondary" data-dive="4" disabled>Dive in 4D</button>
+        <button type="button" class="entry-secondary" id="echo-loop" data-dive="4" data-echo disabled>Try the echo loop</button>
       </div>
       <p id="dive-status" class="entry-status" role="status">Loading the dive…</p>
     </div>
@@ -290,7 +291,11 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 <canvas id="kzo" aria-hidden="true">
 </canvas>
   <div id="kzhead"><b id="dive-title">Torus atlas</b><span id="kzalt"></span>
+    <span id="echo-message" role="status" hidden></span>
 </div>
+  <svg id="echo-dial" viewBox="-1.22 -1.22 2.44 2.44" aria-label="Eight stops on the loop, starting at the top" role="img" hidden>
+    <circle r="1" class="echo-track"/><g id="echo-stops"></g><circle id="echo-tip" r=".105" cx="0" cy="-1"/>
+  </svg>
   <div id="kzhint">Drag to look around · pinch or scroll to zoom</div>
   <div id="kzwhy" role="status">
 </div>
@@ -309,6 +314,12 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 </canvas><p id="kzspect"></p>
 </div>
   <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button>
+    <div id="echo-controls" role="group" aria-label="Echo loop" tabindex="-1" hidden>
+      <button id="echo-cw" type="button">↻ Clockwise</button>
+      <button id="echo-ccw" type="button">↺ Counterclockwise</button>
+      <button id="echo-release" type="button">Release pulse</button>
+      <button id="echo-clear" type="button">Clear trace</button>
+    </div>
 </div>
   <div id="kzbar">
     <div id="kzread">
@@ -320,6 +331,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
         <label id="surface-sizing" for="surface-size" hidden>Surface size <span id="surface-size-value" aria-hidden="true">100%</span>
           <input id="surface-size" type="range" min="65" max="150" step="5" value="100" aria-valuetext="100%">
         </label>
+        <button id="echo-toggle" type="button" aria-controls="echo-controls" aria-pressed="false" hidden>Echo loop</button>
         <button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button></div>
 </details><button id="kzx" type="button">Exit</button>
 </div>
@@ -678,16 +690,33 @@ vec3 hsl(float h,float l){vec3 k=mod(vec3(0.,8.,4.)+h*12.,12.);float a=0.85*min(
 `;
 var VS3=`#version 300 es
 precision highp float;precision highp int;in vec2 g;uniform vec2 uO,uSz,uAsp,uY;uniform mat4 uMVP,uR4;uniform int uDim;uniform float uK,uDX,uYref,uLc;
+uniform vec3 uEchoRing,uEchoHead;uniform float uEchoDot;
 out vec2 vT;out vec4 vQ;out vec3 vW;vec2 gR;`+JL+`
-void main(){vec2 t=uO+g*uSz;t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
+void main(){vec2 grid=g;
+  if(uEchoDot>0.0){
+    grid=(uEchoRing.xy+uEchoHead.xy*uEchoRing.z-uO)/uSz;
+    gl_PointSize=uEchoDot;
+    if(any(lessThan(grid,vec2(0.0))) || any(greaterThan(grid,vec2(1.0)))){gl_Position=vec4(2.,2.,2.,1.);return;}
+  }
+  vec2 t=uO+grid*uSz;t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
   float tw=t.y/max(gR.y,0.866);   /* real width of the tile here: deep in a cusp (large reduced height) tiles are far thinner than t.y */
   float f=smoothstep(4.0,12.0,tw/uDX)*min(1.0,t.y/uYref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
-  if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
-  else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
+  if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=vec3((grid.x-.5)*2.*uAsp.x,h,-(grid.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
+  else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((grid.x-.5)*2.*uAsp.x,(grid.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
   vW=w;gl_Position=uMVP*vec4(w,1.);}`;
 var FS3=`#version 300 es
-precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir;uniform vec3 uEye;vec2 gR;`+JL+`
-void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
+precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir;uniform vec3 uEye;vec2 gR;
+uniform vec3 uEchoRing,uEchoHead;uniform float uEchoDot;
+uniform float uEchoWeights[8];`+JL+`
+void main(){
+  if(uEchoDot>0.0){
+    float d=length(gl_PointCoord-0.5);
+    if(d>0.48)discard;
+    vec3 c=mix(vec3(1.0,0.77,0.4),vec3(0.09,0.08,0.1),smoothstep(0.24,0.31,d));
+    c=mix(c,vec3(1.0,0.94,0.76),smoothstep(0.36,0.405,d));
+    o=vec4(c,1.0);return;
+  }
+  if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
   vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 V=normalize(uEye-vW);if(dot(n,V)<0.)n=-n;
   float li=0.25+0.7*clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.,1.)+0.25*clamp(dot(n,normalize(vec3(0.6,0.3,-0.6))),0.,1.);
   float sp=pow(clamp(dot(n,normalize(normalize(vec3(-0.4,0.85,0.35))+V)),0.,1.),40.);
@@ -699,6 +728,31 @@ void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+f
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
+  if(uDim==4 && uEchoRing.z>0.0){
+    vec2 local=(vT-uEchoRing.xy)/uEchoRing.z;
+    float radius=length(local);
+    float aa=clamp(px/uEchoRing.z,0.003,0.065);
+    if(abs(radius-1.0)<0.65){
+      float index=mod(floor(atan(local.x,local.y)*8.0/TP+0.5)+8.0,8.0);
+      float angle=index*TP/8.0;
+      float stopDist=distance(local,vec2(sin(angle),cos(angle)));
+      float strength=sqrt(clamp(uEchoWeights[int(index)],0.0,1.0));
+      float rail=1.0-smoothstep(0.012,0.02+aa,abs(radius-1.0));
+      float edge=1.0-smoothstep(0.03,0.045+aa,abs(radius-1.0));
+      c=mix(c,vec3(0.02,0.11,0.15),edge*0.86);
+      c=mix(c,vec3(0.49,0.9,0.88),rail*0.86);
+      float spot=1.0-smoothstep(0.054,0.08+aa,stopDist);
+      c=mix(c,mix(vec3(0.16,0.37,0.4),vec3(0.27,1.0,0.84),strength),spot);
+      c+=vec3(0.01,0.35,0.28)*strength*exp(-25.0*stopDist*stopDist);
+      float head=distance(local,uEchoHead.xy);
+      if(uEchoHead.z>=0.0){
+        float wave=abs(head-(0.10+0.36*uEchoHead.z));
+        c=mix(c,vec3(1.0,0.82,0.48),(1.0-smoothstep(0.018,0.042+aa,wave))*(1.0-uEchoHead.z));
+      }
+      c=mix(c,vec3(1.0,0.73,0.31),1.0-smoothstep(0.082,0.105+aa,head));
+      c=mix(c,vec3(1.0,0.98,0.88),1.0-smoothstep(0.035,0.054+aa,head));
+    }
+  }
   o=vec4(pow(clamp(c,0.,1.),vec3(0.95)),1.);}`;
 var dim=2,P3=null,U3={},vao=null,NI=0,cam={yaw:-0.5,pitch:0.6,dist:3.6},rot4={a:0,b:0},spin=false,K4=0.42,MVP=null,EYE=[0,0,0];
 function mmul(a,b){var o=new Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
@@ -709,6 +763,123 @@ function R4(){var ca=Math.cos(rot4.a),sa=Math.sin(rot4.a),cb=Math.cos(rot4.b),sb
   var A=[[1,0,0,0],[0,1,0,0],[0,0,ca,-sa],[0,0,sa,ca]],B=[[cb,0,0,-sb],[0,1,0,0],[0,0,1,0],[sb,0,0,cb]],M=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
   for(var i=0;i<4;i++)for(var j=0;j<4;j++)for(var k=0;k<4;k++)M[i][j]+=B[i][k]*A[k][j];var f=[];for(var c=0;c<4;c++)for(var r=0;r<4;r++)f.push(M[r][c]);return f;}
 const diveToolbar=document.getElementById('kzbar'), rotationStrip=document.getElementById('kz4');
+// A visit is one beat. Holding still preserves the trace until the visitor releases a pulse.
+class CuspEchoTrace {
+  constructor() {
+    this.weights=new Float32Array(8);
+    this.clear();
+  }
+  clear() {
+    this.weights.fill(0);
+    this.phase='empty';
+    this.position=0;
+    this.wave=-1;
+    this.direction=0;
+  }
+  visit(index) {
+    for(let i=0;i<8;i++) this.weights[i]*=0.5;
+    this.weights[(index+8)%8]+=1;
+  }
+  lap(direction,now) {
+    this.clear();
+    this.visit(0);
+    this.phase='tracing';
+    this.direction=direction;
+    this.visits=0;
+    this.started=now;
+  }
+  release(now) {
+    // The two neighboring memories are the only inputs to this decision.
+    this.direction=Math.sign(this.weights[1]-this.weights[7]);
+    this.position=0;
+    this.wave=0;
+    this.started=now;
+    this.phase='releasing';
+  }
+  advance(now,instant) {
+    if(this.phase==='tracing'){
+      const steps=instant?8:Math.min(8,Math.max(0,now-this.started)/300);
+      while(this.visits<Math.floor(steps)) this.visit(this.direction*++this.visits);
+      this.position=steps*this.direction;
+      if(steps===8){this.position=0;this.phase='home';}
+    }else if(this.phase==='releasing'){
+      const t=instant?1:Math.min(1,Math.max(0,now-this.started)/1000);
+      this.position=this.direction*t*t*(3-2*t);
+      this.wave=t;
+      if(t===1) this.phase='landed';
+    }
+  }
+}
+const echoTrace=new CuspEchoTrace();
+let echoOn=false, echoFlat=false, echoRing=null;
+const echoUI=document.getElementById('echo-controls'), echoToggle=document.getElementById('echo-toggle');
+const echoMessage=document.getElementById('echo-message'), echoDial=document.getElementById('echo-dial');
+const echoTip=document.getElementById('echo-tip'), echoStops=document.getElementById('echo-stops');
+const clockwise=document.getElementById('echo-cw'), counterclockwise=document.getElementById('echo-ccw');
+const releasePulse=document.getElementById('echo-release'), clearTrace=document.getElementById('echo-clear');
+for(let i=0;i<8;i++){
+  const stop=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  stop.setAttribute('cx',Math.sin(i*Math.PI/4));stop.setAttribute('cy',-Math.cos(i*Math.PI/4));
+  stop.setAttribute('r',i===0?'.10':'.08');echoStops.append(stop);
+}
+function paintEchoDial() {
+  Array.from(echoStops.children).forEach((stop,i)=>{
+    stop.style.opacity=String(0.24+0.76*Math.min(1,echoTrace.weights[i]));
+  });
+  const angle=echoTrace.position*Math.PI/4;
+  echoTip.setAttribute('cx',Math.sin(angle));echoTip.setAttribute('cy',-Math.cos(angle));
+}
+function syncEchoControls() {
+  const ready=echoOn && Boolean(echoRing), phase=echoTrace.phase;
+  clockwise.disabled=counterclockwise.disabled=!ready;
+  releasePulse.disabled=!ready || phase==='tracing' || phase==='releasing';
+  clearTrace.disabled=!ready || (phase==='empty');
+  if(!echoOn) return;
+  let message='Trace a lap, then release a pulse. The brighter stops were visited more recently.';
+  if(!ready) message='Arriving at the cusp…';
+  else if(phase==='tracing') message='Tracing the loop. Each stop halves the earlier echoes.';
+  else if(phase==='home') message='Back at the start. Release a pulse to see which echo it follows.';
+  else if(phase==='releasing') message='Reading the echoes on either side of the start…';
+  else if(phase==='landed') {
+    message=echoTrace.direction===0?'Both sides are quiet. The pulse stayed at the start.':
+      'The pulse went '+(echoTrace.direction>0?'clockwise':'counterclockwise')+' toward the most recently visited neighbor.';
+  }
+  if(echoMessage.textContent!==message) echoMessage.textContent=message;
+  paintEchoDial();
+}
+function setEcho(on) {
+  echoOn=on;
+  echoRing=on && echoFlat ? [0,0,1] : null;
+  echoTrace.clear();
+  echoUI.hidden=echoMessage.hidden=!on;
+  echoDial.toggleAttribute('hidden',!on);
+  echoToggle.setAttribute('aria-pressed',String(on));
+  kz.classList.toggle('echo-active',on);
+  syncEchoControls();fitDiveStage();dirty=true;
+}
+function updateEcho(now) {
+  const phase=echoTrace.phase;
+  if(phase!=='tracing' && phase!=='releasing') return;
+  echoTrace.advance(now,matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(echoTrace.phase!==phase) syncEchoControls();
+  else paintEchoDial();
+  dirty=true;
+}
+function runEcho(direction) {
+  const now=performance.now();
+  if(direction) echoTrace.lap(direction,now);
+  else echoTrace.release(now);
+  updateEcho(now);syncEchoControls();dirty=true;
+}
+clockwise.onclick=()=>runEcho(1);
+counterclockwise.onclick=()=>runEcho(-1);
+releasePulse.onclick=()=>runEcho(0);
+clearTrace.onclick=()=>{echoTrace.clear();syncEchoControls();dirty=true;};
+echoToggle.onclick=()=>{
+  const menu=echoToggle.closest('details');menu.open=false;
+  setEcho(!echoOn);
+  (echoOn && !clockwise.disabled?clockwise:menu.querySelector('summary')).focus({preventScroll:true});
+};
 const surfaceSize=document.getElementById('surface-size');
 function updateSurfaceSize() {
   const value=surfaceSize.value+'%';
@@ -730,7 +901,7 @@ stageObserver.observe(diveToolbar);
 stageObserver.observe(rotationStrip);
 function init3(){function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   P3=gl.createProgram();gl.attachShader(P3,sh(gl.VERTEX_SHADER,VS3));gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P3);if(!gl.getProgramParameter(P3,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P3));
-  ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
+  ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc","uEchoRing","uEchoHead","uEchoWeights[0]","uEchoDot"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
   vao=gl.createVertexArray();gl.bindVertexArray(vao);
   meshVertices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,meshVertices);
   const position=gl.getAttribLocation(P3,"g");
@@ -776,9 +947,28 @@ function draw3(){
   EYE=e;MVP=mmul(persp(fov,W/stageHeight,.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
   gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw/meshColumns,sh/meshRows));var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,width,depth);
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
-  gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+  if(echoOn && dim===4 && !echoRing && !anim){
+    echoRing=[view.x,view.y,Math.min(0.28*Math.min(sw,sh),0.72*view.y)];
+    syncEchoControls();
+  }
+  gl.uniform3fv(U3.uEchoRing,echoOn && echoRing ? echoRing : [0,0,0]);
+  if(echoOn && echoRing){
+    const angle=echoTrace.position*Math.PI/4;
+    gl.uniform3f(U3.uEchoHead,Math.sin(angle),Math.cos(angle),echoTrace.wave);
+    gl.uniform1fv(U3["uEchoWeights[0]"],echoTrace.weights);
+  }
+  gl.uniform1f(U3.uEchoDot,0);
+  gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);
+  gl.disable(gl.DEPTH_TEST);
+  if(echoOn && echoRing){
+    // Keep the projected cursor visible when another fold passes in front of the route.
+    gl.uniform1f(U3.uEchoDot,19*dpr);gl.drawArrays(gl.POINTS,0,1);
+  }
+  gl.bindVertexArray(null);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
 function setDim(d){dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
+  echoToggle.hidden=d!==4;
+  if(d!==4 && echoOn) setEcho(false);
   document.getElementById('surface-sizing').hidden=d===2;
   fitDiveStage();if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
 function init(){gl=cv.getContext("webgl2",{antialias:false});if(!gl)return false;
@@ -1003,7 +1193,9 @@ cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Objec
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
 cv.addEventListener("wheel",function(e){anim=null;e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
-var anim=null;function flyTo(x,y,s,ms){var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
+var anim=null;function flyTo(x,y,s,ms){
+  if(echoOn){echoRing=null;echoTrace.clear();syncEchoControls();}
+  var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
 var cuspStops=[[1,3],[2,5],[3,8],[0,1]], nextCusp=0, diveOpener=null;
 function diveToCusp() {
   const [p,q]=cuspStops[nextCusp];
@@ -1030,6 +1222,8 @@ function setImmersiveFocus(on) {
 }
 function exit() {
   anim=null;
+  if(echoOn) setEcho(false);
+  echoFlat=false;kz.classList.remove('echo-flat');
   if(actx&&sndOn){
     sndOn=false;document.getElementById('kzsnd').setAttribute('aria-pressed','false');
     master.gain.setTargetAtTime(0,actx.currentTime,.1);
@@ -1043,10 +1237,14 @@ function exit() {
 document.getElementById("kzx").addEventListener("click",exit);window.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kz.hidden)exit();});
 function openImmersive(layer,dimension,opener) {
   diveOpener=opener||document.getElementById('immerse');
+  const wantEcho=diveOpener.hasAttribute('data-echo');
   const status=document.getElementById(dimension?'dive-status':'immerse-status');
   status.textContent='';
   kz.hidden=false;document.body.style.overflow="hidden";
-  if(!gl&&!init()){
+  const hasWebGL=Boolean(gl)||init();
+  echoFlat=wantEcho && !hasWebGL;
+  kz.classList.toggle('echo-flat',echoFlat);
+  if(!hasWebGL && !echoFlat){
     kz.hidden=true;document.body.style.overflow="";
     status.textContent='This browser could not open the WebGL2 dive. ';
     const link=document.createElement('a');link.href='#hp';link.textContent='Explore the 2D shape map';status.append(link);
@@ -1063,9 +1261,13 @@ function openImmersive(layer,dimension,opener) {
     if((button.getAttribute('aria-pressed')==='true') !== (id===layer))button.click();
   }
   setDim(dimension||2);
-  if(dimension)diveToCusp();
+  if(wantEcho) setEcho(true);
+  if(echoFlat){
+    document.getElementById('dive-title').textContent='Echo loop';
+    document.getElementById('kzalt').textContent='2D shape-plane view';
+  }else if(dimension) diveToCusp();
   if(kz.requestFullscreen&&navigator.userActivation?.isActive)kz.requestFullscreen().catch(function(){});
-  document.getElementById(dimension?'kzdive':'kzd2').focus({preventScroll:true});
+  (wantEcho?echoUI:document.getElementById(dimension?'kzdive':'kzd2')).focus({preventScroll:true});
 }
 document.getElementById('immerse').addEventListener('click',e=>openImmersive(null,0,e.currentTarget));
 document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer,0,b));
@@ -1078,8 +1280,11 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 var wasFullscreen=false;
 window.addEventListener('pageshow',event=>{if(event.persisted&&!kz.hidden)exit();});
 window.addEventListener("resize",function(){if(!kz.hidden)resize();});
-var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(!kz.hidden&&dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
-  else if(dim>2&&!kz.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;
+  if(echoOn) updateEcho(now);
+  if(echoFlat){requestAnimationFrame(frame);return;}
+  if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(!kz.hidden&&dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
+  else if(dim>2&&!kz.hidden&&!echoOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
 window.__kz={dim:function(d){setDim(d);},open:function(){document.getElementById("immerse").click();},view:view,set:function(x,y,s){view.x=x;view.y=y;view.s=s;dirty=true;},probe:function(px,py){probe=[px,py];dirty=true;}};
 })();
 </script>

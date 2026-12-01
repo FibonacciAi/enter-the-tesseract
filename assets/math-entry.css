@@ -136,3 +136,27 @@
   .atlas-page .dive-plate img {height:clamp(165px,60svh,280px);object-fit:contain}
   .page-zeta #btns .tool-pop,.page-inside #bar .tool-pop {max-height:57svh;overflow:auto}
 }
+
+/* The inset stays in the shape plane while the 4D surface can be turned. */
+.page-tori #kz.echo-active #kzhint {display:none}
+.page-tori #kz.echo-active #kzhead {max-width:min(42rem,calc(100% - 110px))}
+.page-tori #kzhead #echo-message {display:block;max-width:52ch;margin-top:4px;color:#c6e7de;font:500 14px/1.35 var(--ui)}
+.page-tori #echo-dial {position:absolute;top:12px;right:max(12px,env(safe-area-inset-right));width:76px;height:76px;pointer-events:none;overflow:visible;background:#09151be6;border-radius:50%}
+.page-tori #echo-dial .echo-track {fill:none;stroke:#739c9c;stroke-width:.024}
+.page-tori #echo-stops circle {fill:#64f5ce;stroke:#c2f9eb;stroke-width:.015}
+.page-tori #echo-tip {fill:#ffbc6c;stroke:#fff1cc;stroke-width:.034}
+.page-tori .echo-active #kz4 {flex-wrap:wrap}
+.page-tori #echo-controls {display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;grid-column:1/-1}
+.page-tori #echo-controls button {height:auto;min-height:40px;padding:5px 12px;color:var(--ink);font:550 14px/1.2 var(--ui)}
+.page-tori #echo-controls #echo-release {color:#241b10;background:#ffc189;border-color:#ffc189}
+.page-tori #echo-controls button:disabled {opacity:.48;cursor:default}
+.page-tori .echo-flat :is(#kzc,#kzo,#kzread,#kzwhy,#kzspec,#kzatlasp,#kzbtns > :not(#kzx),#kz4 > :not(#echo-controls)) {display:none!important}
+.page-tori .echo-flat #kz4 {display:flex}
+.page-tori .echo-flat #kzhead {max-width:calc(100% - 32px)!important}
+.page-tori .echo-flat #echo-dial {top:45%;left:50%;width:min(58vw,45svh,380px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+@media(max-width:640px) {
+  .page-tori #echo-dial {top:10px;right:9px;width:53px;height:53px}
+  .page-tori #kz.echo-active #kzhead {max-width:calc(100% - 73px)}
+  .page-tori #echo-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .page-tori #echo-controls button {min-height:44px;padding:3px 6px}
+}
