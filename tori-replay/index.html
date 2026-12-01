@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Shape ↔ value · Space of Tori</title>
+  <style>
+    :root { color-scheme: dark; background: #080b12; color: #f0f3f5; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 70rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+    a { color: #83e1ef; text-underline-offset: .22em; }
+    a:focus-visible, video:focus-visible { outline: 2px solid #ffc57b; outline-offset: 4px; }
+    header { margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.7rem, 5vw, 3.2rem); line-height: 1.1; margin: .8rem 0 .45rem; }
+    p { max-width: 65ch; line-height: 1.5; margin: 0; }
+    video, video img { display: block; width: 100%; height: auto; aspect-ratio: 780 / 402; background: #040509; }
+    nav { display: flex; gap: .55rem 1.5rem; flex-wrap: wrap; margin-top: .7rem; }
+    nav a, header a { display: inline-flex; align-items: center; min-height: 44px; }
+    #grid { max-width: 43rem; margin-top: 2rem; }
+    #grid h2 { margin: 0 0 .35rem; line-height: 1.2; font-size: clamp(1.3rem, 4vw, 2rem); }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.6rem, 2vw, 2rem); margin: 1rem 0; }
+    .tiles figure { margin: 0; min-width: 0; }
+    .tiles svg { display: block; width: 100%; height: auto; background: #101923; border-radius: .35rem; }
+    .tiles figcaption { margin-top: .4rem; }
+    .dots { fill: #bac8cf; }
+    .cell { stroke-width: 2.5; stroke-linejoin: round; fill-opacity: .18; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="../tori.html">← Space of Tori</a>
+      <h1>Shape ↔ value</h1>
+      <p>Watch the gold diamond on the neighboring ridge. As the view turns, it lands inside the blue circle.</p>
+    </header>
+    <video controls playsinline preload="metadata" poster="two-places-one-torus.png" width="780" height="402" aria-label="16-second silent replay of the cusp fold, the turns of j, and two square tori">
+      <source src="shape-and-value.mp4" type="video/mp4">
+      <source src="shape-and-value.webm" type="video/webm">
+      <img src="two-places-one-torus.png" width="780" height="402" alt="Two markers sit on separate ridges in the shape view and meet at the top of a closed loop in the value view.">
+    </video>
+    <nav aria-label="Replay formats">
+      <a href="two-places-one-torus.png">View the still image</a>
+      <a href="shape-and-value.mp4">Open the MP4</a>
+    </nav>
+    <section id="grid" aria-labelledby="grid-heading">
+      <h2 id="grid-heading">Two tiles, one grid</h2>
+      <p>The dots stay still. Repeat either outlined tile and you fill the same square lattice.</p>
+      <div class="tiles"><figure>
+            <svg viewBox="0 0 190 114" role="img" aria-label="A square uses two neighboring dots and the two directly above.">
+              <defs><pattern id="grid-dots-0" width="38" height="38" patternUnits="userSpaceOnUse"><circle class="dots" cx="19" cy="19" r="2.4"/></pattern></defs>
+              <path class="cell" fill="#83e1ef" stroke="#83e1ef" d="M57 95H95V57H57Z"/>
+              <rect width="190" height="114" fill="url(#grid-dots-0)"/>
+            </svg>
+            <figcaption>Square tile</figcaption>
+          </figure><figure>
+            <svg viewBox="0 0 190 114" role="img" aria-label="The dots stay fixed. The top corners of this tile lie one spacing farther right.">
+              <defs><pattern id="grid-dots-1" width="38" height="38" patternUnits="userSpaceOnUse"><circle class="dots" cx="19" cy="19" r="2.4"/></pattern></defs>
+              <path class="cell" fill="#ffc57b" stroke="#ffc57b" d="M57 95H95L133 57H95Z"/>
+              <rect width="190" height="114" fill="url(#grid-dots-1)"/>
+            </svg>
+            <figcaption>Slanted tile</figcaption>
+          </figure></div>
+      <p>Both descriptions give <i>j</i> = 1728. A crystal model would also specify which atoms occupy the tile.</p>
+    </section>
+  </main>
+</body>
+</html>
