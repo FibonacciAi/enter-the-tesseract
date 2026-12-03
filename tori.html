@@ -525,7 +525,7 @@ void main(){vec2 t=uO+g*uSz;vec2 off=vec2(0.);float dxm=uDX,yref=uYref;
   if(uImm==1){vec2 u=g*2.-1.;off=sign(u)*(exp(4.*abs(u))-1.)/(exp(4.)-1.)*uRw;/* horocyclic coordinates: every tile keeps its true hyperbolic size at any depth */float ez=exp(clamp(off.y/uCt.y,-60.,60.));t=vec2(uCt.x+off.x*ez,uCt.y*ez);dxm=uRw*(8./520.)*exp(4.*max(abs(u.x),abs(u.y)))/(exp(4.)-1.)*ez;yref=1e-30;}
   t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
   float tw=t.y/max(gR.y,0.866);   /* real width of the tile here: deep in a cusp (large reduced height) tiles are far thinner than t.y */
-  float f=(uImm==1?smoothstep(10.0,32.0,tw/dxm):smoothstep(4.0,12.0,tw/dxm))*min(1.0,t.y/yref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
+  float f=(uImm==1?smoothstep(6.0,18.0,tw/dxm):smoothstep(4.0,12.0,tw/dxm))*min(1.0,t.y/yref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
   if(uImm==1&&uDim==4){float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);float hg=f*r*cos(J.y-uTh),hd=f*r*sin(J.y-uTh);w=vec3(off.x/uCt.y,hg*0.45,-off.y/uCt.y);vQ=vec4(0.,0.,hg,hd);}
   else if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=uImm==1?vec3(off.x/uCt.y,h*0.55,-off.y/uCt.y):vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
   else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
@@ -540,11 +540,11 @@ void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+f
     c*=li;c+=0.3*sp;float dh=abs(vQ.z)/max(fwidth(vQ.z),1e-6),dz=abs(vQ.w)/max(fwidth(vQ.w),1e-6);
     c=mix(c,vec3(1.,0.78,0.25),(1.-smoothstep(0.8,2.2,dh))*res);c=mix(c,vec3(0.05,0.05,0.08),0.85*(1.-smoothstep(0.8,2.2,dz))*res);}
   else{if(uMode==0){c=hsl(fract(J.y/TP),0.42+0.13*fract(J.x/1.4));}else{c=mix(vec3(0.10,0.12,0.20),vec3(0.83,0.70,0.40),mod(J.z,2.)*0.85+0.08);}c*=li;c+=0.25*sp;}
-  if(uDim>=3)c=mix(vec3(0.20,0.19,0.24)*li,c,res);
+  if(uDim>=3)c=mix(uImm==1?c*0.55+0.08:vec3(0.20,0.19,0.24)*li,c,res);
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);if(uImm==0)c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
-  if(uImm==1)c=mix(c,vec3(0.016,0.02,0.035),clamp((length(vW-uEye)-2.)/12.,0.,0.95));
+  if(uImm==1){float dk=length(vW.xz-uEye.xz);c=mix(c,vec3(0.016,0.02,0.035),smoothstep(2.2,7.2,dk));}
   o=vec4(pow(clamp(c,0.,1.),vec3(0.95)),1.);}`;
 var dim=2,P3=null,U3={},vao=null,NI=0,cam={yaw:-0.5,pitch:0.6,dist:3.6},rot4={a:0,b:0},spin=false,K4=0.42,MVP=null,EYE=[0,0,0];
 function mmul(a,b){var o=new Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
@@ -564,8 +564,8 @@ function init3(){function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,s
 function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0,dprw,dprh);gl.enable(gl.DEPTH_TEST);gl.clearColor(0.016,0.02,0.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(P3);gl.bindVertexArray(vao);gl.uniform1i(U3.uImm,immK?1:0);
   if(immK){var eK=[0,eyeK,0],dK=[Math.sin(camK.yaw)*Math.cos(camK.pitch),Math.sin(camK.pitch),-Math.cos(camK.yaw)*Math.cos(camK.pitch)];EYE=eK;
-    MVP=mmul(persp(1.15,W/H,0.02,60),lookAt(eK,[dK[0],eK[1]+dK[1],dK[2]],[0,1,0]));gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,eK[0],eK[1],eK[2]);
-    gl.uniform2f(U3.uCt,ctK.x,ctK.y);gl.uniform1f(U3.uRw,16*ctK.y);gl.uniform1i(U3.uDim,dim===4?4:3);gl.uniform1f(U3.uTh,rot4.a);gl.uniform1f(U3.uLc,0);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);gl.uniform1f(U3.uDX,0.01);gl.uniform1f(U3.uYref,0.001);gl.uniform2f(U3.uSz,1,1);gl.uniform2f(U3.uAsp,1,1);
+    gl.clearColor(0.016,0.02,0.035,1);MVP=mmul(persp(1.15,W/H,0.02,60),lookAt(eK,[dK[0],eK[1]+dK[1],dK[2]],[0,1,0]));gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,eK[0],eK[1],eK[2]);
+    gl.uniform2f(U3.uCt,ctK.x,ctK.y);gl.uniform1f(U3.uRw,10*ctK.y);gl.uniform1i(U3.uDim,dim===4?4:3);gl.uniform1f(U3.uTh,rot4.a);gl.uniform1f(U3.uLc,0);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);gl.uniform1f(U3.uDX,0.01);gl.uniform1f(U3.uYref,0.001);gl.uniform2f(U3.uSz,1,1);gl.uniform2f(U3.uAsp,1,1);
     gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
     document.getElementById("kzalt").textContent="Immersive"+(dim===4?" 4D · turned "+Math.round(rot4.a*180/Math.PI)+"°":"")+" · you are at τ = "+ctK.x.toFixed(3)+" + "+ctK.y.toFixed(3)+"i · drag: look · WASD/arrows: move · Q/E: altitude · shift: fast · double-click: go there";return;}
   var sw=Math.min(W*view.s,dim===4?10:12),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
