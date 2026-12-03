@@ -372,7 +372,7 @@ function clampView(){var hi=view.y>HI;view.s=Math.min(Math.max(view.s,hi?(view.y
   if(d4){view.s=Math.min(view.s,d4Tall()/H);view.s=Math.max(view.s,(view.y>HI?0.6:1.5)/H);}}
 /* 4D zoom-out limit: as tall as the mesh can follow zeta's twisting at this height */
 function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));var left=Math.max(0,-(view.x-d4Wide()/2));k/=1+left/8;return Math.max(16,(window.D4MAX||128)*k);}
-function d4Wide(){return Math.min(W*view.s,window.D4W||24);}
+function d4Wide(){return Math.min(W*view.s,window.D4W||40);}
 function toS(px,py){return [view.x+(px-W/2)*view.s,view.y-(py-H/2)*view.s];}
 function toPx(sx,sy){return [W/2+(sx-view.x)/view.s,H/2-(sy-view.y)/view.s];}
 function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(2,window.devicePixelRatio||1);ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr);dirty=true;}
@@ -586,13 +586,13 @@ document.getElementById("warp").addEventListener("click",function(){var targets=
 document.getElementById("mode").addEventListener("click",function(){mode=(mode+1)%3;this.textContent=MODES[mode];dirty=true;});
 var d3B=document.getElementById("d3");
 var v2=null;function enter3(){if(!v2)v2={x:view.x,s:view.s};}function leave3(){if(v2){view.x=v2.x;view.s=v2.s;v2=null;clampView();}}
-d3B.addEventListener("click",function(){if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3&&W*view.s>40){view.s=40/W;clampView();}bump();});
+d3B.addEventListener("click",function(){if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3){if(W*view.s>64){view.s=64/W;view.x=0.5;}if(Math.abs(view.x-0.5)>W*view.s*0.5)view.x=0.5;clampView();}bump();});
 var d4B=document.getElementById("d4"),p4=document.getElementById("p4"),r1=document.getElementById("r1"),r2=document.getElementById("r2"),sp4=document.getElementById("spin4");
 var v3=null;
 d4B.addEventListener("click",function(){if(!d3)enter3();
   if(!d4){if(!v3)v3={x:view.x,s:view.s};}
   d4=!d4;d4B.setAttribute("aria-pressed",String(d4));p4.hidden=!d4;if(d4&&!d3){d3=true;d3B.setAttribute("aria-pressed","true");}
-  if(d4)clampView();else if(v3){view.x=v3.x;view.s=v3.s;v3=null;clampView();}
+  if(d4){if(Math.abs(view.x-0.5)>20)view.x=0.5;clampView();}else if(v3){view.x=v3.x;view.s=v3.s;v3=null;clampView();}
   bump();});
 r1.addEventListener("input",function(){rot4.a=r1.value/1000*Math.PI;bump();});
 r2.addEventListener("input",function(){rot4.b=r2.value/1000*Math.PI/2;bump();});
