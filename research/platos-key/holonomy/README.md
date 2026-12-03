@@ -32,6 +32,15 @@ mean spacing ratio ⟨r⟩ = 0.54 / 0.59 / 0.61 at k = 32 / 64 / 128 (independen
 0.603; `zoo7_results.txt`). A connection Laplacian over the 7-model graph has near-zero lowest eigenvalues (mean
 0.03 against 0.5 for the next), so the models are close to one shared frame, but not exactly.
 
+**Some loops come back mirrored.** The rotations above may include a reflection (the orthogonal group O(k), not
+only SO(k)). Whether one pair's best map is a reflection depends on each model's basis, but the product of the signs
+around a loop does not. At k = 8, 5 of 35 triangles come back mirror-flipped (det H = −1), and all five contain one
+pair, SmolLM2-360M ~ gpt2-medium: it is the only edge that breaks a consistent orientation across all seven models.
+The flip is stable (a reflection in 200 of 200 bootstrap resamples; forcing a proper rotation raises held-out error
+from 0.307 to 0.357) and sits in the weakest shared direction (relative singular value 0.047). At larger k the weak
+directions get noisy and more triangles flip (8, 16, 26 and 19 of 35 at k = 16, 32, 64, 128), so only the k = 8
+result is clean (`parity.py`, `parity_results.txt`).
+
 ## 2. A hub beats any single partner
 
 Hold one model out, build the shared space from the others, rotate the held-out model in, and match each test
