@@ -47,7 +47,7 @@ button:hover{border-color:var(--gold)}
     <figure>
       <span class="k">2 · the loop · φ and e</span>
       <canvas id="sb" aria-label="The tiling of the surface near the golden ratio, zooming by phi to the fourth every lap"></canvas>
-      <figcaption><b>One lap = one zoom.</b> The loop’s length is exactly <span class="eq">ℓ = 4 ln φ = 1.92485</span>, because cosh(ℓ/2) = 3/2. Going once around it acts on the tiling as a zoom into φ by <span class="eq">e<sup>ℓ</sup> = φ⁴ = 6.8541</span>. This view zooms in step with the dot, and the picture comes back exactly after every lap.</figcaption>
+      <figcaption><b>One lap = one zoom.</b> The loop’s length is exactly <span class="eq">ℓ = 4 ln φ = 1.92485</span>, because cosh(ℓ/2) = 3/2. Going once around it acts on the tiling as a zoom into φ by <span class="eq">e<sup>ℓ</sup> = φ⁴ = 6.8541</span>. This view zooms in step with the dot. Dashed teal: the Fibonacci ladder over φ at its true place (5/3–8/5, 8/5–13/8, …). Solid teal: the same rungs under the zoom. Each lap slides every rung exactly two slots outward, so the picture comes back exactly.</figcaption>
     </figure>
     <figure>
       <span class="k">3 · the echoes · ζ</span>
@@ -125,6 +125,14 @@ function drawB(u){if(!B)B=fit(document.getElementById("sb"));var x=B.x,w=B.w,h=B
     if(a===Infinity||b===Infinity){var v=a===Infinity?b:a,px=PX(v);if(px<-5||px>w+5)continue;x.strokeStyle="rgba(222,214,255,.5)";x.beginPath();x.moveTo(px,Ybot);x.lineTo(px,0);x.stroke();continue;}
     var lo=Math.min(a,b),hi=Math.max(a,b),R=(hi-lo)/2*sc;if(R<0.6)continue;var cx=PX((lo+hi)/2);if(cx+R<-5||cx-R>w+5)continue;if(R>1e6)continue;
     var al=Math.min(0.7,0.22+R/70);x.strokeStyle="rgba(222,214,255,"+al.toFixed(3)+")";x.beginPath();x.arc(cx,Ybot,R,Math.PI,2*Math.PI);x.stroke();}
+  /* the Fibonacci ladder: rungs F(n+1)/F(n) to F(n+2)/F(n+1) straddle φ; one lap maps each rung two steps outward */
+  var F=[1,1];while(F.length<40)F.push(F[F.length-1]+F[F.length-2]);
+  for(var n=1;n<36;n++){var a0=F[n+1]/F[n],b0=F[n+2]/F[n+1],a1=flow(a0,s),b1=flow(b0,s);if(a1===Infinity||b1===Infinity)continue;
+    var lo1=Math.min(a1,b1),hi1=Math.max(a1,b1),R1=(hi1-lo1)/2*sc,c1=PX((lo1+hi1)/2);if(R1<1.2||R1>4*w)continue;
+    x.strokeStyle="rgba(98,214,196,.95)";x.lineWidth=2;x.beginPath();x.arc(c1,Ybot,R1,Math.PI,2*Math.PI);x.stroke();
+    var R0=(Math.abs(b0-a0))/2*sc,c0=PX((a0+b0)/2);
+    if(R0>1.2&&R0<4*w){x.save();x.setLineDash([3,5]);x.strokeStyle="rgba(98,214,196,.35)";x.lineWidth=1.2;x.beginPath();x.arc(c0,Ybot,R0,Math.PI,2*Math.PI);x.stroke();x.restore();
+      if(R0>22&&R0<h-70&&c0>30&&c0<w-30)label(x,F[n+1]+"/"+F[n]+" – "+F[n+2]+"/"+F[n+1],c0+R0*0.72,Ybot-R0*0.72,"rgba(98,214,196,.85)","left");}}
   /* the loop's own axis, from −1/φ to φ: unmoved by the zoom */
   var a=-1/PHI,cx=PX((a+PHI)/2),R=(PHI-a)/2*sc;x.shadowColor="rgba(242,193,78,.6)";x.shadowBlur=10;x.strokeStyle="#f2c14e";x.lineWidth=3;x.beginPath();x.arc(cx,Ybot,R,Math.PI*1.5,2*Math.PI);x.stroke();x.shadowBlur=0;
   var fp=PX(PHI);x.beginPath();x.arc(fp,Ybot,5,0,7);x.fillStyle="#f2c14e";x.fill();
