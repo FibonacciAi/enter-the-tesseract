@@ -149,7 +149,7 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 <div id="kz" hidden>
   <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant"></canvas><canvas id="kzo" aria-hidden="true"></canvas>
   <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span></div>
-  <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom</div>
+  <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom · 3D/4D: shift-scroll to widen</div>
   <div id="kzwhy" role="status"></div>
   <div id="kzatlasp" hidden><b>Where things live</b>
     <p><span class="t">ρ</span> hexagonal torus, j = 0 · Bitcoin and Ethereum signatures (secp256k1, y² = x³ + 7) · Ethereum consensus and Zcash (BLS12-381, y² = x³ + 4) · Ethereum precompiles (BN254, y² = x³ + 3) · graphene and every honeycomb or triangular crystal · vortex lattices in superconductors and spinning condensates · F-theory E₆ and E₈ at constant coupling (Dasgupta–Mukhi 1996) · the minimum of the Force energy.</p>
@@ -553,21 +553,21 @@ function R4(){var ca=Math.cos(rot4.a),sa=Math.sin(rot4.a),cb=Math.cos(rot4.b),sb
 function init3(){function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   P3=gl.createProgram();gl.attachShader(P3,sh(gl.VERTEX_SHADER,VS3));gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P3);if(!gl.getProgramParameter(P3,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P3));
   ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
-  var G=340,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
+  var G=520,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
   q=0;for(j=0;j<G;j++)for(i=0;i<G;i++){var a=j*(G+1)+i,b=a+1,c=a+G+1,d=c+1;gi[q++]=a;gi[q++]=b;gi[q++]=c;gi[q++]=b;gi[q++]=d;gi[q++]=c;}NI=gi.length;
   vao=gl.createVertexArray();gl.bindVertexArray(vao);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,gv,gl.STATIC_DRAW);var lg=gl.getAttribLocation(P3,"g");gl.enableVertexAttribArray(lg);gl.vertexAttribPointer(lg,2,gl.FLOAT,false,0,0);
   var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,gi,gl.STATIC_DRAW);gl.bindVertexArray(null);}
 function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0,dprw,dprh);gl.enable(gl.DEPTH_TEST);gl.clearColor(0.016,0.02,0.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(P3);gl.bindVertexArray(vao);var sw=Math.min(W*view.s,dim===4?4:6),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
+  gl.useProgram(P3);gl.bindVertexArray(vao);var sw=Math.min(W*view.s,dim===4?10:12),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
   var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];EYE=e;MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
-  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw,sh)/340);var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,1,sh/sw);
+  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw,sh)/520);var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,1,sh/sw);
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
   gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
 var view2=null;
 /* 2D keeps its own view; in 3D/4D zoom moves the camera, so coming back to 2D restores where you were */
-function setDim(d){if(dim===2&&d>2)view2={x:view.x,y:view.y,s:view.s};else if(dim>2&&d===2&&view2){view.x=view2.x;view.y=view2.y;view.s=view2.s;clamp();}dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
-  if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
+function setDim(d){var dim2was=dim;if(dim===2&&d>2)view2={x:view.x,y:view.y,s:view.s};else if(dim>2&&d===2&&view2){view.x=view2.x;view.y=view2.y;view.s=view2.s;clamp();}dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
+  if(d>2){if(dim2was===2){view.s=(d===4?8:9)/W;view.y=Math.max(view.y,1.6);cam.dist=3.0;}view.s=Math.min(view.s,(d===4?10:12)/W);clamp();}dirty=true;}
 function init(){gl=cv.getContext("webgl2",{antialias:false});if(!gl)return false;
   function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
@@ -755,7 +755,7 @@ cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Objec
   clamp();dirty=true;});
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
-cv.addEventListener("wheel",function(e){e.preventDefault();if(dim>2){cam.dist=Math.max(1.9,Math.min(14,cam.dist*Math.exp(e.deltaY*0.0015)));dirty=true;return;}var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
+cv.addEventListener("wheel",function(e){e.preventDefault();if(dim>2){if(e.shiftKey){view.s=Math.max(1/W,Math.min((dim===4?10:12)/W,view.s*Math.exp((e.deltaY||e.deltaX)*0.0015)));clamp();dirty=true;return;}cam.dist=Math.max(1.6,Math.min(14,cam.dist*Math.exp(e.deltaY*0.0015)));dirty=true;return;}var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
 var anim=null;function flyTo(x,y,s,ms){var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
 var dives=[[1/3,0],[2/5,0],[3/8,0],[0.6180339887,0],[0,0]],di=0;
 document.getElementById("kzdive").addEventListener("click",function(){var d=dives[di++%dives.length];if(dim>2){cam.dist=Math.max(2.4,cam.dist*0.8);flyTo(d[0],0.09,0.32/W,2600);return;}flyTo(d[0],H*2e-5*0.5,2e-5,2600);});
