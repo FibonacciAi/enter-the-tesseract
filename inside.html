@@ -94,6 +94,7 @@ h1{letter-spacing:-.01em}
     </div>
     <button id="bShape">Cubes</button>
     <button id="bComb" hidden>{4,3,5}</button>
+    <button id="bDive" hidden>Dive ↑</button>
     <button id="bRest" aria-pressed="false">Rest</button>
     <button id="bCol" aria-pressed="false">Colour</button>
     <button id="bSnd" aria-pressed="false">Sound</button>
@@ -570,6 +571,10 @@ function drawMini(){var r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelR
   x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.fillText('you · y = '+z[1].toFixed(1),6,h-6);
   var si=KS.st==='loop'?0:(KS.st==='circle'?2:((KS.st==='aim'||KS.st==='dive')?(KS.n?3:1):4));
   if(si!==stepOn){stepOn=si;for(var j=0;j<stepEls.length;j++)stepEls[j].classList.toggle('on',j===si);}}
+function diveNow(){if(KS.st==='circle'||KS.st==='dive'){KS.st='aim';KS.n=Math.max(1,KS.n);KS.tg=pickCusp(true);}else{KS.st='aim';KS.n=0;KS.tg=pickCusp(false);}KS.tm=0;
+  if(still){still=false;var b=document.getElementById('bStill');if(b)b.setAttribute('aria-pressed','false');}}
+document.getElementById('bDive').addEventListener('click',diveNow);
+addEventListener('keydown',function(e){if(mode===1&&(e.key==='d'||e.key==='D'))diveNow();});
 function kalEq(){var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
   if(KS.st==='loop')return KAL.eq;if(KS.st==='aim')return KS.n?'turning out of the cusp toward another':'turning off the golden loop toward a cusp';
   if(KS.st==='aimHome')return 'turning toward the golden loop';if(KS.st==='home')return 'flying home: this path closes in on the golden loop';
@@ -617,7 +622,7 @@ function setMode(m,instant){
   ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
-  document.getElementById('steps').hidden=(m!==1);document.getElementById('mini').hidden=(m!==1);
+  document.getElementById('steps').hidden=(m!==1);document.getElementById('bDive').hidden=(m!==1);document.getElementById('mini').hidden=(m!==1);
   try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
   if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
