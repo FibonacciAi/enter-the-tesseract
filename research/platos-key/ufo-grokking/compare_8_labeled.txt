@@ -1,0 +1,36 @@
+                           s1_baseline_wd0.03 acc 0.999 | answer freqs (90% power) (5, 11, 14, 22, 38, 45, 48) orders [96, 96, 48, 48, 48, 32, 2]
+ s1_scheduled_intercomponent_attention_wd0.03 acc 0.996 | answer freqs (90% power) (5, 34, 38, 45, 48) orders [96, 48, 48, 32, 2]
+ s1_scheduled_intracomponent_attention_wd0.03 acc 0.997 | answer freqs (90% power) (5, 23, 38, 45, 48) orders [96, 96, 48, 32, 2]
+                           s2_baseline_wd0.03 acc 0.999 | answer freqs (90% power) (8, 22, 33, 36, 42, 45, 48) orders [12, 48, 32, 8, 16, 32, 2]
+ s2_scheduled_intercomponent_attention_wd0.03 acc 0.995 | answer freqs (90% power) (8, 22, 36, 45, 48) orders [12, 48, 8, 32, 2]
+ s3_scheduled_intracomponent_attention_wd0.03 acc 0.998 | answer freqs (90% power) (7, 10, 30, 43, 48) orders [96, 48, 16, 96, 2]
+                           s4_baseline_wd0.03 acc 0.996 | answer freqs (90% power) (29, 34, 37, 41, 46, 48) orders [96, 48, 96, 96, 48, 2]
+ s6_scheduled_intracomponent_attention_wd0.03 acc 0.998 | answer freqs (90% power) (5, 10, 13, 42, 48) orders [96, 48, 96, 16, 2]
+seed 1 plain vs seed 1 per-example UFO: same class False | ceiling 0.93 -> 0.93 after u=1 | measured R2 0.89 -> 0.89 | one-rotation retrieval 0.919 -> 0.957
+seed 1 plain vs seed 1 attention-pattern UFO: same class False | ceiling 0.79 -> 0.79 after u=95 | measured R2 0.69 -> 0.68 | one-rotation retrieval 0.576 -> 0.568
+seed 1 plain vs seed 2 plain: same class False | ceiling 0.43 -> 0.43 after u=1 | measured R2 0.04 -> 0.04 | one-rotation retrieval 0.053 -> 0.055
+seed 1 plain vs seed 2 per-example UFO: same class False | ceiling 0.52 -> 0.52 after u=1 | measured R2 0.21 -> 0.21 | one-rotation retrieval 0.081 -> 0.092
+seed 1 plain vs seed 3 attention-pattern UFO: same class False | ceiling 0.17 -> 0.70 after u=13 | measured R2 -0.23 -> 0.39 | one-rotation retrieval 0.006 -> 0.079
+seed 1 plain vs seed 4 plain: same class False | ceiling 0.12 -> 0.62 after u=73 | measured R2 -0.31 -> 0.22 | one-rotation retrieval 0.002 -> 0.048
+seed 1 plain vs seed 6 attention-pattern UFO: same class False | ceiling 0.28 -> 0.80 after u=23 | measured R2 -0.09 -> 0.43 | one-rotation retrieval 0.024 -> 0.127
+seed 1 per-example UFO vs seed 1 attention-pattern UFO: same class False | ceiling 0.76 -> 0.76 after u=95 | measured R2 0.65 -> 0.65 | one-rotation retrieval 0.579 -> 0.594
+seed 1 per-example UFO vs seed 2 plain: same class False | ceiling 0.30 -> 0.30 after u=1 | measured R2 -0.04 -> -0.04 | one-rotation retrieval 0.024 -> 0.027
+seed 1 per-example UFO vs seed 2 per-example UFO: same class False | ceiling 0.39 -> 0.39 after u=1 | measured R2 0.09 -> 0.09 | one-rotation retrieval 0.039 -> 0.042
+seed 1 per-example UFO vs seed 3 attention-pattern UFO: same class False | ceiling 0.17 -> 0.77 after u=83 | measured R2 -0.23 -> 0.60 | one-rotation retrieval 0.010 -> 0.128
+seed 1 per-example UFO vs seed 4 plain: same class False | ceiling 0.30 -> 0.62 after u=73 | measured R2 -0.03 -> 0.23 | one-rotation retrieval 0.008 -> 0.029
+seed 1 per-example UFO vs seed 6 attention-pattern UFO: same class False | ceiling 0.28 -> 0.52 after u=35 | measured R2 -0.07 -> 0.22 | one-rotation retrieval 0.019 -> 0.027
+seed 1 attention-pattern UFO vs seed 2 plain: same class False | ceiling 0.30 -> 0.30 after u=65 | measured R2 -0.04 -> -0.03 | one-rotation retrieval 0.042 -> 0.042
+seed 1 attention-pattern UFO vs seed 2 per-example UFO: same class False | ceiling 0.39 -> 0.40 after u=65 | measured R2 0.11 -> 0.11 | one-rotation retrieval 0.065 -> 0.083
+seed 1 attention-pattern UFO vs seed 3 attention-pattern UFO: same class False | ceiling 0.17 -> 0.57 after u=79 | measured R2 -0.23 -> 0.30 | one-rotation retrieval 0.004 -> 0.066
+seed 1 attention-pattern UFO vs seed 4 plain: same class False | ceiling 0.30 -> 0.43 after u=29 | measured R2 -0.17 -> 0.09 | one-rotation retrieval 0.007 -> 0.057
+seed 1 attention-pattern UFO vs seed 6 attention-pattern UFO: same class False | ceiling 0.28 -> 0.52 after u=71 | measured R2 -0.17 -> 0.42 | one-rotation retrieval 0.009 -> 0.062
+seed 2 plain vs seed 2 per-example UFO: same class False | ceiling 0.99 -> 0.99 after u=1 | measured R2 0.98 -> 0.98 | one-rotation retrieval 1.000 -> 1.000
+seed 2 plain vs seed 3 attention-pattern UFO: same class False | ceiling 0.38 -> 0.39 after u=5 | measured R2 -0.10 -> -0.00 | one-rotation retrieval 0.007 -> 0.031
+seed 2 plain vs seed 4 plain: same class False | ceiling 0.12 -> 0.30 after u=5 | measured R2 -0.29 -> -0.04 | one-rotation retrieval 0.002 -> 0.016
+seed 2 plain vs seed 6 attention-pattern UFO: same class False | ceiling 0.67 -> 0.67 after u=49 | measured R2 0.11 -> 0.10 | one-rotation retrieval 0.025 -> 0.006
+seed 2 per-example UFO vs seed 3 attention-pattern UFO: same class False | ceiling 0.17 -> 0.38 after u=79 | measured R2 -0.24 -> 0.09 | one-rotation retrieval 0.008 -> 0.029
+seed 2 per-example UFO vs seed 4 plain: same class False | ceiling 0.11 -> 0.30 after u=5 | measured R2 -0.21 -> -0.03 | one-rotation retrieval 0.004 -> 0.024
+seed 2 per-example UFO vs seed 6 attention-pattern UFO: same class False | ceiling 0.14 -> 0.38 after u=31 | measured R2 -0.24 -> 0.18 | one-rotation retrieval 0.013 -> 0.018
+seed 3 attention-pattern UFO vs seed 4 plain: same class False | ceiling 0.11 -> 0.44 after u=83 | measured R2 -0.32 -> 0.17 | one-rotation retrieval 0.002 -> 0.128
+seed 3 attention-pattern UFO vs seed 6 attention-pattern UFO: same class False | ceiling 0.38 -> 0.56 after u=29 | measured R2 0.11 -> 0.35 | one-rotation retrieval 0.041 -> 0.158
+seed 4 plain vs seed 6 attention-pattern UFO: same class False | ceiling 0.14 -> 0.41 after u=71 | measured R2 -0.26 -> 0.12 | one-rotation retrieval 0.004 -> 0.097
