@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Surface</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three panels (the surface, the zoom at φ, the spectrum), stacked on phones; facts below. */
+:root{--bg:#07080d;--panel:#0d0f17;--ink:#eeedf4;--ink2:#bcbac9;--mute:#807e96;--edge:rgba(222,214,255,.13);--gold:#f2c14e;--teal:#62d6c4;--rose:#f0828f;--blue:#8fb6e4;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+main{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+h1{margin:0;font:400 clamp(30px,5vw,46px)/1.05 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h1 i{font-style:normal;color:var(--gold)}
+.lede{margin:0;color:var(--ink2);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0;align-content:start}
+canvas{width:100%;aspect-ratio:1/1.02;display:block;max-width:100%}
+figcaption{font-size:13.5px;color:var(--ink2)}
+figcaption b{color:var(--ink);font-weight:600}
+.k{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.eq{font:500 13px/1.5 var(--mono);color:var(--gold);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.fact{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:11px 13px;font-size:13.5px;color:var(--ink2)}
+.fact .k{display:block;margin-bottom:3px}
+.fact b{color:var(--ink)}
+.more{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.more a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(242,193,78,.35)}
+.more a:hover{border-color:var(--gold)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:500 13px var(--mono);color:var(--ink);background:#151826;border:1px solid var(--edge);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+#readout{font:500 13px var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
+#readout b{color:var(--gold);font-weight:500}
+</style>
+<main>
+  <h1>π, e, φ and the zeta zeros meet on <i>one surface</i></h1>
+  <p class="lede">Not as digits. The space of all torus shapes is a single surface with one throat. Its coordinate is built from e and π, its shortest loop is measured in φ, and the zeta zeros sound as echoes in its throat. Every number on this page is computed, not decorated.</p>
+  <div class="ctl"><button id="pp" type="button">pause</button><span id="readout"></span></div>
+  <div class="grid">
+    <figure>
+      <span class="k">1 · the surface · e and π</span>
+      <canvas id="sa" aria-label="The fundamental domain of the modular surface with the golden loop traced by a moving dot"></canvas>
+      <figcaption><b>The surface.</b> Every torus shape is one point here. The left and right edges are glued, so going up the surface becomes a tube that narrows forever: the throat (cusp). Its natural coordinate is <span class="eq">q = e<sup>2πiτ</sup></span>; one step sideways is one full turn of e<sup>iθ</sup>. The gold curve is the <b>shortest closed loop</b> on the surface; the dot travels it.</figcaption>
+    </figure>
+    <figure>
+      <span class="k">2 · the loop · φ and e</span>
+      <canvas id="sb" aria-label="The tiling of the surface near the golden ratio, zooming by phi to the fourth every lap"></canvas>
+      <figcaption><b>One lap = one zoom.</b> The loop’s length is exactly <span class="eq">ℓ = 4 ln φ = 1.92485</span>, because cosh(ℓ/2) = 3/2. Going once around it acts on the tiling as a zoom into φ by <span class="eq">e<sup>ℓ</sup> = φ⁴ = 6.8541</span>. This view zooms in step with the dot, and the picture comes back exactly after every lap.</figcaption>
+    </figure>
+    <figure>
+      <span class="k">3 · the echoes · ζ</span>
+      <canvas id="sc" aria-label="The spectrum of the surface: Maass notes on the line one half, and echoes at one quarter matching the zeta zeros at half height"></canvas>
+      <figcaption><b>The echoes.</b> Waves on the surface have notes on the line Re s = ½ (teal). Waves escaping up the throat bounce back with the factor ξ(2s−1)/ξ(2s), whose echoes sit at <span class="eq">s = ¼ + iγ/2</span>: each zeta zero (left, at height γ) halved. The Riemann Hypothesis says every echo is on the line ¼.</figcaption>
+    </figure>
+  </div>
+  <div class="facts">
+    <div class="fact"><span class="k">e and π</span>The cusp is rolled up by <b>q = e<sup>2πiτ</sup></b>, the same pairing as e<sup>iπ</sup> = −1. Every modular form (Δ, j, the energy of a lattice) is a power series in q.</div>
+    <div class="fact"><span class="k">φ</span>The loop comes from the matrix [[2,1],[1,1]] (trace 3, the smallest possible). Its stretch is φ² because φ² + φ⁻² = 3. Its ends on the real line are <b>φ and −1/φ</b>.</div>
+    <div class="fact"><span class="k">e meets φ</span><b>e<sup>4 ln φ</sup> = φ⁴ = 6.854101966…</b> The loop length is the logarithm of the zoom. Our pixel test on the tori pictures measured this ratio before we had the formula.</div>
+    <div class="fact"><span class="k">ζ</span>Selberg: waves on this surface scatter off the throat with ξ(2s−1)/ξ(2s). Its poles are the zeta zeros, moved to <b>s = ρ/2</b>: 7.067, 10.511, 12.505, 15.212, 16.468 …</div>
+    <div class="fact"><span class="k">the notes</span>The surface’s own standing waves (Maass forms) ring at r = <b>9.5337, 12.1730, 13.7798, 14.3585</b> … (Hejhal). No formula for them is known. They behave like random-matrix spectra, a different statistics from ζ.</div>
+    <div class="fact"><span class="k">honest about digits</span>The decimal digits of π, e and φ depend on base 10. Nothing connects them digit by digit. The connections are the three equations on this page.</div>
+  </div>
+  <nav class="more" aria-label="More">
+    <span>Explore further:</span>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/tori.html">Space of Tori</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/portraits.html">Portraits of the Zeros</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/inside.html#kaleidoscope">Inside (kaleidoscope)</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/tonnetz.html">The Tonnetz on the Map</a>
+    <a href="https://fibonacciai.github.io/enter-the-tesseract/zeta.html">Critical Line</a>
+    <a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Research notes</a>
+  </nav>
+</main>
+<script>
+(function(){
+var PHI=(1+Math.sqrt(5))/2, ELL=4*Math.log(PHI), Z4=Math.pow(PHI,4), LAP=7000;
+var GAM=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832];
+var MAASS=[9.533695,12.173008,13.779751,14.358510,16.138073,16.644259,17.738563,18.180917,19.423481,19.484714,20.106694,21.315795,21.479057,22.191563,22.785910,23.177585,23.200946,24.112353,24.441982];
+function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);var x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x:x,w:r.width,h:r.height};}
+function label(x,s,px,py,col,align){x.font="500 12px IBM Plex Mono, monospace";x.textAlign=align||"left";x.textBaseline="middle";var tw=x.measureText(s).width,lx=align==="right"?px-tw:align==="center"?px-tw/2:px;x.fillStyle="rgba(7,8,13,.86)";x.fillRect(lx-4,py-9,tw+8,18);x.fillStyle=col;x.fillText(s,px,py+1);}
+
+/* ---------- 1: the surface with the golden loop ---------- */
+function reduce(x,y){for(var k=0;k<100;k++){x-=Math.round(x);var r=x*x+y*y;if(r<1-1e-12){x=-x/r;y=y/r;}else break;}return [x,y];}
+function onAxis(t){return [0.5+Math.sqrt(5)/2*Math.tanh(t),Math.sqrt(5)/2/Math.cosh(t)];}
+var LOOP=[];(function(){var N=1400,prev=null,seg=[];for(var i=0;i<=N;i++){var t=i/N*ELL,q=reduce.apply(null,onAxis(t));if(prev&&Math.hypot(q[0]-prev[0],q[1]-prev[1])>0.05){LOOP.push(seg);seg=[];}seg.push(q);prev=q;}LOOP.push(seg);})();
+var A=null;
+function drawA(u){if(!A)A=fit(document.getElementById("sa"));var x=A.x,w=A.w,h=A.h;x.clearRect(0,0,w,h);
+  var X0=-0.82,X1=0.82,sc=w/(X1-X0),Y0=0.52;function P(z){return [(z[0]-X0)*sc,h-(z[1]-Y0)*sc];}var Ytop=Y0+h/sc;
+  /* neighbouring tiles, faint */
+  x.lineWidth=1;x.strokeStyle="rgba(222,214,255,.16)";
+  [-1.5,-1,-0.5,0,0.5,1,1.5].forEach(function(v){var a=P([v,0]),b=P([v,Ytop]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();});
+  [-1,0,1].forEach(function(c){x.beginPath();for(var k=0;k<=90;k++){var an=k/90*Math.PI,q=P([c+Math.cos(an),Math.sin(an)]);k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();});
+  /* the fundamental region, shaded toward the throat */
+  var g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,"rgba(98,214,196,.05)");g.addColorStop(1,"rgba(98,214,196,.20)");
+  x.beginPath();var p=P([-0.5,Ytop]);x.moveTo(p[0],p[1]);for(var k=0;k<=40;k++){var an=2*Math.PI/3-k/40*Math.PI/3,q=P([Math.cos(an),Math.sin(an)]);x.lineTo(q[0],q[1]);}p=P([0.5,Ytop]);x.lineTo(p[0],p[1]);x.closePath();x.fillStyle=g;x.fill();
+  x.lineWidth=1.6;x.strokeStyle="rgba(98,214,196,.75)";x.stroke();
+  /* glue marks on the two sides */
+  [[-0.5],[0.5]].forEach(function(s){for(var yy=1.25;yy<Ytop;yy+=0.22){var q=P([s[0],yy]);x.beginPath();x.moveTo(q[0]-5,q[1]+3);x.lineTo(q[0],q[1]-3);x.lineTo(q[0]+5,q[1]+3);x.strokeStyle="rgba(98,214,196,.6)";x.lineWidth=1.3;x.stroke();}});
+  /* the golden loop */
+  x.lineCap="round";x.lineJoin="round";x.shadowColor="rgba(242,193,78,.55)";x.shadowBlur=10;x.strokeStyle="#f2c14e";x.lineWidth=3;
+  LOOP.forEach(function(s){x.beginPath();s.forEach(function(z,i){var q=P(z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});x.shadowBlur=0;
+  /* the travelling dot */
+  var d=reduce.apply(null,onAxis(u*ELL)),q=P(d);x.beginPath();x.arc(q[0],q[1],7,0,7);x.fillStyle="#fff7dc";x.fill();x.lineWidth=2.5;x.strokeStyle="#f2c14e";x.stroke();
+  /* corner points */
+  var pr=P([0.5,Math.sqrt(3)/2]),pi=P([0,1]);x.fillStyle="#bcbac9";x.beginPath();x.arc(pr[0],pr[1],4,0,7);x.fill();x.beginPath();x.arc(pi[0],pi[1],4,0,7);x.fill();
+  label(x,"ρ hexagonal",pr[0]-8,pr[1]+18,"#bcbac9","right");label(x,"i square",pi[0],pi[1]+18,"#bcbac9","center");
+  label(x,"↑ throat  q = e^(2πiτ) → 0",w/2,18,"#62d6c4","center");
+  label(x,"edges glued ↔",P([-0.5,1.6])[0]+10,P([-0.5,1.6])[1],"rgba(98,214,196,.9)");
+  label(x,"ℓ = 4 ln φ = 1.92485",w/2,P([0,1.118])[1]-20,"#f2c14e","center");}
+
+/* ---------- 2: the tiling near φ, zooming by φ⁴ per lap ---------- */
+var ARCS=[];(function(){var Lo=PHI-0.09,Hi=PHI+0.09,thr=0.1/600/7;
+  function add(a,c,b,d){ARCS.push([a/c,b/d,c+d]);}
+  function rec(a,c,b,d,depth){var lo=a/c,hi=b/d;if(hi<Lo||lo>Hi)return;if((hi-lo)/2<thr||depth>60)return;add(a,c,b,d);rec(a,c,a+b,c+d,depth+1);rec(a+b,c+d,b,d,depth+1);}
+  rec(1,1,2,1,0);ARCS.push([1,Infinity,1]);ARCS.push([2,Infinity,1]);})();
+function flow(xr,s){if(xr===Infinity){var wp=s;}else{var wq=(xr-PHI)/(xr+1/PHI),wp=wq*s;}if(Math.abs(1-wp)<1e-12)return Infinity;return (PHI+wp/PHI)/(1-wp);}
+var B=null;
+function drawB(u){if(!B)B=fit(document.getElementById("sb"));var x=B.x,w=B.w,h=B.h;x.clearRect(0,0,w,h);
+  var half=0.045,X0=PHI-half,sc=w/(2*half),Ybot=h-6;function PX(v){return (v-X0)*sc;}
+  var s=Math.pow(Z4,u);
+  x.lineWidth=1;
+  for(var i=0;i<ARCS.length;i++){var a=flow(ARCS[i][0],s),b=flow(ARCS[i][1],s);
+    if(a===Infinity||b===Infinity){var v=a===Infinity?b:a,px=PX(v);if(px<-5||px>w+5)continue;x.strokeStyle="rgba(222,214,255,.5)";x.beginPath();x.moveTo(px,Ybot);x.lineTo(px,0);x.stroke();continue;}
+    var lo=Math.min(a,b),hi=Math.max(a,b),R=(hi-lo)/2*sc;if(R<0.6)continue;var cx=PX((lo+hi)/2);if(cx+R<-5||cx-R>w+5)continue;if(R>1e6)continue;
+    var al=Math.min(0.7,0.22+R/70);x.strokeStyle="rgba(222,214,255,"+al.toFixed(3)+")";x.beginPath();x.arc(cx,Ybot,R,Math.PI,2*Math.PI);x.stroke();}
+  /* the loop's own axis, from −1/φ to φ: unmoved by the zoom */
+  var a=-1/PHI,cx=PX((a+PHI)/2),R=(PHI-a)/2*sc;x.shadowColor="rgba(242,193,78,.6)";x.shadowBlur=10;x.strokeStyle="#f2c14e";x.lineWidth=3;x.beginPath();x.arc(cx,Ybot,R,Math.PI*1.5,2*Math.PI);x.stroke();x.shadowBlur=0;
+  var fp=PX(PHI);x.beginPath();x.arc(fp,Ybot,5,0,7);x.fillStyle="#f2c14e";x.fill();
+  label(x,"φ = 1.6180…",fp+10,Ybot-14,"#f2c14e");
+  label(x,"zoom × "+s.toFixed(3)+" = e^("+(u*ELL).toFixed(4)+")",10,18,"#eeedf4");
+  label(x,"repeats exactly at × φ⁴ = 6.854",10,42,"#f2c14e");}
+
+/* ---------- 3: the spectrum ---------- */
+var C=null;
+function drawC(u){if(!C)C=fit(document.getElementById("sc"));var x=C.x,w=C.w,h=C.h;x.clearRect(0,0,w,h);
+  var top=40,bot=h-34,H=bot-top;function Yz(g){return bot-g/52*H;}function Ys(t){return bot-t/26*H;}
+  var zl=w*0.09,zr=w*0.37,sl=w*0.50,sr=w*0.86;
+  /* zeta plane */
+  x.fillStyle="rgba(240,130,143,.06)";x.fillRect(zl,top,zr-zl,H);x.strokeStyle="rgba(222,214,255,.25)";x.lineWidth=1;x.strokeRect(zl,top,zr-zl,H);
+  var zc=(zl+zr)/2;x.strokeStyle="rgba(240,130,143,.45)";x.setLineDash([3,4]);x.beginPath();x.moveTo(zc,top);x.lineTo(zc,bot);x.stroke();x.setLineDash([]);
+  /* surface plane */
+  x.fillStyle="rgba(98,214,196,.05)";x.fillRect(sl,top,sr-sl,H);x.strokeStyle="rgba(222,214,255,.25)";x.strokeRect(sl,top,sr-sl,H);
+  var sq=sl+(sr-sl)*0.25,sh=sl+(sr-sl)*0.5;
+  x.strokeStyle="rgba(98,214,196,.75)";x.lineWidth=2;x.beginPath();x.moveTo(sh,top);x.lineTo(sh,bot);x.stroke();
+  x.strokeStyle="rgba(242,193,78,.45)";x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(sq,top);x.lineTo(sq,bot);x.stroke();x.setLineDash([]);
+  /* Maass notes on Re s = 1/2 */
+  MAASS.forEach(function(r){var y=Ys(r);x.fillStyle="#62d6c4";x.fillRect(sh-7,y-1.2,14,2.4);});
+  /* links: zero at gamma -> echo at gamma/2 (same pixel height), with a pulse travelling along */
+  GAM.forEach(function(g,i){var y1=Yz(g),y2=Ys(g/2);
+    x.strokeStyle="rgba(242,193,78,.28)";x.lineWidth=1;x.beginPath();x.moveTo(zc,y1);x.lineTo(sq,y2);x.stroke();
+    var ph=(u*1+i*0.1)%1,px=zc+(sq-zc)*ph,py=y1+(y2-y1)*ph;x.beginPath();x.arc(px,py,1.8,0,7);x.fillStyle="rgba(242,193,78,.8)";x.fill();
+    x.beginPath();x.arc(zc,y1,4.5,0,7);x.fillStyle="#f0828f";x.fill();
+    x.beginPath();x.arc(sq,y2,4.5,0,7);x.fillStyle="#f2c14e";x.fill();});
+  x.font="500 11px IBM Plex Mono, monospace";x.textBaseline="middle";
+  [[0,"0"],[10,"10"],[20,"20"],[30,"30"],[40,"40"],[50,"50"]].forEach(function(t){x.fillStyle="rgba(188,186,201,.6)";x.textAlign="right";x.fillText(t[1],zl-4,Yz(t[0]));});
+  [[0,"0"],[5,"5"],[10,"10"],[15,"15"],[20,"20"],[25,"25"]].forEach(function(t){x.fillStyle="rgba(188,186,201,.6)";x.textAlign="left";x.fillText(t[1],sr+5,Ys(t[0]));});
+  label(x,"ζ zeros  ½ + iγ",zc,16,"#f0828f","center");label(x,"surface  s",(sl+sr)/2,16,"#eeedf4","center");
+  label(x,"¼",sq,bot+16,"#f2c14e","center");label(x,"½",sh,bot+16,"#62d6c4","center");label(x,"½",zc,bot+16,"#f0828f","center");
+  label(x,"14.13 → 7.07",zc+4,Yz(GAM[0])+16,"#f2c14e");
+  label(x,"notes",sh+12,Ys(4),"#62d6c4");label(x,"echoes",sq,bot-12,"#f2c14e","center");}
+
+var playing=!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),t0=performance.now(),held=0.37,ro=document.getElementById("readout"),pp=document.getElementById("pp");
+function frame(now){var u=playing?((now-t0)/LAP)%1:held;held=u;drawA(u);drawB(u);drawC(u);
+  ro.innerHTML="lap "+(u*100).toFixed(0).padStart(2,"0")+"%  ·  length <b>"+(u*ELL).toFixed(4)+"</b> of 1.9248  ·  zoom <b>×"+Math.pow(Z4,u).toFixed(3)+"</b> of φ⁴";
+  if(playing)requestAnimationFrame(frame);}
+pp.textContent=playing?"pause":"play";
+pp.addEventListener("click",function(){playing=!playing;pp.textContent=playing?"pause":"play";if(playing){t0=performance.now()-held*LAP;requestAnimationFrame(frame);}else frame(performance.now());});
+addEventListener("resize",function(){A=B=C=null;if(!playing)frame(performance.now());});
+requestAnimationFrame(frame);
+})();
+</script>
+</html>
