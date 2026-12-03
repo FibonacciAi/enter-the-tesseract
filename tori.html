@@ -564,7 +564,9 @@ function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
   gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
-function setDim(d){dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
+var view2=null;
+/* 2D keeps its own view; in 3D/4D zoom moves the camera, so coming back to 2D restores where you were */
+function setDim(d){if(dim===2&&d>2)view2={x:view.x,y:view.y,s:view.s};else if(dim>2&&d===2&&view2){view.x=view2.x;view.y=view2.y;view.s=view2.s;clamp();}dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
   if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
 function init(){gl=cv.getContext("webgl2",{antialias:false});if(!gl)return false;
   function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
@@ -743,17 +745,17 @@ var focus=false;function readout(){var t=probe&&dim===2?toT(probe[0],probe[1]):[
 var pts={},pinch=null,drag=null,hold=0;
 cv.addEventListener("pointerdown",function(e){focus=false;cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
   if(ids.length===1){drag={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y},c:{yaw:cam.yaw,pitch:cam.pitch}};clearTimeout(hold);if(dim===2)hold=setTimeout(function(){probe=[e.clientX,e.clientY];drag=null;dirty=true;},300);}
-  if(ids.length===2){clearTimeout(hold);var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:toT((a[0]+b[0])/2,(a[1]+b[1])/2)};drag=null;}});
+  if(ids.length===2){clearTimeout(hold);var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,cd:cam.dist,m:toT((a[0]+b[0])/2,(a[1]+b[1])/2)};drag=null;}});
 cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Object.keys(pts).length){if(dim===2){probe=[e.clientX,e.clientY];dirty=true;}return;}if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];
   if(probe&&Object.keys(pts).length===1){probe=[e.clientX,e.clientY];dirty=true;return;}
   var ids=Object.keys(pts);
-  if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;view.s=pinch.s*pinch.d/Math.max(d,1);view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}
+  if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(dim>2){cam.dist=Math.max(1.9,Math.min(14,pinch.cd*pinch.d/Math.max(d,1)));dirty=true;return;}view.s=pinch.s*pinch.d/Math.max(d,1);view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}
   else if(drag){var dx=e.clientX-drag.p[0],dy=e.clientY-drag.p[1];if(Math.hypot(dx,dy)>6)clearTimeout(hold);
     if(dim>2&&!e.shiftKey){cam.yaw=drag.c.yaw-dx*0.008;cam.pitch=drag.c.pitch+dy*0.006;}else{view.x=drag.v.x-dx*view.s;view.y=drag.v.y+dy*view.s;}}
   clamp();dirty=true;});
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
-cv.addEventListener("wheel",function(e){e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
+cv.addEventListener("wheel",function(e){e.preventDefault();if(dim>2){cam.dist=Math.max(1.9,Math.min(14,cam.dist*Math.exp(e.deltaY*0.0015)));dirty=true;return;}var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
 var anim=null;function flyTo(x,y,s,ms){var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
 var dives=[[1/3,0],[2/5,0],[3/8,0],[0.6180339887,0],[0,0]],di=0;
 document.getElementById("kzdive").addEventListener("click",function(){var d=dives[di++%dives.length];flyTo(d[0],H*2e-5*0.5,2e-5,2600);});
