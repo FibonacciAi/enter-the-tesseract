@@ -49,6 +49,12 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 .felt{display:flex;align-items:center;gap:8px;font:400 12px/1.4 var(--mono);color:var(--ink2);padding-top:4px;border-top:1px solid var(--edge)}
 .felt .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lit);box-shadow:0 0 10px var(--lit);transition:background .6s,box-shadow .6s}
 [hidden]{display:none!important}
+.steps{display:flex;flex-wrap:wrap;gap:4px;font:500 11px/1 var(--mono);color:var(--mute)}
+.steps span{padding:4px 7px;border-radius:999px;border:1px solid var(--edge);transition:background .4s,color .4s}
+.steps span.on{color:var(--void);background:var(--lit);border-color:var(--lit)}
+#mini{position:fixed;top:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);width:180px;height:220px;
+  border-radius:14px;background:rgba(8,8,18,.86);border:1px solid var(--edge);pointer-events:none;cursor:default}
+@media (max-width:640px){#mini{width:116px;height:150px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}}
 .nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink2);font-size:15px}
 @media (max-width:640px){
   .cap{padding:11px 13px}
@@ -62,11 +68,13 @@ h1{letter-spacing:-.01em}
 </style>
 
 <canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>
+<canvas id="mini" class="chrome" aria-label="Map of the surface showing where you are" hidden></canvas>
 <div id="nogl" class="nogl" hidden>This page needs WebGL2, which this browser did not provide.</div>
 
 <section class="chrome cap" id="cap" aria-live="polite">
   <h1 id="ttl">The <i>hypercube</i></h1>
   <div class="eq" id="eq">cortex: cos 6u</div>
+  <div class="steps" id="steps" hidden><span>golden loop</span><span>dive</span><span>around the throat</span><span>hop</span><span>home</span></div>
   <p id="txt"></p>
   <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
 </section>
@@ -419,7 +427,7 @@ var FORMS=[
 ];
 var ftxt=document.getElementById('ftxt'),fdot=document.getElementById('fdot');
 var KAL={eq:'flying the golden loop · trace 3 · length 1.925',
-  t:'You are inside the space of tori. Every triangle is the same torus seen from another angle; blue lines are the rectangular mirror, pink the rhombic ones. The loop you fly closes after 1.925 units. Then the flight turns and dives into a cusp: a corner where the triangles stack forever and the torus stretches into a thin ring. It circles the throat once, hops to another cusp, and comes home. On the surface every cusp is the same throat. Drag toward a glowing corner to rest at a still point.'};
+  t:'Every triangle is one torus shape. You fly the surface’s shortest loop, then dive up its throat (a cusp), where the torus stretches into a thin ring. The map shows where you are.'};
 
 var HYP={
   t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
@@ -542,6 +550,26 @@ function kalStep(dt){if(dt<=0)return;KS.tm+=dt;var y=mob(MOB,[0,1])[1];
   else if(KS.st==='home'){camFwd(dt*0.3);if(KS.tm>11){KS.st='loop';KS.tm=0;KS.tg=null;}}
   camReduce();}
 window.__inside={state:function(){return {st:KS.st,n:KS.n,y:mob(MOB,[0,1])[1],x:mob(MOB,[0,1])[0],MOB:MOB.slice()};},step:function(sec){for(var i=0;i<sec*20;i++)kalStep(0.05);}};
+// ---- the map: the fundamental triangle, height on a log scale, your position and a trail
+var mini=document.getElementById('mini'),mctx=mini.getContext('2d'),TRAIL=[],MLOOP=null,stepEls=document.getElementById('steps').children,stepOn=-1;
+function redF(z){var x=z[0],y=z[1];for(var i=0;i<200;i++){x-=Math.round(x);var m=x*x+y*y;if(m<1-1e-12){x=-x/m;y=y/m;}else break;}return [x,y];}
+function drawMini(){var r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),Wm=Math.round(r.width*d),Hm=Math.round(r.height*d);if(!Wm)return;
+  if(mini.width!==Wm||mini.height!==Hm){mini.width=Wm;mini.height=Hm;}var x=mctx,w=r.width,h=r.height;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  var pt=24,pb=20,Y0=0.8,Y1=30;function P(z){var u=Math.log(Math.max(z[1],Y0)/Y0)/Math.log(Y1/Y0);return [w/2+z[0]*(w-28),h-pb-Math.min(1.04,u)*(h-pt-pb)];}
+  if(!MLOOP){MLOOP=[];var c=0.5,R=Math.sqrt(5)/2,L=2*Math.acosh(1.5),prev=null,seg=[];for(var i=0;i<=400;i++){var s=i/400*L,q=redF([c+R*Math.tanh(s),R/Math.cosh(s)]);if(prev&&Math.abs(q[0]-prev[0])>0.3){MLOOP.push(seg);seg=[];}seg.push(q);prev=q;}MLOOP.push(seg);}
+  // the triangle: sides x = ±1/2 (glued) and the arc |z| = 1
+  x.beginPath();var a=P([-0.5,Y1]);x.moveTo(a[0],a[1]);for(var k=0;k<=30;k++){var an=2*Math.PI/3-k/30*Math.PI/3,q=P([Math.cos(an),Math.sin(an)]);x.lineTo(q[0],q[1]);}a=P([0.5,Y1]);x.lineTo(a[0],a[1]);
+  var g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(217,201,255,.05)');g.addColorStop(1,'rgba(217,201,255,.18)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(217,201,255,.45)';x.lineWidth=1;x.stroke();
+  x.strokeStyle='rgba(255,214,140,.75)';x.lineWidth=1.6;MLOOP.forEach(function(sg){x.beginPath();sg.forEach(function(z,i){var q=P(z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});
+  var pi=P([0,1]),pr=P([0.5,0.866]);x.fillStyle='#bcd8ff';x.beginPath();x.arc(pi[0],pi[1],2.6,0,7);x.fill();x.fillStyle='#ffd9a8';x.beginPath();x.arc(pr[0],pr[1],2.6,0,7);x.fill();
+  x.font='500 10px IBM Plex Mono, monospace';x.textAlign='center';x.fillStyle='rgba(217,201,255,.85)';x.fillText('↑ the throat (cusp)',w/2,13);
+  x.fillStyle='rgba(188,216,255,.8)';x.fillText('i',pi[0],pi[1]+13);x.fillStyle='rgba(255,217,168,.8)';x.fillText('ρ',pr[0]-8,pr[1]+12);
+  var z=redF(mob(MOB,[0,1]));TRAIL.push(z);if(TRAIL.length>260)TRAIL.shift();
+  for(var i=1;i<TRAIL.length;i++){var p0=TRAIL[i-1],p1=TRAIL[i];if(Math.abs(p1[0]-p0[0])>0.3||Math.abs(p1[1]-p0[1])>0.5)continue;var A=P(p0),B=P(p1);x.strokeStyle='rgba(255,255,255,'+(0.08+0.7*i/TRAIL.length).toFixed(3)+')';x.lineWidth=2;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();}
+  var q=P(z);x.fillStyle='#fff';x.shadowColor='#fff';x.shadowBlur=10;x.beginPath();x.arc(q[0],q[1],4.2,0,7);x.fill();x.shadowBlur=0;
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.fillText('you · y = '+z[1].toFixed(1),6,h-6);
+  var si=KS.st==='loop'?0:(KS.st==='circle'?2:((KS.st==='aim'||KS.st==='dive')?(KS.n?3:1):4));
+  if(si!==stepOn){stepOn=si;for(var j=0;j<stepEls.length;j++)stepEls[j].classList.toggle('on',j===si);}}
 function kalEq(){var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
   if(KS.st==='loop')return KAL.eq;if(KS.st==='aim')return KS.n?'turning out of the cusp toward another':'turning off the golden loop toward a cusp';
   if(KS.st==='aimHome')return 'turning toward the golden loop';if(KS.st==='home')return 'flying home: this path closes in on the golden loop';
@@ -589,6 +617,7 @@ function setMode(m,instant){
   ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
+  document.getElementById('steps').hidden=(m!==1);document.getElementById('mini').hidden=(m!==1);
   try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
   if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
@@ -612,7 +641,7 @@ document.getElementById('bFull').onclick=function(){
   var d=document;try{if(d.fullscreenElement)d.exitFullscreen();else{var p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}
 };
 var hidden=false;
-function setHidden(h){hidden=h;['cap','bar','hint'].forEach(function(id){document.getElementById(id).classList.toggle('off',h);});}
+function setHidden(h){hidden=h;['cap','bar','hint','mini'].forEach(function(id){document.getElementById(id).classList.toggle('off',h);});}
 document.getElementById('bHide').onclick=function(e){e.stopPropagation();setHidden(true);};
 
 function nextForm(){
@@ -780,6 +809,7 @@ function frame(now){
   gl.uniform1f(U.uZoom,zoom);
   gl.uniform1f(U.uS,S);
   gl.uniform4f(U.uMob,MOB[0],MOB[1],MOB[2],MOB[3]);
+  if(mode===1&&!hidden)drawMini();
   if(mode===1&&now-kalEqT>200&&!hidden){kalEqT=now;var ke=kalEq();if(eq.textContent!==ke)eq.textContent=ke;}
   gl.uniform1f(U.uSpin,spin);
   gl.uniform1f(U.uFade,fade);
