@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" class="atlas-page page-tori">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Space of Tori</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Three stacked instruments on one night-sky page: the space of shapes, the torus itself, and waves in the cusp. Single dark look on purpose. */
 :root{--bg:#06080F;--panel:#0D111C;--ink:#F3EFE6;--mute:#A4A29A;--line:rgba(243,239,230,.13);--gold:#F2C14E;--teal:#4FD1C5;--rose:#F07A8A;
@@ -60,262 +61,96 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
 .kgrid{display:grid;grid-template-columns:3fr 1.25fr;gap:12px}@media (max-width:700px){.kgrid{grid-template-columns:1fr}}
 #knv{aspect-ratio:1.35/1}#klat{aspect-ratio:1/1}
 #kbtns button{height:28px;padding:0 9px;font-size:12px}#kbtns button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
-#force-lab{margin:18px 0}#force-lab a{color:var(--gold)}#force-lab label{display:inline-flex;align-items:center;gap:8px}#probe-step{width:min(30vw,155px)}
-#energy-profile{width:min(100%,640px);height:auto;align-self:center}#immerse-status:empty{display:none}
-#fold-pins:not([hidden]){display:grid;gap:7px;pointer-events:auto;font:14px/1.35 var(--ui);color:var(--ink);grid-template-columns:auto auto;max-width:100%}
-#fold-pins .pin-tools,#fold-pins .pin-tiles,#pin-state{grid-column:1/-1}
-#pin-measure,#pin-math{grid-column:1/-1}#pin-measure,#pin-proof{font:12px/1.45 var(--mono);font-variant-numeric:tabular-nums}#pin-proof{display:block;max-width:39ch}#pin-math summary{cursor:pointer}#fold-pins{max-height:44svh;overflow:auto}
-.pin-tools,.pin-tiles,.pin-tiles span{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.pin-tools label{display:flex;align-items:center;gap:4px}.pin-tools select,#fold-pins button{font:inherit;color:inherit;background:#132028;border:1px solid #50626a;border-radius:4px;padding:4px 7px}
-.pin-tiles canvas{width:29px;height:29px}.pin-tiles span{font-size:13px}#pin-state{max-width:34ch}
-#kz.pin-active #kzhint{display:none}#kz.pin-active #kzhead{max-width:min(370px,calc(100% - 28px))}
-@media(max-height:530px){#kz.pin-active #kzalt{display:none}#fold-pins:not([hidden]){gap:3px}.pin-tiles canvas{width:20px;height:20px}}
-</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script>
-</head>
-<body>
-<header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
-<details class="site-directory">
-<summary>Explore <span aria-hidden="true"></span>
-</summary>
-<nav aria-label="Explore the collection"><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html" aria-current="page">Space of Tori</a><a href="inside.html">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
-</nav>
-</details>
-</header>
+</style>
 
-<main class="wrap atlas-main" id="main">
-<div class="workbench" data-default-view="dive">
-<nav class="view-rail" aria-label="Views"><a href="#cusp" data-view-link="dive">Cusp dive</a><a href="#hp" data-view-link="shapes">Shape map</a><a href="#force-lab" data-view-link="energy">Energy</a><a href="#wave" data-view-link="waves">Waves</a><a href="#loops" data-view-link="loops">Loops</a><a href="#knv" data-view-link="knots">Knots</a>
-</nav>
-<div class="view-deck">
-<section id="cusp" class="instrument-view" data-view="dive" data-alias="cusp" aria-labelledby="cusp-title">
-  <div class="entry-hero dive-hero">
-    <div class="entry-copy">
-      <p class="entry-name">Space of Tori</p>
-      <h1 id="cusp-title">Dive into a cusp</h1>
-      <p>Fly towards the fraction ⅓. Watch the tiled surface stretch into ridges as you get closer.</p>
-      <div class="entry-actions">
-        <button type="button" class="entry-primary" data-dive="3" disabled>Dive in 3D <span aria-hidden="true">↗</span></button>
-        <button type="button" class="entry-secondary" data-dive="4" disabled>Dive in 4D</button>
-        <button type="button" class="entry-secondary" data-dive="4" data-pins disabled>Pin a point &amp; stripe</button>
-        <button type="button" class="entry-secondary" id="echo-loop" data-dive="4" data-echo disabled>Try the echo loop</button>
-      </div>
-      <p id="dive-status" class="entry-status" role="status">Loading the dive…</p>
+<div class="wrap">
+  <div class="kick">The modular surface · SL₂(ℤ)∖ℍ</div>
+  <div class="row"><a class="btn" id="toZeta" target="_blank" rel="noopener" href="https://claude.ai/artifact/7JBtnN4TCoK9xUhq4CQ726">ζ(s), deep ↗ the zeros these waves echo</a></div>
+  <h1>The space of all tori</h1>
+  <p class="lede">Every flat torus has a shape τ, a point in the upper half-plane. Two τ give the same torus exactly when a move of the modular group turns one into the other, so the gold region holds every torus once. Its top runs off to infinity: that horn is the cusp. Send a wave down the horn and it comes back delayed, and the delays mark the zeros of the Riemann zeta function.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1 · Every shape, once</h2>
+      <canvas id="hp" aria-label="The upper half-plane tiled by copies of the fundamental domain; drag the point to choose a torus"></canvas>
+      <div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><button id="immerse" type="button">Immerse ⤢</button><span class="stat" id="jStat"></span></div>
+      <div class="stat" id="mStat" hidden></div>
+      <div class="stat" id="tauStat"></div>
+      <p>Drag the point. The faint dots are the same torus seen from other tiles: every tile is a copy of the gold one. The tiles are images of the gold region under the modular group.</p>
+      <p class="note" id="mNote" hidden>The three mirrors are the three kinds of torus with a reflection symmetry. <span style="color:#4FD1C5">Teal, Re τ = 0:</span> rectangular tori. Their reflection can be taken as a glide with no fixed points, so folding gives a closed flat Klein bottle; flat Klein bottles have one shape parameter, the height on this line. <span style="color:#F2C14E">Gold, the arc |τ| = 1:</span> rhombic tori; folding leaves the mirror line fixed, so you get a surface with an edge. <span style="color:#F07A8A">Rose, Re τ = ±½:</span> the other rhombic family, also folding to a surface with an edge. j(τ) is real exactly on the mirrors: at least 1728 on teal, between 0 and 1728 on gold, at most 0 on rose. They meet at the square torus i (j = 1728) and the hexagonal torus e^(iπ/3) (j = 0).</p>
+      <p class="note" id="jNote" hidden>Colour by j paints every point by j(τ), the one number that names a torus shape. Every tile shows the same colours because j ignores the kaleidoscope's moves. The stripes far up are j ≈ e^(−2πiτ), turning once per unit of twist; the fringe along the bottom is the cusps, one at every fraction. Three colours meet at the hexagonal corner, where j = 0, and two at the square corner i, where j = 1728. Its series, j(τ) − 744 = q⁻¹ + 196884q + 21493760q² + …, is the start of Monstrous Moonshine: 196884 = 196883 + 1, and 196883 is the smallest dimension the Monster group acts in.</p>
     </div>
-    <figure class="dive-plate"><img src="assets/plates/cusp-dive.webp" width="700" height="487" fetchpriority="high" alt="The folded 4D projection near the cusp at one third"><figcaption>4D projection near ⅓</figcaption></figure>
-  </div>
-  <details class="fold dive-note"><summary>What am I looking at?</summary><div class="fold-body"><p>Each point names a torus shape. Near a cusp, one loop gets very short compared with the other. In 3D the height shows the size of the modular function <i>j</i> on a logarithmic scale. The 4D view projects both parts of its complex value along with the two coordinates of the shape. Switch dimensions inside the dive to compare the same place.</p></div></details>
-</section>
-<section class="instrument-view" data-view="shapes" data-alias="hp tor immerse" aria-label="Shapes">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Shape map</h1><p>Drag the gold point to choose a torus. Open its sketch below to see how the loops wrap.</p><button id="immerse" type="button" class="scene-primary">Open the 2D atlas</button>
-<div class="layer-links"><button type="button" data-layer="kzatlas">Atlas</button><button type="button" data-layer="kzforce">Force</button><button type="button" data-layer="kzspecb">Notes &amp; echoes</button>
-</div><span class="stat" id="immerse-status" role="status"></span>
-</div>
-</div>
-<div class="scene-visual">
-<div class="tor-card">
-<canvas id="hp" aria-label="The upper half-plane tiled by copies of the fundamental domain; drag the point to choose a torus">
-</canvas>
-<div class="row"><button id="jb" type="button" aria-pressed="false">Colour by j</button><button id="mb" type="button" aria-pressed="false">Mirrors</button><span class="stat" id="jStat"></span>
-</div>
-<div class="stat" id="mStat" hidden>
-</div>
-<div class="stat" id="tauStat">
-</div><p class="note" id="mNote" hidden>The three mirrors are the three kinds of torus with a reflection symmetry. <span style="color:#4FD1C5">Teal, Re τ = 0:</span> rectangular tori. Their reflection can be taken as a glide with no fixed points, so folding gives a closed flat Klein bottle; flat Klein bottles have one shape parameter, the height on this line. <span style="color:#F2C14E">Gold, the arc |τ| = 1:</span> rhombic tori; folding leaves the mirror line fixed, so you get a surface with an edge. <span style="color:#F07A8A">Rose, Re τ = ±½:</span> the other rhombic family, also folding to a surface with an edge. j(τ) is real exactly on the mirrors: at least 1728 on teal, between 0 and 1728 on gold, at most 0 on rose. They meet at the square torus i (j = 1728) and the hexagonal torus e^(iπ/3) (j = 0).</p><p class="note" id="jNote" hidden>Colour by j paints every point by j(τ), the one number that names a torus shape. Every tile shows the same colours because j ignores the kaleidoscope's moves. The stripes far up are j ≈ e^(−2πiτ), turning once per unit of twist; the fringe along the bottom is the cusps, one at every fraction. Three colours meet at the hexagonal corner, where j = 0, and two at the square corner i, where j = 1728. Its series, j(τ) − 744 = q⁻¹ + 196884q + 21493760q² + …, is the start of Monstrous Moonshine: 196884 = 196883 + 1, and 196883 is the smallest dimension the Monster group acts in.</p>
-</div>
-</div>
-</div>
-</section>
-<section class="instrument-view" data-view="energy" data-alias="force-lab probe-values energy-profile" aria-label="Energy">
-<section class="card" id="force-lab" aria-labelledby="force-title">
-    <h2 id="force-title">Measure the lattice energy</h2>
-    <p>Move a short distance from the hexagonal or square torus. Compare the energy along the horizontal and vertical axes of the shape map.</p>
-    <div class="row"><button type="button" id="probe-hex" aria-pressed="true">Hexagonal ρ</button><button type="button" id="probe-square" aria-pressed="false">Square i</button>
-      <label>Displacement <input id="probe-step" aria-label="Displacement in the torus shape coordinate" type="range" min="-0.16" max="0.16" step="0.005" value="0.08"></label>
-      <button type="button" id="probe-place">Show horizontal probe on map</button>
-</div>
-    <canvas id="energy-profile" width="640" height="132" aria-label="Changes of lattice energy along the horizontal and vertical axes. Values appear below.">
-</canvas>
-    <output class="stat" id="probe-values" aria-live="polite">
-</output>
-    <p>At ρ both directions curve upward equally to second order. At i the two directions give opposite signs. In <a href="chords.html#landscape-lab">Chord Space</a>, averaging the three bass voicings gives the central chord a small hilltop.</p>
-
-  </section>
-</section>
-<section class="instrument-view" data-view="waves" data-alias="wave lat hear del" aria-label="Waves">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Waves</h1><p>Follow a wave down the horn and compare its echoes with the zeros.</p>
-</div>
-</div>
-<div class="scene-visual">
-<div class="tor-card">
-<h2>Waves down the horn</h2>
-<canvas id="wave" aria-label="A wave travelling down the cusp and reflecting with a phase shift">
-</canvas>
-<div class="row"><label for="er" class="stat">energy r</label><input id="er" type="range" min="25" max="3000" value="707"><span class="stat" id="rv"></span>
-</div>
-<div id="res">
-</div>
-<canvas id="del" aria-label="Scattering time delay against energy, with dips at half the heights of the zeta zeros">
-</canvas>
-</div>
-<details class="fold">
-<summary>Read this experiment</summary>
-<div class="fold-body"><p>Far up the horn a wave is exactly y^(½+ir) coming in plus φ(½+ir)·y^(½−ir) going out, where φ(s) = √π Γ(s−½) ζ(2s−1) / (Γ(s) ζ(2s)). |φ| = 1, so nothing is lost: the only effect is a phase shift. Its rate of change, the time delay, dips sharply at r = γ/2 for every zero ½ + iγ of ζ. Gold ticks mark γ/2 for the first 24 zeros; the dips sit on them to within 0.01.</p><p class="note">Why the dips are all about the same depth: each zero ρ = β + iγ puts a pole of φ at distance (1−β)/2 to the left of the line and a zero at distance β/2 to the right, giving a dip of depth 2/(1−β) + 2/β. That is smallest, 8, exactly when β = ½. A zero off the critical line would make a deeper dip. Computed with mpmath (Pavlov–Faddeev 1972, Lax–Phillips 1976 for the scattering theory).</p>
-</div>
-</details>
-<details class="fold">
-<summary>Lattice echoes</summary>
-<div class="fold-body">
-<div class="tor-card">
-<h2>A lattice that hears the zeros</h2>
-<canvas id="lat" aria-label="The stretched lattice over the field of its interaction with the centre atom: a soft blob on the heat side, spreading rings on the wave side">
-</canvas>
-<div class="row"><label for="rot" class="stat">heat → wave</label><input id="rot" type="range" min="0" max="83" value="83"><span class="stat" id="rotv"></span><button id="listen" type="button">Listen again</button>
-</div>
-<div id="heard">
-</div>
-<canvas id="hear" aria-label="Time delay computed from the lattice sums, with gold ticks at half the heights of the zeta zeros">
-</canvas>
-</div><p>Section 1's point is also a crystal: τ fixes the shape of a lattice of atoms, one atom per unit of area. Give the atoms a Gaussian interaction exp(−πα·d²) and add up each atom's energy with all the others. Nothing else goes in: no zeta function and no list of zeros. Stretch the lattice far up the horn, to τ = 8i and 10i, so rows sit far apart and atoms sit close within each row. The summed energies then split into an incoming and an outgoing wave, their ratio is φ, and the curve below is computed from those sums alone, in your browser.</p><p>The slider turns the interaction from heat into a wave. At 0° the weight exp(−πα·d²) is a Boltzmann factor, the thermal side. The zeros are in that data in principle, but buried under a factor e^(−πr/2), about 10⁻¹⁸ by zero #11, which is below what double precision can hold. Turn α toward the imaginary axis and the same sum becomes a quantum phase: the kernel of free Schrödinger evolution, the one behind the optical Talbot effect. The suppression goes away and the zeros come through.</p><p class="note">What this is and isn't: a physical quantity (lattice energies over a range of interaction strengths) from which the zeros can be read, after a transform in the interaction strength. The zeros are not energy levels of the lattice, so this is not a Hilbert–Pólya system. Whether a real crystal, an ultracold-atom lattice or a photonic one could be measured precisely enough is untested. The mathematics is Riemann's 1859 theta-function argument, run on a two-dimensional lattice instead of a line.</p>
-</div>
-</details>
-</div>
-</div>
-</section>
-<section class="instrument-view" data-view="loops" data-alias="loops pgt lson" aria-label="Loops">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Loops</h1><p>Trace the closed geodesics and compare their counts with primes.</p>
-</div>
-</div>
-<div class="scene-visual">
-<div class="tor-card">
-<h2>Loops are primes</h2>
-<canvas id="loops" aria-label="Closed loops on the space of tori, folded into the gold region">
-</canvas>
-<div class="row"><button id="lprev" type="button">◀</button><button id="lnext" type="button">next loop ▶</button><button id="lall" type="button" aria-pressed="false">first 40</button>
-</div>
-<div class="stat" id="lread">
-</div>
-</div>
-<details class="fold">
-<summary>Read this experiment</summary>
-<div class="fold-body"><p>Walk straight across the kaleidoscope and fold the path back into the gold region. Most paths wander forever, but some close up. The shortest closed loop runs at the golden-ratio slope, length 4·log φ ≈ 1.925. Each loop comes from a quadratic form ax² + bxy + cy², and the loops were found by counting those forms, with no zeta function involved.</p>
-</div>
-</details>
-<details class="fold">
-<summary>Prime counts</summary>
-<div class="fold-body">
-<div class="tor-card">
-<h2>Counted like primes</h2>
-<canvas id="pgt" aria-label="Number of closed loops up to each length against the prime-number-law prediction">
-</canvas>
-<div class="stat" id="pread">
-</div>
-</div><p>Primes up to x number about x / log x. Closed loops up to length L number about e^L / L: the same law, with e^L in place of x. The gold dots are actual counts of loops, 3,000 traces deep. The line is the prediction Li(e^L).</p>
-</div>
-</details>
-<details class="fold">
-<summary>Sound the loops</summary>
-<div class="fold-body">
-<div class="tor-card">
-<h2>What the loops play</h2>
-<canvas id="lson" aria-label="The spectrum heard from the closed loops, splitting exactly into soft bumps at the zeta zeros and sharp notes of the surface">
-</canvas>
-<div class="row seg"><span class="stat">resolution</span><button type="button" data-s="0.5" aria-pressed="false">0.5</button><button type="button" data-s="0.35" aria-pressed="true">0.35</button><button type="button" data-s="0.3" aria-pressed="false">0.3</button><span class="stat" id="lfit"></span>
-</div>
-<div class="stat"><span class="key" style="background:rgba(242,193,78,.55)"></span>Riemann zeros (soft bumps at γ/2) <span class="key" style="background:rgba(79,209,197,.55);margin-left:10px"></span>the surface's own notes <span class="key" style="background:#F3EFE6;height:2px;margin-left:10px"></span>heard from the loops</div>
-</div><p>Selberg's trace formula turns the list of closed loops into a spectrum, the same way Riemann's formula turns primes into zeros. The white line is computed in your browser from the lengths of about 600,000 closed loops (every one up to length 16) alone, plus smooth background terms. It splits, to within a ten-thousandth at this resolution, into two parts. The gold part is soft bumps at half the heights of the Riemann zeros: the leaky echoes from section 3. The teal part is sharp notes of the surface itself, as a drum; the lowest is at r ≈ 9.534. The note values are the published ones (Hejhal, Then). The near-perfect match is an independent check on them.</p><p class="note">Why this is close and not the answer: here the closed loops are the primes, and the surface's notes are genuine energy levels of a real operator, so for Selberg's version of zeta the Hilbert–Pólya picture holds. The Riemann zeros sit in the same spectrum, but only as broad echoes. And the surface's notes are spaced like random raindrops, while Riemann's zeros repel each other the way energy levels of a chaotic quantum system without time-reversal symmetry do. Berry and Keating's sketch of the missing system: chaotic, no time-reversal symmetry, and one closed loop of length log p for each prime p. Here the loop lengths are logs of units of quadratic fields, 2·log ε, not logs of primes.</p>
-</div>
-</details>
-</div>
-</div>
-</section>
-<section class="instrument-view" data-view="knots" data-alias="knv klat" aria-label="Knots">
-<div class="scene-stage ">
-<div class="scene-copy">
-<div class="scene-intro">
-<h1>Knots</h1><p>Follow a torus shape along a closed path and inspect the knot it traces.</p>
-</div>
-</div>
-<div class="scene-visual">
-<div class="tor-card">
-<h2>Histories are knots</h2>
-<div class="kgrid">
-<canvas id="knv" aria-label="The space of all area-one lattices, drawn as the outside of a trefoil knot, with the closed loops of section 5 as knots around it">
-</canvas>
-<canvas id="klat" aria-label="The lattice of the selected history, squeezed by the flow and snapping back">
-</canvas>
-</div>
-<div class="row" id="kbtns">
-</div>
-<div class="row"><label for="kflow" class="stat">flow</label><input id="kflow" type="range" min="0" max="1000" value="0"><button id="kplay" type="button" aria-pressed="true">Play</button><button id="kall" type="button" aria-pressed="true">All knots</button>
-</div>
-<div class="stat" id="kstat">
-</div>
-</div>
-<details class="fold">
-<summary>Read this experiment</summary>
-<div class="fold-body"><p>Add one more direction to the space of shapes, which way the lattice is turned, and you get the space of every lattice of area 1. It is three-dimensional, and it is the outside of a <b>trefoil knot</b> (gold): the trefoil is where the lattice collapses, the cusp seen from here. Each closed loop of section 5, the surface's primes, lifts to a closed curve: a lattice squeezed along one direction and stretched along the other (right panel) until it becomes the same lattice again. Those curves are knots, and Ghys proved (2006) that they are exactly the knots of the Lorenz butterfly, and that the number of times each wraps the trefoil is the Rademacher function, an integer from the theory of modular forms.</p><p class="note">How it's drawn: each lattice gives the coefficients (g₂, g₃) of its Weierstrass equation; scaling them onto the unit sphere in ℂ² and projecting stereographically gives the picture, and g₂³ = 27g₃² is the trefoil. The check: for 12 of the first 14 loops, counting signed crossings with the trefoil gives exactly the Rademacher number (with the opposite orientation convention). The other two climb so far up the cusp that they pass within 10⁻⁵ of the trefoil and 6,000 points per curve can't separate them; their crossing counts here are unreliable, not counterexamples.</p>
-</div>
-</details>
-</div>
-</div>
-</section>
-</div>
-<div class="view-notes" data-notes-for="shapes">
-<details class="fold">
-<summary>See the torus it makes</summary>
-<div class="fold-body">
-<div class="tor-card">
-<canvas id="tor" aria-label="A torus whose drawn loops follow the chosen shape">
-</canvas>
-<div class="row">
+    <div class="card">
+      <h2>2 · The torus itself</h2>
+      <canvas id="tor" aria-label="A torus whose drawn loops follow the chosen shape"></canvas>
+      <div class="row">
         <button id="bS" title="τ → −1/τ">S · swap the loops</button>
         <button id="bT" title="τ → τ + 1">T · twist once</button>
         <button id="bWalk">Walk the space</button>
       </div>
-</div><p>Gold loops go round one way, teal ones follow the other side of the lattice and show the twist Re τ. S swaps which loop is which and lands on the same torus. T twists once all the way round and also lands on the same torus. The 3D shape is a sketch: a flat torus cannot sit in 3D space without stretching.</p>
+      <p>Gold loops go round one way, teal ones follow the other side of the lattice and show the twist Re τ. S swaps which loop is which and lands on the same torus. T twists once all the way round and also lands on the same torus. The 3D shape is a sketch: a flat torus cannot sit in 3D space without stretching.</p>
+    </div>
+
+    <div class="card wide">
+      <h2>3 · Waves down the horn</h2>
+      <canvas id="wave" aria-label="A wave travelling down the cusp and reflecting with a phase shift"></canvas>
+      <div class="row"><label for="er" class="stat">energy r</label><input id="er" type="range" min="25" max="3000" value="707"><span class="stat" id="rv"></span></div>
+      <div id="res"></div>
+      <canvas id="del" aria-label="Scattering time delay against energy, with dips at half the heights of the zeta zeros"></canvas>
+      <p>Far up the horn a wave is exactly y^(½+ir) coming in plus φ(½+ir)·y^(½−ir) going out, where φ(s) = √π Γ(s−½) ζ(2s−1) / (Γ(s) ζ(2s)). |φ| = 1, so nothing is lost: the only effect is a phase shift. Its rate of change, the time delay, dips sharply at r = γ/2 for every zero ½ + iγ of ζ. Gold ticks mark γ/2 for the first 24 zeros; the dips sit on them to within 0.01.</p>
+      <p class="note">Why the dips are all about the same depth: each zero ρ = β + iγ puts a pole of φ at distance (1−β)/2 to the left of the line and a zero at distance β/2 to the right, giving a dip of depth 2/(1−β) + 2/β. That is smallest, 8, exactly when β = ½. A zero off the critical line would make a deeper dip. Computed with mpmath (Pavlov–Faddeev 1972, Lax–Phillips 1976 for the scattering theory).</p>
+    </div>
+
+    <div class="card wide">
+      <h2>4 · A lattice that hears the zeros</h2>
+      <p>Section 1's point is also a crystal: τ fixes the shape of a lattice of atoms, one atom per unit of area. Give the atoms a Gaussian interaction exp(−πα·d²) and add up each atom's energy with all the others. Nothing else goes in: no zeta function and no list of zeros. Stretch the lattice far up the horn, to τ = 8i and 10i, so rows sit far apart and atoms sit close within each row. The summed energies then split into an incoming and an outgoing wave, their ratio is φ, and the curve below is computed from those sums alone, in your browser.</p>
+      <canvas id="lat" aria-label="The stretched lattice over the field of its interaction with the centre atom: a soft blob on the heat side, spreading rings on the wave side"></canvas>
+      <div class="row"><label for="rot" class="stat">heat → wave</label><input id="rot" type="range" min="0" max="83" value="83"><span class="stat" id="rotv"></span><button id="listen" type="button">Listen again</button></div>
+      <div id="heard"></div>
+      <canvas id="hear" aria-label="Time delay computed from the lattice sums, with gold ticks at half the heights of the zeta zeros"></canvas>
+      <p>The slider turns the interaction from heat into a wave. At 0° the weight exp(−πα·d²) is a Boltzmann factor, the thermal side. The zeros are in that data in principle, but buried under a factor e^(−πr/2), about 10⁻¹⁸ by zero #11, which is below what double precision can hold. Turn α toward the imaginary axis and the same sum becomes a quantum phase: the kernel of free Schrödinger evolution, the one behind the optical Talbot effect. The suppression goes away and the zeros come through.</p>
+      <p class="note">What this is and isn't: a physical quantity (lattice energies over a range of interaction strengths) from which the zeros can be read, after a transform in the interaction strength. The zeros are not energy levels of the lattice, so this is not a Hilbert–Pólya system. Whether a real crystal, an ultracold-atom lattice or a photonic one could be measured precisely enough is untested. The mathematics is Riemann's 1859 theta-function argument, run on a two-dimensional lattice instead of a line.</p>
+    </div>
+
+    <div class="card">
+      <h2>5 · Loops are primes</h2>
+      <canvas id="loops" aria-label="Closed loops on the space of tori, folded into the gold region"></canvas>
+      <div class="row"><button id="lprev" type="button">◀</button><button id="lnext" type="button">next loop ▶</button><button id="lall" type="button" aria-pressed="false">first 40</button></div>
+      <div class="stat" id="lread"></div>
+      <p>Walk straight across the kaleidoscope and fold the path back into the gold region. Most paths wander forever, but some close up. The shortest closed loop runs at the golden-ratio slope, length 4·log φ ≈ 1.925. Each loop comes from a quadratic form ax² + bxy + cy², and the loops were found by counting those forms, with no zeta function involved.</p>
+    </div>
+    <div class="card">
+      <h2>Counted like primes</h2>
+      <canvas id="pgt" aria-label="Number of closed loops up to each length against the prime-number-law prediction"></canvas>
+      <div class="stat" id="pread"></div>
+      <p>Primes up to x number about x / log x. Closed loops up to length L number about e^L / L: the same law, with e^L in place of x. The gold dots are actual counts of loops, 3,000 traces deep. The line is the prediction Li(e^L).</p>
+    </div>
+    <div class="card wide">
+      <h2>What the loops play</h2>
+      <canvas id="lson" aria-label="The spectrum heard from the closed loops, splitting exactly into soft bumps at the zeta zeros and sharp notes of the surface"></canvas>
+      <div class="row seg"><span class="stat">resolution</span><button type="button" data-s="0.5" aria-pressed="false">0.5</button><button type="button" data-s="0.35" aria-pressed="true">0.35</button><button type="button" data-s="0.3" aria-pressed="false">0.3</button><span class="stat" id="lfit"></span></div>
+      <div class="stat"><span class="key" style="background:rgba(242,193,78,.55)"></span>Riemann zeros (soft bumps at γ/2) <span class="key" style="background:rgba(79,209,197,.55);margin-left:10px"></span>the surface's own notes <span class="key" style="background:#F3EFE6;height:2px;margin-left:10px"></span>heard from the loops</div>
+      <p>Selberg's trace formula turns the list of closed loops into a spectrum, the same way Riemann's formula turns primes into zeros. The white line is computed in your browser from the lengths of about 600,000 closed loops (every one up to length 16) alone, plus smooth background terms. It splits, to within a ten-thousandth at this resolution, into two parts. The gold part is soft bumps at half the heights of the Riemann zeros: the leaky echoes from section 3. The teal part is sharp notes of the surface itself, as a drum; the lowest is at r ≈ 9.534. The note values are the published ones (Hejhal, Then). The near-perfect match is an independent check on them.</p>
+      <p class="note">Why this is close and not the answer: here the closed loops are the primes, and the surface's notes are genuine energy levels of a real operator, so for Selberg's version of zeta the Hilbert–Pólya picture holds. The Riemann zeros sit in the same spectrum, but only as broad echoes. And the surface's notes are spaced like random raindrops, while Riemann's zeros repel each other the way energy levels of a chaotic quantum system without time-reversal symmetry do. Berry and Keating's sketch of the missing system: chaotic, no time-reversal symmetry, and one closed loop of length log p for each prime p. Here the loop lengths are logs of units of quadratic fields, 2·log ε, not logs of primes.</p>
+    </div>
+    <div class="card wide">
+      <h2>6 · Histories are knots</h2>
+      <div class="kgrid"><canvas id="knv" aria-label="The space of all area-one lattices, drawn as the outside of a trefoil knot, with the closed loops of section 5 as knots around it"></canvas><canvas id="klat" aria-label="The lattice of the selected history, squeezed by the flow and snapping back"></canvas></div>
+      <div class="row" id="kbtns"></div>
+      <div class="row"><label for="kflow" class="stat">flow</label><input id="kflow" type="range" min="0" max="1000" value="0"><button id="kplay" type="button" aria-pressed="true">Play</button><button id="kall" type="button" aria-pressed="true">All knots</button></div>
+      <div class="stat" id="kstat"></div>
+      <p>Add one more direction to the space of shapes, which way the lattice is turned, and you get the space of every lattice of area 1. It is three-dimensional, and it is the outside of a <b>trefoil knot</b> (gold): the trefoil is where the lattice collapses, the cusp seen from here. Each closed loop of section 5, the surface's primes, lifts to a closed curve: a lattice squeezed along one direction and stretched along the other (right panel) until it becomes the same lattice again. Those curves are knots, and Ghys proved (2006) that they are exactly the knots of the Lorenz butterfly, and that the number of times each wraps the trefoil is the Rademacher function, an integer from the theory of modular forms.</p>
+      <p class="note">How it's drawn: each lattice gives the coefficients (g₂, g₃) of its Weierstrass equation; scaling them onto the unit sphere in ℂ² and projecting stereographically gives the picture, and g₂³ = 27g₃² is the trefoil. The check: for 12 of the first 14 loops, counting signed crossings with the trefoil gives exactly the Rademacher number (with the opposite orientation convention). The other two climb so far up the cusp that they pass within 10⁻⁵ of the trefoil and 6,000 points per curve can't separate them; their crossing counts here are unreliable, not counterexamples.</p>
+    </div>
+  </div>
 </div>
-</details>
-<details class="fold">
-<summary>Read the map</summary>
-<div class="fold-body"><p>Drag the point. The faint dots are the same torus seen from other tiles: every tile is a copy of the gold one. The tiles are images of the gold region under the modular group.</p>
-</div>
-</details>
-</div>
-</div>
-<footer class="page-footer"><a href="chords.html">Chord Space <span aria-hidden="true">↗</span></a><a id="toZeta" href="zeta.html">Critical Line <span aria-hidden="true">↗</span></a>
-</footer>
-</main>
-<div id="kz" role="dialog" aria-modal="true" aria-labelledby="dive-title" hidden>
-  <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant">
-</canvas>
-<canvas id="kzo" aria-hidden="true">
-</canvas>
-  <div id="kzhead"><b id="dive-title">Torus atlas</b><span id="kzalt"></span>
-    <section id="fold-pins" aria-label="Pinned point and stripe" hidden>
-      <div class="pin-tools"><label>Route <select id="pin-route"><option value="step">One step right</option><option value="inner">Inner crossing at 0.84i</option></select></label><label>Trips <select id="pin-trips"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label></div>
-      <div class="pin-tiles"><span><canvas width="40" height="40" id="pin-before"></canvas>Starting stripe</span><span><canvas width="40" height="40" id="pin-after"></canvas>Carried stripe</span></div>
-      <button type="button" id="pin-fold">Fold points together</button> <button type="button" id="pin-done">Done</button>
-      <span id="pin-state" role="status"></span>
-      <output id="pin-measure" aria-live="off"></output>
-      <details id="pin-math"><summary>See the math</summary><span id="pin-proof"></span></details>
-    </section>
-    <span id="echo-message" role="status" hidden></span>
-</div>
-  <svg id="echo-dial" viewBox="-1.22 -1.22 2.44 2.44" aria-label="Eight stops on the loop, starting at the top" role="img" hidden>
-    <circle r="1" class="echo-track"/><g id="echo-stops"></g><circle id="echo-tip" r=".105" cx="0" cy="-1"/>
-  </svg>
-  <div id="kzhint">Drag to look around · pinch or scroll to zoom</div>
-  <div id="kzwhy" role="status">
-</div>
+
+
+<div id="kz" hidden>
+  <canvas id="kzc" aria-label="Fullscreen kaleidoscope of all torus shapes, coloured by the j-invariant"></canvas><canvas id="kzo" aria-hidden="true"></canvas>
+  <div id="kzhead"><b>The kaleidoscope</b><span id="kzalt"></span></div>
+  <div id="kzhint">2D: drag to move, hold to ask · 3D/4D: drag to orbit, shift-drag to move · pinch or scroll to zoom</div>
+  <div id="kzwhy" role="status"></div>
   <div id="kzatlasp" hidden><b>Where things live</b>
     <p><span class="t">ρ</span> hexagonal torus, j = 0 · Bitcoin and Ethereum signatures (secp256k1, y² = x³ + 7) · Ethereum consensus and Zcash (BLS12-381, y² = x³ + 4) · Ethereum precompiles (BN254, y² = x³ + 3) · graphene and every honeycomb or triangular crystal · vortex lattices in superconductors and spinning condensates · F-theory E₆ and E₈ at constant coupling (Dasgupta–Mukhi 1996) · the minimum of the Force energy.</p>
     <p><span class="t">i</span> square torus, j = 1728 · the curve y² = x³ + x · the square CuO₂ planes of cuprate superconductors · F-theory E₇ · the saddle of the Force energy.</p>
@@ -324,35 +159,12 @@ input[type=range]{flex:1 1 240px;accent-color:var(--gold)}
     <p><span class="t">163</span> e<sup>π√163</sup> = 640320³ + 744 − 7.5×10⁻¹³ · 640320 drives the Chudnovsky formula for π.</p>
     <p><span class="t">1/φ</span> on the real line · where the golden loop ends; zoom in by φ⁴ = 6.854 and the picture repeats.</p>
     <p><span class="t">↑</span> up every cusp · j → ∞, tori stretch thin, curves pinch to a node · in type IIB string theory the coupling τ = C₀ + i/gₛ is a point of this map, weak coupling upward; where our universe sits is unknown.</p>
-    <p class="m">Why these points: a symmetric point is a critical point of every symmetric energy (physics settles there) and a shortcut for computation (cryptographers choose it), and the same shortcut helps attackers a little. ML-KEM’s lattices are the higher-dimensional cousins of this map.</p>
-</div>
-  <div id="kzspec" hidden>
-<canvas id="kzspc" aria-label="Spectrum of the space of tori at the current point: notes on the line, echoes of the Riemann zeros a quarter below it">
-</canvas><p id="kzspect"></p>
-</div>
-  <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button>
-    <div id="echo-controls" role="group" aria-label="Echo loop" tabindex="-1" hidden>
-      <button id="echo-cw" type="button">↻ Clockwise</button>
-      <button id="echo-ccw" type="button">↺ Counterclockwise</button>
-      <button id="echo-release" type="button">Release pulse</button>
-      <button id="echo-clear" type="button">Clear trace</button>
-    </div>
-</div>
+    <p class="m">Why these points: a symmetric point is a critical point of every symmetric energy (physics settles there) and a shortcut for computation (cryptographers choose it), and the same shortcut helps attackers a little. ML-KEM’s lattices are the higher-dimensional cousins of this map.</p></div>
+  <div id="kzspec" hidden><canvas id="kzspc" aria-label="Spectrum of the space of tori at the current point: notes on the line, echoes of the Riemann zeros a quarter below it"></canvas><p id="kzspect"></p></div>
+  <div id="kz4" hidden><label for="kzr1">Re j ↔ Im j</label><input id="kzr1" type="range" min="0" max="1000" value="0"><label for="kzr2">shape ↔ value</label><input id="kzr2" type="range" min="0" max="1000" value="0"><button id="kzspin" type="button" aria-pressed="false">Turn</button></div>
   <div id="kzbar">
-    <div id="kzread">
-</div>
-    <div id="kzbtns">
-      <button id="kzdive" type="button" class="entry-primary">Dive to a cusp</button>
-      <div class="dive-dimensions" role="group" aria-label="Projection"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button></div>
-      <details class="scene-tools"><summary>More</summary><div class="tool-pop">
-        <label id="surface-sizing" for="surface-size" hidden>Surface size <span id="surface-size-value" aria-hidden="true">100%</span>
-          <input id="surface-size" type="range" min="65" max="150" step="5" value="100" aria-valuetext="100%">
-        </label>
-        <button id="pin-toggle" type="button" aria-controls="fold-pins" aria-pressed="false" hidden>Pin a point &amp; stripe</button>
-        <button id="echo-toggle" type="button" aria-controls="echo-controls" aria-pressed="false" hidden>Echo loop</button>
-        <button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kz163" type="button">The nine special points</button><button id="kzhome" type="button">Reset</button></div>
-</details><button id="kzx" type="button">Exit</button>
-</div>
+    <div id="kzread"></div>
+    <div id="kzbtns"><button id="kzd2" type="button" aria-pressed="true">2D</button><button id="kzd3" type="button" aria-pressed="false">3D</button><button id="kzd4" type="button" aria-pressed="false">4D</button><button id="kzcol" type="button">j colour</button><button id="kzmir" type="button" aria-pressed="true">Mirrors</button><button id="kzsnd" type="button" aria-pressed="false">Sound ♪</button><button id="kzinv" type="button" aria-pressed="false">Invert (S)</button><button id="kzdive" type="button">Dive to a cusp</button><button id="kz163" type="button">The nine special points</button><button id="kzatlas" type="button" aria-pressed="false">Atlas</button><button id="kzforce" type="button" aria-pressed="false">Force</button><button id="kzspecb" type="button" aria-pressed="false">Notes &amp; echoes</button><button id="kzhome" type="button">Reset</button><button id="kzx" type="button">Exit ✕</button></div>
   </div>
 </div>
 <script>if(location.hostname==="fibonacciai.github.io")document.getElementById("toZeta").href="zeta.html";</script>
@@ -375,7 +187,7 @@ var hp=document.getElementById("hp"),X0=-1.7,X1=1.7,Y1=2.7;
 var bound=(function(){var pts=[],k;for(k=0;k<=60;k++){pts.push(C(-0.5,Math.sqrt(3)/2+k*k*0.02));}var L=[pts.slice().reverse()];
   var arc=[];for(k=0;k<=60;k++){var a=TP/3-k*(TP/6)/60;arc.push(C(Math.cos(a),Math.sin(a)));}L.push(arc);
   var r=[];for(k=0;k<=60;k++)r.push(C(0.5,Math.sqrt(3)/2+k*k*0.02));L.push(r);return L;})();
-function drawHP(){if(!hp.clientWidth||!hp.clientHeight)return;var f=fit(hp),x=f.x,w=f.w,h=f.h;
+function drawHP(){var f=fit(hp),x=f.x,w=f.w,h=f.h;
   function sx(z){return (z.re-X0)/(X1-X0)*w;}function sy(z){return h-z.im/Y1*h;}
   x.clearRect(0,0,w,h);x.lineWidth=1;
   if(jOn){if(!jCache||jCache.w!==w||jCache.h!==h)jCache=buildJ(w,h);x.imageSmoothingEnabled=true;x.drawImage(jCache.c,0,0,w,h);}
@@ -436,7 +248,7 @@ var mOn=false,mb=document.getElementById("mb");mb.addEventListener("click",funct
 var jb=document.getElementById("jb");jb.addEventListener("click",function(){jOn=!jOn;jb.setAttribute("aria-pressed",String(jOn));document.getElementById("jNote").hidden=!jOn;draw();});
 /* ---------- 2. torus ---------- */
 var tor=document.getElementById("tor"),rotA=0.7;
-function drawTorus(){if(!tor.clientWidth||!tor.clientHeight)return;var f=fit(tor),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawTorus(){var f=fit(tor),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var z=tau,R=1,r=Math.max(0.18,Math.min(0.62,0.42/Math.sqrt(Math.max(0.15,z.im)))),tw=z.re;
   var ca=Math.cos(rotA),sa=Math.sin(rotA),el=0.55,ce=Math.cos(el),se=Math.sin(el),S=Math.min(w,h)*0.3;
   function P(th,ps){var X=(R+r*Math.cos(ps))*Math.cos(th),Y=(R+r*Math.cos(ps))*Math.sin(th),Z=r*Math.sin(ps);
@@ -470,7 +282,7 @@ var wave=document.getElementById("wave"),del=document.getElementById("del"),er=d
 var RS=DATA.r,DL=DATA.delay,PH=DATA.phase,GM=DATA.gammas;
 function at(r){var i=Math.max(0,Math.min(RS.length-2,Math.floor((r-RS[0])/0.02))),f=(r-RS[i])/0.02;return{d:DL[i]+(DL[i+1]-DL[i])*f,p:PH[i]+(((PH[i+1]-PH[i]+Math.PI*3)%TP)-Math.PI)*f};}
 var time=0;
-function drawWave(){if(!wave.clientWidth||!wave.clientHeight)return;var f=fit(wave),x=f.x,w=f.w,h=f.h,r=er.value/100,A=at(r),U0=0.0,U1=4.2;x.clearRect(0,0,w,h);
+function drawWave(){var f=fit(wave),x=f.x,w=f.w,h=f.h,r=er.value/100,A=at(r),U0=0.0,U1=4.2;x.clearRect(0,0,w,h);
   x.fillStyle="rgba(242,193,78,.12)";x.fillRect(0,0,w*0.08,h);x.fillStyle="rgba(243,239,230,.55)";x.font="11px JetBrains Mono, monospace";
   x.fillText("surface",6,14);x.textAlign="right";x.fillText("up the horn → (log Im τ)",w-8,14);x.textAlign="left";
   var om=0.25+r*r;function yv(u,which){var a=r*u,inc=[Math.cos(a+om*time*0.02),Math.sin(a+om*time*0.02)],out=[Math.cos(-a+A.p+om*time*0.02),Math.sin(-a+A.p+om*time*0.02)];
@@ -479,7 +291,7 @@ function drawWave(){if(!wave.clientWidth||!wave.clientHeight)return;var f=fit(wa
   for(var k=0;k<3;k++){x.strokeStyle=cols[k];x.lineWidth=lw[k];x.beginPath();for(var i=0;i<=400;i++){var u=U0+(U1-U0)*i/400,X=w*0.08+(w*0.92)*i/400,Y=h/2-yv(u,k)*h*(k===2?0.2:0.12);if(i)x.lineTo(X,Y);else x.moveTo(X,Y);}x.stroke();}
   x.fillStyle="rgba(79,209,197,.9)";x.fillText("incoming",w*0.1,h-22);x.fillStyle="rgba(240,122,138,.9)";x.fillText("outgoing, shifted by arg φ = "+A.p.toFixed(2),w*0.1+80,h-22);
   x.fillStyle="#F2C14E";x.fillText("sum (the wave in the cusp)",w*0.1,h-8);}
-function drawDelay(){if(!del.clientWidth||!del.clientHeight)return;var f=fit(del),x=f.x,w=f.w,h=f.h,r=er.value/100;x.clearRect(0,0,w,h);
+function drawDelay(){var f=fit(del),x=f.x,w=f.w,h=f.h,r=er.value/100;x.clearRect(0,0,w,h);
   var r0=RS[0],r1=RS[RS.length-1],ymin=-11,ymax=1,pad=26;function px(v){return pad+(v-r0)/(r1-r0)*(w-pad-8);}function py(v){return 10+(ymax-v)/(ymax-ymin)*(h-34);}
   x.strokeStyle="rgba(243,239,230,.15)";x.lineWidth=1;x.beginPath();x.moveTo(pad,py(0));x.lineTo(w-8,py(0));x.stroke();
   x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";[0,-4,-8].forEach(function(v){x.fillText(String(v),pad-4,py(v)+3);});
@@ -571,7 +383,7 @@ function score(){var d=res.d,rs=res.rs,dips=[];for(var i=1;i<d.length-1;i++)if(d
   for(j=0;j<dips.length;j++){var b2=1e9;for(k=0;k<G2.length;k++)b2=Math.min(b2,Math.abs(dips[j]-G2[k]));if(b2>0.05)fals++;}
   res.hit=hit;res.fals=fals;
   document.getElementById("heard").textContent="Heard "+hit+" of 11 zeros"+(hit?" (each within "+Math.max(worst,0.01).toFixed(2)+" of γ/2)":"")+(fals?" · "+fals+" false dip"+(fals>1?"s":""):"")+" · from lattice sums only";}
-function drawHear(){if(!hear.clientWidth||!hear.clientHeight)return;var f=fit(hear),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawHear(){var f=fit(hear),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var ymin=-11,ymax=2,pad=26;function px(v){return pad+(v-R0)/(R1-R0)*(w-pad-8);}function py(v){return 22+(ymax-v)/(ymax-ymin)*(h-46);}
   x.strokeStyle="rgba(243,239,230,.15)";x.lineWidth=1;x.beginPath();x.moveTo(pad,py(0));x.lineTo(w-8,py(0));x.stroke();
   x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";[0,-4,-8].forEach(function(v){x.fillText(String(v),pad-4,py(v)+3);});
@@ -580,7 +392,7 @@ function drawHear(){if(!hear.clientWidth||!hear.clientHeight)return;var f=fit(he
   if(res&&res.d.length>1){x.save();x.beginPath();x.rect(pad,20,w-pad-8,h-44);x.clip();x.strokeStyle="#4FD1C5";x.lineWidth=1.5;x.beginPath();
     for(var i=0;i<res.d.length;i++){var X=px(res.rs[i]),Yv=py(Math.max(ymin-1,Math.min(ymax+1,res.d[i])));if(i)x.lineTo(X,Yv);else x.moveTo(X,Yv);}x.stroke();x.restore();}
   var lb=w<560?"delay from lattice sums":"delay from lattice sums · gold = γ/2 of true zeros";x.textAlign="right";var lw=x.measureText(lb).width;x.fillStyle="rgba(4,6,11,.85)";x.fillRect(w-16-lw,4,lw+10,15);x.fillStyle="rgba(243,239,230,.75)";x.fillText(lb,w-11,15);x.textAlign="left";}
-function drawLat(){if(!lat.clientWidth||!lat.clientHeight)return;var f=fit(lat),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
+function drawLat(){var f=fit(lat),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);
   var theta=rot.value*Math.PI/180,c=Math.cos(theta),sn=Math.sin(theta),y=Y[0],sy=Math.sqrt(y),scale=Math.min(w/(w<560?6:9),(h-22)/(2*sy+0.9));
   document.getElementById("rotv").textContent=rot.value+"° · α = e^(i·"+rot.value+"°)";
   var cx=w/2,cy=h/2,M=Math.ceil(h/2/(sy*scale))+1,Nn=Math.ceil(w/2/(scale/sy))+1;
@@ -613,7 +425,7 @@ function red(re,im){for(var i=0;i<200;i++){var n=Math.round(re);re-=n;var m=re*r
 var lc=document.getElementById("loops"),cur=0,showAll=false,F=GEO.forms;
 function loopPts(f){var a=f[3],b=f[4],c=f[5],d=f[2],sd=Math.sqrt(d),r1=(-b+sd)/(2*a),r2=(-b-sd)/(2*a),cx=(r1+r2)/2,R=Math.abs(r1-r2)/2,L=f[0],pts=[],N=Math.max(400,Math.round(L*260));
   for(var k=0;k<=N;k++){var sv=-L/2+L*k/N,th=2*Math.atan(Math.exp(sv)),z=red(cx+R*Math.cos(th),R*Math.sin(th));pts.push(z);}return pts;}
-function drawLoops(){if(!lc.clientWidth||!lc.clientHeight)return;var f=fit(lc),x=f.x,w=f.w,h=f.h,X0=-0.6,X1=0.6,Y0=0.8,Y1=Y0+(X1-X0)*h/w;x.clearRect(0,0,w,h);
+function drawLoops(){var f=fit(lc),x=f.x,w=f.w,h=f.h,X0=-0.6,X1=0.6,Y0=0.8,Y1=Y0+(X1-X0)*h/w;x.clearRect(0,0,w,h);
   function sx(v){return (v-X0)/(X1-X0)*w;}function sy(v){return h-(v-Y0)/(Y1-Y0)*h;}
   x.fillStyle="rgba(242,193,78,.07)";x.strokeStyle="rgba(242,193,78,.8)";x.lineWidth=1.2;x.beginPath();x.moveTo(sx(-0.5),sy(Y1+1));x.lineTo(sx(-0.5),sy(Math.sqrt(3)/2));
   for(var k=0;k<=60;k++){var an=2*Math.PI/3-k*(Math.PI/3)/60;x.lineTo(sx(Math.cos(an)),sy(Math.sin(an)));}x.lineTo(sx(0.5),sy(Y1+1));x.closePath();x.fill();x.stroke();
@@ -627,7 +439,7 @@ document.getElementById("lprev").addEventListener("click",function(){cur=(cur-1+
 var la=document.getElementById("lall");la.addEventListener("click",function(){showAll=!showAll;la.setAttribute("aria-pressed",String(showAll));drawLoops();});
 /* ---- prime geodesic count ---- */
 var pc=document.getElementById("pgt");
-function drawCount(){if(!pc.clientWidth||!pc.clientHeight)return;var f=fit(pc),x=f.x,w=f.w,h=f.h,C=GEO.count,pad=34;x.clearRect(0,0,w,h);
+function drawCount(){var f=fit(pc),x=f.x,w=f.w,h=f.h,C=GEO.count,pad=34;x.clearRect(0,0,w,h);
   var L0=2,L1=16,V1=Math.log10(C[C.length-1][2])+0.2;function px(L){return pad+(L-L0)/(L1-L0)*(w-pad-10);}function py(v){return 10+(V1-Math.log10(Math.max(v,1)))/V1*(h-34);}
   x.strokeStyle="rgba(243,239,230,.1)";x.fillStyle="rgba(243,239,230,.6)";x.font="10px JetBrains Mono, monospace";x.textAlign="right";
   for(var e=0;e<=Math.floor(V1);e+=1){x.beginPath();x.moveTo(pad,py(Math.pow(10,e)));x.lineTo(w-10,py(Math.pow(10,e)));x.stroke();x.fillText(e===0?"1":"10"+String.fromCharCode([8304,185,178,179,8308,8309,8310,8311][e]),pad-4,py(Math.pow(10,e))+3);}
@@ -641,7 +453,7 @@ var sc=document.getElementById("lson"),T=GEO.t,W=GEO.W,ELL=T.map(function(t){ret
 function heard(r0,sig){var g0=sig/Math.sqrt(2*Math.PI)*2,s=0;for(var i=0;i<T.length;i++){var l=ELL[i];s+=W[i]*g0*Math.exp(-sig*sig*l*l/2)*Math.cos(r0*l)/DEN[i];}return s;}
 var cache={};
 function curve(){if(cache[SIG])return cache[SIG];var sg=+SIG,D=GEO.sig[SIG],out=[];for(var i=0;i<GEO.r0.length;i++)out.push(heard(GEO.r0[i],sg)+D.smooth[i]);cache[SIG]=out;return out;}
-function drawSon(){if(!sc.clientWidth||!sc.clientHeight)return;var f=fit(sc),x=f.x,w=f.w,h=f.h,R=GEO.r0,D=GEO.sig[SIG],H=curve(),pad=26,ymax=2.4;x.clearRect(0,0,w,h);
+function drawSon(){var f=fit(sc),x=f.x,w=f.w,h=f.h,R=GEO.r0,D=GEO.sig[SIG],H=curve(),pad=26,ymax=2.4;x.clearRect(0,0,w,h);
   function px(r){return pad+(r-R[0])/(R[R.length-1]-R[0])*(w-pad-8);}function py(v){return 12+(ymax-v)/ymax*(h-40);}
   x.fillStyle="rgba(242,193,78,.45)";x.beginPath();x.moveTo(px(R[0]),py(0));for(var i=0;i<R.length;i++)x.lineTo(px(R[i]),py(D.zeta[i]));x.lineTo(px(R[R.length-1]),py(0));x.closePath();x.fill();
   x.fillStyle="rgba(79,209,197,.5)";x.beginPath();x.moveTo(px(R[0]),py(D.zeta[0]));for(i=0;i<R.length;i++)x.lineTo(px(R[i]),py(D.zeta[i]+D.maass[i]));for(i=R.length-1;i>=0;i--)x.lineTo(px(R[i]),py(D.zeta[i]));x.closePath();x.fill();
@@ -708,40 +520,16 @@ vec3 hsl(float h,float l){vec3 k=mod(vec3(0.,8.,4.)+h*12.,12.);float a=0.85*min(
 `;
 var VS3=`#version 300 es
 precision highp float;precision highp int;in vec2 g;uniform vec2 uO,uSz,uAsp,uY;uniform mat4 uMVP,uR4;uniform int uDim;uniform float uK,uDX,uYref,uLc;
-uniform vec3 uEchoRing,uEchoHead;uniform float uEchoDot;uniform vec3 uPin;uniform int uPinMark;
 out vec2 vT;out vec4 vQ;out vec3 vW;vec2 gR;`+JL+`
-void main(){vec2 grid=g;
-  if(uEchoDot>0.0){
-    vec2 cursor=uEchoRing.xy+uEchoHead.xy*uEchoRing.z;
-    if(uPinMark>0)cursor=uPin.xy+vec2(uPinMark==2?uPin.z:0.,0.);
-    grid=(cursor-uO)/uSz;
-    gl_PointSize=uEchoDot;
-    if(any(lessThan(grid,vec2(0.0))) || any(greaterThan(grid,vec2(1.0)))){gl_Position=vec4(2.,2.,2.,1.);return;}
-  }
-  vec2 t=uO+grid*uSz;t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
+void main(){vec2 t=uO+g*uSz;t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
   float tw=t.y/max(gR.y,0.866);   /* real width of the tile here: deep in a cusp (large reduced height) tiles are far thinner than t.y */
   float f=smoothstep(4.0,12.0,tw/uDX)*min(1.0,t.y/uYref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
-  if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=vec3((grid.x-.5)*2.*uAsp.x,h,-(grid.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
-  else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((grid.x-.5)*2.*uAsp.x,(grid.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
+  if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
+  else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
   vW=w;gl_Position=uMVP*vec4(w,1.);}`;
 var FS3=`#version 300 es
-precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir;uniform vec3 uEye;vec2 gR;
-uniform vec3 uEchoRing,uEchoHead;uniform float uEchoDot;uniform vec3 uPin;uniform int uPinMark;
-uniform float uEchoWeights[8];`+JL+`
-void main(){
-  if(uEchoDot>0.0){
-    float d=length(gl_PointCoord-0.5);
-    if(d>0.48)discard;
-    if(uPinMark>0){
-      if(uPinMark==1 && d<0.30)discard;
-      vec3 ink=uPinMark==1?vec3(.42,.96,.89):vec3(1.,.73,.34);
-      o=vec4(d>.41?vec3(.08,.10,.13):ink,1.);return;
-    }
-    vec3 c=mix(vec3(1.0,0.77,0.4),vec3(0.09,0.08,0.1),smoothstep(0.24,0.31,d));
-    c=mix(c,vec3(1.0,0.94,0.76),smoothstep(0.36,0.405,d));
-    o=vec4(c,1.0);return;
-  }
-  if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
+precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir;uniform vec3 uEye;vec2 gR;`+JL+`
+void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
   vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 V=normalize(uEye-vW);if(dot(n,V)<0.)n=-n;
   float li=0.25+0.7*clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.,1.)+0.25*clamp(dot(n,normalize(vec3(0.6,0.3,-0.6))),0.,1.);
   float sp=pow(clamp(dot(n,normalize(normalize(vec3(-0.4,0.85,0.35))+V)),0.,1.),40.);
@@ -753,35 +541,6 @@ void main(){
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
-  if(uDim==4 && uPin.z>0. && vT.x>=uPin.x && vT.x<=uPin.x+uPin.z){
-    float lineDist=abs(vT.y-uPin.y)/max(fwidth(vT.y),1e-7);
-    c=mix(c,vec3(.38,.98,.87),1.-smoothstep(.7,2.,lineDist));
-  }
-  if(uDim==4 && uEchoRing.z>0.0){
-    vec2 local=(vT-uEchoRing.xy)/uEchoRing.z;
-    float radius=length(local);
-    float aa=clamp(px/uEchoRing.z,0.003,0.065);
-    if(abs(radius-1.0)<0.65){
-      float index=mod(floor(atan(local.x,local.y)*8.0/TP+0.5)+8.0,8.0);
-      float angle=index*TP/8.0;
-      float stopDist=distance(local,vec2(sin(angle),cos(angle)));
-      float strength=sqrt(clamp(uEchoWeights[int(index)],0.0,1.0));
-      float rail=1.0-smoothstep(0.012,0.02+aa,abs(radius-1.0));
-      float edge=1.0-smoothstep(0.03,0.045+aa,abs(radius-1.0));
-      c=mix(c,vec3(0.02,0.11,0.15),edge*0.86);
-      c=mix(c,vec3(0.49,0.9,0.88),rail*0.86);
-      float spot=1.0-smoothstep(0.054,0.08+aa,stopDist);
-      c=mix(c,mix(vec3(0.16,0.37,0.4),vec3(0.27,1.0,0.84),strength),spot);
-      c+=vec3(0.01,0.35,0.28)*strength*exp(-25.0*stopDist*stopDist);
-      float head=distance(local,uEchoHead.xy);
-      if(uEchoHead.z>=0.0){
-        float wave=abs(head-(0.10+0.36*uEchoHead.z));
-        c=mix(c,vec3(1.0,0.82,0.48),(1.0-smoothstep(0.018,0.042+aa,wave))*(1.0-uEchoHead.z));
-      }
-      c=mix(c,vec3(1.0,0.73,0.31),1.0-smoothstep(0.082,0.105+aa,head));
-      c=mix(c,vec3(1.0,0.98,0.88),1.0-smoothstep(0.035,0.054+aa,head));
-    }
-  }
   o=vec4(pow(clamp(c,0.,1.),vec3(0.95)),1.);}`;
 var dim=2,P3=null,U3={},vao=null,NI=0,cam={yaw:-0.5,pitch:0.6,dist:3.6},rot4={a:0,b:0},spin=false,K4=0.42,MVP=null,EYE=[0,0,0];
 function mmul(a,b){var o=new Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
@@ -791,316 +550,36 @@ function lookAt(e,c,u){var z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],zl=Math.hypot(z[0],
 function R4(){var ca=Math.cos(rot4.a),sa=Math.sin(rot4.a),cb=Math.cos(rot4.b),sb=Math.sin(rot4.b);
   var A=[[1,0,0,0],[0,1,0,0],[0,0,ca,-sa],[0,0,sa,ca]],B=[[cb,0,0,-sb],[0,1,0,0],[0,0,1,0],[sb,0,0,cb]],M=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
   for(var i=0;i<4;i++)for(var j=0;j<4;j++)for(var k=0;k<4;k++)M[i][j]+=B[i][k]*A[k][j];var f=[];for(var c=0;c<4;c++)for(var r=0;r<4;r++)f.push(M[r][c]);return f;}
-const diveToolbar=document.getElementById('kzbar'), rotationStrip=document.getElementById('kz4');
-// A visit is one beat. Holding still preserves the trace until the visitor releases a pulse.
-class CuspEchoTrace {
-  constructor() {
-    this.weights=new Float32Array(8);
-    this.clear();
-  }
-  clear() {
-    this.weights.fill(0);
-    this.phase='empty';
-    this.position=0;
-    this.wave=-1;
-    this.direction=0;
-  }
-  visit(index) {
-    for(let i=0;i<8;i++) this.weights[i]*=0.5;
-    this.weights[(index+8)%8]+=1;
-  }
-  lap(direction,now) {
-    this.clear();
-    this.visit(0);
-    this.phase='tracing';
-    this.direction=direction;
-    this.visits=0;
-    this.started=now;
-  }
-  release(now) {
-    // The two neighboring memories are the only inputs to this decision.
-    this.direction=Math.sign(this.weights[1]-this.weights[7]);
-    this.position=0;
-    this.wave=0;
-    this.started=now;
-    this.phase='releasing';
-  }
-  advance(now,instant) {
-    if(this.phase==='tracing'){
-      const steps=instant?8:Math.min(8,Math.max(0,now-this.started)/300);
-      while(this.visits<Math.floor(steps)) this.visit(this.direction*++this.visits);
-      this.position=steps*this.direction;
-      if(steps===8){this.position=0;this.phase='home';}
-    }else if(this.phase==='releasing'){
-      const t=instant?1:Math.min(1,Math.max(0,now-this.started)/1000);
-      this.position=this.direction*t*t*(3-2*t);
-      this.wave=t;
-      if(t===1) this.phase='landed';
-    }
-  }
-}
-const echoTrace=new CuspEchoTrace();
-let echoOn=false, echoFlat=false, echoRing=null;
-const echoUI=document.getElementById('echo-controls'), echoToggle=document.getElementById('echo-toggle');
-const echoMessage=document.getElementById('echo-message'), echoDial=document.getElementById('echo-dial');
-const echoTip=document.getElementById('echo-tip'), echoStops=document.getElementById('echo-stops');
-const clockwise=document.getElementById('echo-cw'), counterclockwise=document.getElementById('echo-ccw');
-const releasePulse=document.getElementById('echo-release'), clearTrace=document.getElementById('echo-clear');
-for(let i=0;i<8;i++){
-  const stop=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  stop.setAttribute('cx',Math.sin(i*Math.PI/4));stop.setAttribute('cy',-Math.cos(i*Math.PI/4));
-  stop.setAttribute('r',i===0?'.10':'.08');echoStops.append(stop);
-}
-function paintEchoDial() {
-  Array.from(echoStops.children).forEach((stop,i)=>{
-    stop.style.opacity=String(0.24+0.76*Math.min(1,echoTrace.weights[i]));
-  });
-  const angle=echoTrace.position*Math.PI/4;
-  echoTip.setAttribute('cx',Math.sin(angle));echoTip.setAttribute('cy',-Math.cos(angle));
-}
-function syncEchoControls() {
-  const ready=echoOn && Boolean(echoRing), phase=echoTrace.phase;
-  clockwise.disabled=counterclockwise.disabled=!ready;
-  releasePulse.disabled=!ready || phase==='tracing' || phase==='releasing';
-  clearTrace.disabled=!ready || (phase==='empty');
-  if(!echoOn) return;
-  let message='Trace a lap, then release a pulse. The brighter stops were visited more recently.';
-  if(!ready) message='Arriving at the cusp…';
-  else if(phase==='tracing') message='Tracing the loop. Each stop halves the earlier echoes.';
-  else if(phase==='home') message='Back at the start. Release a pulse to see which echo it follows.';
-  else if(phase==='releasing') message='Reading the echoes on either side of the start…';
-  else if(phase==='landed') {
-    message=echoTrace.direction===0?'Both sides are quiet. The pulse stayed at the start.':
-      'The pulse went '+(echoTrace.direction>0?'clockwise':'counterclockwise')+' toward the most recently visited neighbor.';
-  }
-  if(echoMessage.textContent!==message) echoMessage.textContent=message;
-  paintEchoDial();
-}
-function setEcho(on) {
-  if(on && pinRoute) clearPins();
-  echoOn=on;
-  echoRing=on && echoFlat ? [0,0,1] : null;
-  echoTrace.clear();
-  echoUI.hidden=echoMessage.hidden=!on;
-  echoDial.toggleAttribute('hidden',!on);
-  echoToggle.setAttribute('aria-pressed',String(on));
-  kz.classList.toggle('echo-active',on);
-  syncEchoControls();fitDiveStage();dirty=true;
-}
-function updateEcho(now) {
-  const phase=echoTrace.phase;
-  if(phase!=='tracing' && phase!=='releasing') return;
-  echoTrace.advance(now,matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(echoTrace.phase!==phase) syncEchoControls();
-  else paintEchoDial();
-  dirty=true;
-}
-function runEcho(direction) {
-  const now=performance.now();
-  if(direction) echoTrace.lap(direction,now);
-  else echoTrace.release(now);
-  updateEcho(now);syncEchoControls();dirty=true;
-}
-clockwise.onclick=()=>runEcho(1);
-counterclockwise.onclick=()=>runEcho(-1);
-releasePulse.onclick=()=>runEcho(0);
-clearTrace.onclick=()=>{echoTrace.clear();syncEchoControls();dirty=true;};
-echoToggle.onclick=()=>{
-  const menu=echoToggle.closest('details');menu.open=false;
-  setEcho(!echoOn);
-  (echoOn && !clockwise.disabled?clockwise:menu.querySelector('summary')).focus({preventScroll:true});
-};
-const surfaceSize=document.getElementById('surface-size');
-function updateSurfaceSize() {
-  const value=surfaceSize.value+'%';
-  surfaceSize.setAttribute('aria-valuetext',value);
-  document.getElementById('surface-size-value').textContent=value;
-  dirty=true;
-}
-surfaceSize.addEventListener('input',updateSurfaceSize);
-let stageHeight=1, meshColumns=0, meshRows=0, meshVertices, meshIndices;
-function fitDiveStage() {
-  if(kz.hidden || !H)return;
-  const barTop=diveToolbar.getBoundingClientRect().top;
-  if(!rotationStrip.hidden)rotationStrip.style.bottom=(H-barTop)+'px';
-  const available=Math.max(1, Math.min(H, barTop-(rotationStrip.hidden?0:rotationStrip.offsetHeight)));
-  if(stageHeight!==available){stageHeight=available;dirty=true;}
-}
-const stageObserver=new ResizeObserver(fitDiveStage);
-stageObserver.observe(diveToolbar);
-stageObserver.observe(rotationStrip);
 function init3(){function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   P3=gl.createProgram();gl.attachShader(P3,sh(gl.VERTEX_SHADER,VS3));gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P3);if(!gl.getProgramParameter(P3,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P3));
-  ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc","uEchoRing","uEchoHead","uEchoWeights[0]","uEchoDot","uPin","uPinMark"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
-  vao=gl.createVertexArray();gl.bindVertexArray(vao);
-  meshVertices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,meshVertices);
-  const position=gl.getAttribLocation(P3,"g");
-  gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
-  meshIndices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,meshIndices);
-  gl.bindVertexArray(null);
-}
-function fitSurfaceMesh(width,depth) {
-  // Keep about 340² cells and allocate samples in proportion to the domain axes.
-  const columns=16*Math.round(340*Math.sqrt(width/depth)/16);
-  if(columns===meshColumns)return;
-  meshColumns=columns;meshRows=Math.round(340*340/columns);
-  const stride=columns+1;
-  const positions=new Float32Array(stride*(meshRows+1)*2);
-  const triangles=new Uint32Array(columns*meshRows*6);
-  let vertex=0,element=0;
-  for(let row=0;row<=meshRows;row++){
-    for(let col=0;col<=columns;col++){
-      positions[vertex++]=col/columns;positions[vertex++]=row/meshRows;
-      if(row===meshRows || col===columns)continue;
-      const a=row*stride+col,b=a+1,c=a+stride,d=c+1;
-      triangles[element++]=a;triangles[element++]=b;triangles[element++]=c;
-      triangles[element++]=b;triangles[element++]=d;triangles[element++]=c;
-    }
-  }
-  gl.bindBuffer(gl.ARRAY_BUFFER,meshVertices);gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,triangles,gl.STATIC_DRAW);
-  NI=triangles.length;
-}
-function draw3(){
-  if(!P3)init3();
-  const pixels=Math.max(1,Math.round(stageHeight*cv.height/H));
-  gl.viewport(0,cv.height-pixels,cv.width,pixels);
-  gl.enable(gl.DEPTH_TEST);gl.clearColor(.016,.02,.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(P3);gl.bindVertexArray(vao);
-  // Sample farther left and right on wide screens, keeping the two shape axes at equal scale.
-  const width=Math.max(1,Math.min(2.1,W/H/1.18)),depth=Math.max(.7,Math.min(1.4,H/W));
-  const span=Math.min(W*view.s,dim===4?4:6),sw=span*width,sh=span*depth;
-  fitSurfaceMesh(width,depth);
-  const focal=Math.min(W*2.35,stageHeight*(dim===4?1.70:1.36))*surfaceSize.valueAsNumber/100;
-  const fov=2*Math.atan(stageHeight/(2*focal));
-  var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];
-  EYE=e;MVP=mmul(persp(fov,W/stageHeight,.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
-  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw/meshColumns,sh/meshRows));var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,width,depth);
+  ["uO","uSz","uAsp","uMVP","uR4","uDim","uK","uMode","uMir","uEye","uY","uDX","uYref","uLc"].forEach(function(n){U3[n]=gl.getUniformLocation(P3,n);});
+  var G=340,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
+  q=0;for(j=0;j<G;j++)for(i=0;i<G;i++){var a=j*(G+1)+i,b=a+1,c=a+G+1,d=c+1;gi[q++]=a;gi[q++]=b;gi[q++]=c;gi[q++]=b;gi[q++]=d;gi[q++]=c;}NI=gi.length;
+  vao=gl.createVertexArray();gl.bindVertexArray(vao);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,gv,gl.STATIC_DRAW);var lg=gl.getAttribLocation(P3,"g");gl.enableVertexAttribArray(lg);gl.vertexAttribPointer(lg,2,gl.FLOAT,false,0,0);
+  var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,gi,gl.STATIC_DRAW);gl.bindVertexArray(null);}
+function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0,dprw,dprh);gl.enable(gl.DEPTH_TEST);gl.clearColor(0.016,0.02,0.035,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(P3);gl.bindVertexArray(vao);var sw=Math.min(W*view.s,dim===4?4:6),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
+  var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];EYE=e;MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,0,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
+  gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,e[0],e[1],e[2]);gl.uniform2f(U3.uO,view.x-sw/2,view.y-sh/2);gl.uniform2f(U3.uY,0.,0.);gl.uniform1f(U3.uDX,Math.max(sw,sh)/340);var jc=window.__jOf?window.__jOf(view.x,Math.max(view.y,1e-4)):[1,0],lc=Math.log(Math.hypot(jc[0],jc[1])+1e-30);gl.uniform1f(U3.uLc,isFinite(lc)?Math.max(-4,Math.min(60,lc))-(dim===3?0:2):0);gl.uniform1f(U3.uYref,Math.max(1e-6,Math.min(0.9,0.6*(view.y+sh/2))));gl.uniform2f(U3.uSz,sw,sh);gl.uniform2f(U3.uAsp,1,sh/sw);
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
-  if(echoOn && dim===4 && !echoRing && !anim){
-    echoRing=[view.x,view.y,Math.min(0.28*Math.min(sw,sh),0.72*view.y)];
-    syncEchoControls();
-  }
-  gl.uniform3fv(U3.uEchoRing,echoOn && echoRing ? echoRing : [0,0,0]);
-  if(echoOn && echoRing){
-    const angle=echoTrace.position*Math.PI/4;
-    gl.uniform3f(U3.uEchoHead,Math.sin(angle),Math.cos(angle),echoTrace.wave);
-    gl.uniform1fv(U3["uEchoWeights[0]"],echoTrace.weights);
-  }
-  gl.uniform1i(U3.uPinMark,0);
-  gl.uniform3fv(U3.uPin,pinRoute||[0,0,0]);
-  gl.uniform1f(U3.uEchoDot,0);
-  gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);
-  gl.disable(gl.DEPTH_TEST);
-  if(echoOn && echoRing){
-    // Keep the projected cursor visible when another fold passes in front of the route.
-    gl.uniform1f(U3.uEchoDot,19*dpr);gl.drawArrays(gl.POINTS,0,1);
-  }
-  if(pinRoute){
-    for(let mark=1;mark<=2;mark++){
-      gl.uniform1i(U3.uPinMark,mark);
-      gl.uniform1f(U3.uEchoDot,(mark===1?24:12)*dpr);
-      gl.drawArrays(gl.POINTS,0,1);
-    }
-    syncPinState(span);
-  }
-  gl.bindVertexArray(null);
+  gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
-const pinPanel=document.getElementById('fold-pins'),pinToggle=document.getElementById('pin-toggle');
-const pinFold=document.getElementById('pin-fold'),pinSelect=document.getElementById('pin-route'),pinTrips=document.getElementById('pin-trips');
-let pinRoute=null,pinStart=null,pinTitle='';
-function clearPins(){
-  if(pinRoute)document.getElementById('dive-title').textContent=pinTitle;
-  pinRoute=null;pinPanel.hidden=true;kz.classList.remove('pin-active');
-  pinToggle.setAttribute('aria-pressed','false');dirty=true;
-}
-function drawStripes(){
-  const laps=Number(pinTrips.value);
-  // z -> z+1 carries the phase u into u-v. On the inner loop use z=tau-4:
-  // z -> -1/(z-1) carries (u,v) into (v,-u-v) in the starting cell.
-  const after=pinSelect.value==='inner'?[[1,0],[0,1],[-1,-1]][laps%3]:[1,-laps];
-  for(const [id,[m,n],colour] of [['pin-before',[1,0],[112,232,214]],['pin-after',after,[255,194,116]]]){
-    const canvas=document.getElementById(id),ctx=canvas.getContext('2d');
-    const img=ctx.createImageData(canvas.width,canvas.height);
-    for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++){
-      const phase=m*(x+.5)/img.width+n*(1-(y+.5)/img.height);
-      const light=(1+Math.cos(2*Math.PI*phase))/2,i=4*(y*img.width+x);
-      for(let c=0;c<3;c++)img.data[i+c]=22+(colour[c]-22)*light;
-      img.data[i+3]=255;
-    }
-    ctx.putImageData(img,0,0);
-    canvas.setAttribute('aria-label','Stripe phase '+m+'u '+(n<0?'minus ':'plus ')+Math.abs(n)+'v');
-  }
-}
-function syncPinState(span){
-  const folded=Math.abs(rot4.b-Math.PI/2)<1e-8;
-  const label=folded?'Unfold points':'Fold points together';
-  if(pinFold.textContent!==label)pinFold.textContent=label;
-  if(span){
-    // The endpoints have equal y and j. Only their original shape x differs.
-    // R4 splits that separation between visible q.x and hidden q.w.
-    const gap=2*pinRoute[2]/span, b=rot4.b;
-    const text='3D gap '+(gap*Math.abs(Math.cos(b))).toFixed(3)+' · 4th-axis gap '+(gap*Math.abs(Math.sin(b))).toFixed(3)+' · fold '+(b*180/Math.PI).toFixed(1)+'°';
-    const output=document.getElementById('pin-measure');
-    if(output.textContent!==text)output.textContent=text;
-  }
-  const msg=folded?'The ring and dot coincide.':'The ring and dot mark the ends of the highlighted walk.';
-  const status=document.getElementById('pin-state');
-  if(status.textContent!==msg)status.textContent=msg;
-}
-function setPinFold(b){
-  spin=false;document.getElementById('kzspin').setAttribute('aria-pressed','false');
-  rot4.b=b;document.getElementById('kzr2').value=Math.round(b*2000/Math.PI);dirty=true;
-}
-function choosePins(){
-  const inner=pinSelect.value==='inner',s=Math.sqrt(1-.84*.84);
-  pinRoute=inner?[5-s,.84,2*s-1]:[pinStart[0],pinStart[1],1];
-  const [x,y,width]=pinRoute;
-  document.getElementById('dive-title').textContent=inner?'Inner crossing':'Pinned torus shapes';
-  const relation=inner?'For z = τ − 4, z returns as −1/(z−1). Three trips restore the stripe.':'τ returns as τ+1. Each trip adds one tilt to the carried stripe.';
-  document.getElementById('pin-proof').textContent='τ starts at '+x.toFixed(5)+' + '+y.toFixed(5)+'i and ends at '+(x+width).toFixed(5)+' + '+y.toFixed(5)+'i. Δj = 0. '+relation+' Gaps are in display units before perspective. Zoom scales both.';
-  anim=null;probe=null;focus=false;
-  view.x=x+width/2;view.y=y;
-  const aspect=Math.max(1,Math.min(2.1,W/H/1.18));
-  view.s=(inner ? .42 : 1.8)/(W*aspect);
-  cam.yaw=-.28;cam.pitch=.38;
-  rot4.a=Math.PI;document.getElementById('kzr1').value=1000;
-  setPinFold(0);drawStripes();syncPinState();
-}
-function beginPins(start){
-  if(echoOn)setEcho(false);
-  pinTitle=document.getElementById('dive-title').textContent;pinStart=start;pinSelect.value='step';pinTrips.value='1';
-  pinPanel.hidden=false;kz.classList.add('pin-active');
-  pinToggle.setAttribute('aria-pressed','true');choosePins();
-}
-pinSelect.onchange=choosePins;pinTrips.onchange=drawStripes;
-pinFold.onclick=()=>setPinFold(Math.abs(rot4.b-Math.PI/2)<1e-8?0:Math.PI/2);
-pinToggle.onclick=()=>{
-  if(pinRoute)clearPins();else beginPins([view.x,Math.max(1e-5,view.y)]);
-  pinToggle.closest('details').open=false;
-  (pinRoute?pinFold:document.getElementById('kzd4')).focus();
-};
-document.getElementById('pin-done').onclick=()=>{clearPins();document.getElementById('kzd4').focus();};
 function setDim(d){dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
-  pinToggle.hidden=d!==4;
-  if(d!==4 && pinRoute) clearPins();
-  echoToggle.hidden=d!==4;
-  if(d!==4 && echoOn) setEcho(false);
-  document.getElementById('surface-sizing').hidden=d===2;
-  fitDiveStage();if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
+  if(d>2){view.s=Math.min(view.s,(d===4?4:6)/W);clamp();}dirty=true;}
 function init(){gl=cv.getContext("webgl2",{antialias:false});if(!gl)return false;
   function sh(t,src){var x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
   var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);var l=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   ["uR","uC","uS","uMode","uMir","uRot","uDual"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});return true;}
-function resize(){dpr=Math.min(3,(window.devicePixelRatio||1)*1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);fitDiveStage();dirty=true;}
+function resize(){dpr=Math.min(3,(window.devicePixelRatio||1)*1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);dirty=true;}
 function clamp(){view.s=Math.min(Math.max(view.s,1e-7),0.05);view.y=Math.max(view.y,-H*view.s*0.3);
   if(typeof dim!=="undefined"&&dim>2){var sw3=Math.min(W*view.s,dim===4?4:6),sh3=sw3*Math.min(1.4,Math.max(0.7,H/W));view.y=Math.max(view.y,0.3*sh3);}}
 function toT(cx,cy){return [view.x+(cx-W/2)*view.s,view.y-(cy-H/2)*view.s];}
-function render(){if(!dirty||kz.hidden)return;dirty=false;if(dim>2){draw3();readout();return;}gl.useProgram(prog);gl.viewport(0,0,cv.width,cv.height);
+function render(){if(!dirty||kz.hidden)return;dirty=false;if(dim>2){gl.useProgram(prog);draw3();readout();placeStrip();return;}gl.useProgram(prog);gl.viewport(0,0,cv.width,cv.height);
   gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform2f(U.uC,view.x,view.y);gl.uniform1f(U.uS,view.s/dpr);gl.uniform1i(U.uMode,colMode);gl.uniform1i(U.uMir,mir?1:0);gl.uniform1f(U.uRot,dualRot);gl.uniform1i(U.uDual,dualOn?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
   document.getElementById("kzalt").textContent="centre "+view.x.toFixed(view.s<1e-4?6:3)+" + "+view.y.toFixed(view.s<1e-4?6:3)+"i · view "+(W*view.s).toPrecision(3)+" wide";
-  readout();}
+  readout();placeStrip();}
+function placeStrip(){var st=document.getElementById("kz4");if(st.hidden)return;var bar=document.getElementById("kzbar").getBoundingClientRect();st.style.bottom=(innerHeight-bar.top)+"px";}
 function reduce(t){var x=t[0],y=t[1],st=0;for(var i=0;i<300;i++){var n=Math.round(x);x-=n;var r=x*x+y*y;if(r<1-1e-12){x=-x/r;y=y/r;st++;}else break;}return [x,y,st];}
 function fmtJ(re,im){var m=Math.hypot(re,im);if(m<1e-6)return "0";if(m>1e7)return re.toExponential(3)+(im<0?" − ":" + ")+Math.abs(im).toExponential(2)+"i";return re.toFixed(2)+(im<0?" − ":" + ")+Math.abs(im).toFixed(2)+"i";}
 var HEEG=[[1,0,1,"12³","1728"],[2,0,Math.SQRT2,"20³","8000"],[3,0.5,Math.sqrt(3)/2,"0","0"],[7,0.5,Math.sqrt(7)/2,"−15³","−3375"],[11,0.5,Math.sqrt(11)/2,"−32³","−32768"],[19,0.5,Math.sqrt(19)/2,"−96³","−884736"],[43,0.5,Math.sqrt(43)/2,"−960³","−884736000"],[67,0.5,Math.sqrt(67)/2,"−5280³","−147197952000"],[163,0.5,Math.sqrt(163)/2,"−640320³","−262537412640768000"]];
@@ -1123,41 +602,6 @@ var forceOn=false,FP=[],fLast=0;
 function Wen(t){var r=reduce(t),x=r[0],y=r[1],ry=Math.exp(-2*Math.PI*y),cx=Math.cos(2*Math.PI*x),sx=Math.sin(2*Math.PI*x),qr=ry*cx,qi=ry*sx,pr=1,pi_=0,s=0;
   for(var n=1;n<=12;n++){var nr=pr*qr-pi_*qi,ni=pr*qi+pi_*qr;pr=nr;pi_=ni;var ar=1-pr,ai=-pi_;s+=0.5*Math.log(ar*ar+ai*ai);if(Math.abs(pr)+Math.abs(pi_)<1e-17)break;}
   return -0.5*Math.log(y)+Math.PI*y/6-2*s;}
-var probeCenter=[0.5, Math.sqrt(3)/2];
-function drawEnergyProfile() {
-  const centerEnergy=Wen(probeCenter), step=Number(document.getElementById('probe-step').value);
-  const delta=(offset,axis)=>Wen([probeCenter[0]+(axis===0?offset:0),probeCenter[1]+(axis===1?offset:0)])-centerEnergy;
-  const canvas=document.getElementById('energy-profile'), ctx=canvas.getContext('2d');
-  const deltaText=v=>(v>=0?'+':'')+v.toFixed(6);
-  document.getElementById('probe-values').textContent='Step '+step.toFixed(3)+' · center W '+centerEnergy.toFixed(6)+' · horizontal ΔW '+deltaText(delta(step,0))+' · vertical ΔW '+deltaText(delta(step,1));
-  const curves=[[],[]];
-  for(let i=0;i<=80;i++)for(let d=0;d<2;d++)curves[d].push(delta(-.16+.004*i,d));
-  const lo=Math.min(0,...curves[0],...curves[1]),hi=Math.max(0,...curves[0],...curves[1]);
-  const px=i=>12+i*616/80, py=v=>99-(v-lo)/(hi-lo)*83;
-  ctx.clearRect(0,0,640,132);ctx.lineWidth=1;ctx.strokeStyle='#5e6071';
-  ctx.beginPath();ctx.moveTo(12,py(0));ctx.lineTo(628,py(0));ctx.moveTo(px(40),9);ctx.lineTo(px(40),104);ctx.stroke();
-  ['#f2c14e','#4fd1c5'].forEach((color,d)=>{
-    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
-    curves[d].forEach((v,i)=>i?ctx.lineTo(px(i),py(v)):ctx.moveTo(px(i),py(v)));ctx.stroke();
-    ctx.fillStyle=color;ctx.beginPath();ctx.arc(px((step+.16)/.004),py(delta(step,d)),3.5,0,2*Math.PI);ctx.fill();
-    ctx.font='14px system-ui, sans-serif';ctx.fillText(d?'Vertical':'Horizontal',d?330:225,125);
-  });
-}
-function chooseEnergyCenter(square) {
-  probeCenter=square?[0,1]:[0.5,Math.sqrt(3)/2];
-  document.getElementById('probe-square').setAttribute('aria-pressed',String(square));
-  document.getElementById('probe-hex').setAttribute('aria-pressed',String(!square));
-  drawEnergyProfile();
-}
-document.getElementById('probe-hex').onclick=()=>chooseEnergyCenter(false);
-document.getElementById('probe-square').onclick=()=>chooseEnergyCenter(true);
-document.getElementById('probe-step').oninput=drawEnergyProfile;
-document.getElementById('probe-place').onclick=()=>{
-  if(window.AtlasViews){history.pushState(null,'','#hp');window.AtlasViews.show('shapes');}
-  window.__tori.setTau(probeCenter[0]+Number(document.getElementById('probe-step').value),probeCenter[1]);
-  document.getElementById('hp').scrollIntoView({block:'center'});
-};
-drawEnergyProfile();
 function spawn(p){var w=W*view.s,h=H*view.s;p.x=view.x+(Math.random()-0.5)*w;p.y=Math.max(view.y+(Math.random()-0.5)*h,view.s*2);p.life=0;p.max=4+Math.random()*4;p.tr=[];}
 document.getElementById("kzforce").addEventListener("click",function(){forceOn=!forceOn;this.setAttribute("aria-pressed",String(forceOn));if(forceOn&&dim!==2)setDim(2);FP=[];dirty=true;});
 function drawForce(w,h){if(!forceOn||dim!==2)return;var now=performance.now(),dt=Math.min(0.05,(now-(fLast||now))/1000);fLast=now;
@@ -1297,7 +741,7 @@ var focus=false;function readout(){var t=probe&&dim===2?toT(probe[0],probe[1]):[
   else msg="A torus with no mirror symmetry. Its shape is the point "+x.toFixed(3)+" + "+y.toFixed(3)+"i in the gold region; every tile shows the same colours because j only depends on the shape.";
   why.innerHTML=msg;var bar=document.getElementById("kzbar").getBoundingClientRect(),st=document.getElementById("kz4"),sh2=st.hidden?0:st.getBoundingClientRect().height;why.style.bottom=(innerHeight-bar.top+sh2+8)+"px";}
 var pts={},pinch=null,drag=null,hold=0;
-cv.addEventListener("pointerdown",function(e){anim=null;focus=false;cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
+cv.addEventListener("pointerdown",function(e){focus=false;cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
   if(ids.length===1){drag={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y},c:{yaw:cam.yaw,pitch:cam.pitch}};clearTimeout(hold);if(dim===2)hold=setTimeout(function(){probe=[e.clientX,e.clientY];drag=null;dirty=true;},300);}
   if(ids.length===2){clearTimeout(hold);var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:toT((a[0]+b[0])/2,(a[1]+b[1])/2)};drag=null;}});
 cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Object.keys(pts).length){if(dim===2){probe=[e.clientX,e.clientY];dirty=true;}return;}if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];
@@ -1309,102 +753,27 @@ cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Objec
   clamp();dirty=true;});
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
-cv.addEventListener("wheel",function(e){anim=null;e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
-var anim=null;function flyTo(x,y,s,ms){
-  if(pinRoute) clearPins();
-  if(echoOn){echoRing=null;echoTrace.clear();syncEchoControls();}
-  var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
-var cuspStops=[[1,3],[2,5],[3,8],[0,1]], nextCusp=0, diveOpener=null;
-function diveToCusp() {
-  const [p,q]=cuspStops[nextCusp];
-  nextCusp=(nextCusp+1)%cuspStops.length;
-  document.getElementById('kzdive').textContent='Next cusp';
-  document.getElementById('dive-title').textContent='Cusp at '+(q===1?String(p):p+'/'+q);
-  const scale=2e-5;
-  flyTo(p/q,H*scale/2,scale,matchMedia('(prefers-reduced-motion: reduce)').matches?1:2600);
-}
-document.getElementById('kzdive').addEventListener('click',diveToCusp);
-document.getElementById("kz163").addEventListener("click",function(){document.getElementById("dive-title").textContent="Special points";showSP=true;this.setAttribute("aria-pressed","true");
+cv.addEventListener("wheel",function(e){e.preventDefault();var b=toT(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0015);clamp();var a=toT(e.clientX,e.clientY);view.x+=b[0]-a[0];view.y+=b[1]-a[1];clamp();dirty=true;},{passive:false});
+var anim=null;function flyTo(x,y,s,ms){var a={x:view.x,y:view.y,s:view.s},t0=performance.now();anim=function(now){var u=Math.min(1,(now-t0)/ms),e=u*u*(3-2*u);view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;view.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e);dirty=true;if(u>=1)anim=null;};}
+var dives=[[1/3,0],[2/5,0],[3/8,0],[0.6180339887,0],[0,0]],di=0;
+document.getElementById("kzdive").addEventListener("click",function(){var d=dives[di++%dives.length];flyTo(d[0],H*2e-5*0.5,2e-5,2600);});
+document.getElementById("kz163").addEventListener("click",function(){showSP=true;this.setAttribute("aria-pressed","true");
   if(dim!==2){var y=Math.sqrt(163)/2;flyTo(0.5,y,Math.max(1.2/W,1.6/H),1800);setTimeout(function(){focus=true;dirty=true;},1850);return;}
   var top=7.0,bot=0.6,s0=(top-bot)/(H*0.78);flyTo(0.25,(top+bot)/2,Math.max(s0,1.6/W),1600);
   setTimeout(function(){focus=true;probe=null;dirty=true;},1650);});
-document.getElementById("kzhome").addEventListener("click",function(){surfaceSize.value=100;updateSurfaceSize();document.getElementById("dive-title").textContent="Torus atlas";dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
+document.getElementById("kzhome").addEventListener("click",function(){dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
 document.getElementById("kzd2").addEventListener("click",function(){setDim(2);});document.getElementById("kzd3").addEventListener("click",function(){setDim(3);});document.getElementById("kzd4").addEventListener("click",function(){setDim(4);});
 document.getElementById("kzr1").addEventListener("input",function(){rot4.a=this.value/1000*Math.PI;dirty=true;});document.getElementById("kzr2").addEventListener("input",function(){rot4.b=this.value/1000*Math.PI/2;dirty=true;});
 document.getElementById("kzspin").addEventListener("click",function(){spin=!spin;this.setAttribute("aria-pressed",String(spin));});
 document.getElementById("kzcol").addEventListener("click",function(){colMode=1-colMode;this.textContent=colMode?"tile colour":"j colour";dirty=true;});
 document.getElementById("kzmir").addEventListener("click",function(){mir=!mir;this.setAttribute("aria-pressed",String(mir));dirty=true;});
-function setImmersiveFocus(on) {
-  document.getElementById('main').inert=on;
-  document.querySelector('.sitebar').inert=on;
-}
-function exit() {
-  clearPins();anim=null;
-  if(echoOn) setEcho(false);
-  echoFlat=false;kz.classList.remove('echo-flat');
-  if(actx&&sndOn){
-    sndOn=false;document.getElementById('kzsnd').setAttribute('aria-pressed','false');
-    master.gain.setTargetAtTime(0,actx.currentTime,.1);
-  }
-  kz.hidden=true;document.body.style.overflow='';setImmersiveFocus(false);
-  const opener=diveOpener;
-  function restore(){if(kz.hidden&&opener)opener.focus({preventScroll:true});}
-  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().then(restore,restore);
-  else restore();
-}
+function exit(){if(actx&&sndOn){sndOn=false;document.getElementById("kzsnd").setAttribute("aria-pressed","false");master.gain.setTargetAtTime(0,actx.currentTime,0.1);}kz.hidden=true;document.body.style.overflow="";if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});}
 document.getElementById("kzx").addEventListener("click",exit);window.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kz.hidden)exit();});
-function openImmersive(layer,dimension,opener) {
-  diveOpener=opener||document.getElementById('immerse');
-  const wantEcho=diveOpener.hasAttribute('data-echo');
-  const status=document.getElementById(dimension?'dive-status':'immerse-status');
-  status.textContent='';
-  kz.hidden=false;document.body.style.overflow="hidden";
-  const hasWebGL=Boolean(gl)||init();
-  echoFlat=wantEcho && !hasWebGL;
-  kz.classList.toggle('echo-flat',echoFlat);
-  if(!hasWebGL && !echoFlat){
-    kz.hidden=true;document.body.style.overflow="";
-    status.textContent='This browser could not open the WebGL2 dive. ';
-    const link=document.createElement('a');link.href='#hp';link.textContent='Explore the 2D shape map';status.append(link);
-    status.scrollIntoView({block:'nearest'});
-    return;
-  }
-  resize();view={x:0,y:1.15,s:Math.max(2.6/W,2.2/H)};dirty=true;
-  setImmersiveFocus(true);anim=null;nextCusp=0;
-  document.getElementById('kzdive').textContent='Dive to a cusp';
-  document.getElementById('dive-title').textContent='Torus atlas';
-  document.querySelector('#kzbtns .scene-tools').open=false;
-  for(const id of ['kzatlas','kzforce','kzspecb']){
-    const button=document.getElementById(id);
-    if((button.getAttribute('aria-pressed')==='true') !== (id===layer))button.click();
-  }
-  setDim(dimension||2);
-  if(wantEcho) setEcho(true);
-  if(echoFlat){
-    document.getElementById('dive-title').textContent='Echo loop';
-    document.getElementById('kzalt').textContent='2D shape-plane view';
-  }else if(diveOpener.hasAttribute('data-pins')){
-    beginPins([4.33723,.84]);
-  }else if(dimension) diveToCusp();
-  if(kz.requestFullscreen&&navigator.userActivation?.isActive)kz.requestFullscreen().catch(function(){});
-  (pinRoute?pinFold:wantEcho?echoUI:document.getElementById(dimension?'kzdive':'kzd2')).focus({preventScroll:true});
-}
-document.getElementById('immerse').addEventListener('click',e=>openImmersive(null,0,e.currentTarget));
-document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>openImmersive(b.dataset.layer,0,b));
-document.querySelectorAll('[data-dive]').forEach(b=>{
-  b.onclick=()=>openImmersive(null,Number(b.dataset.dive),b);
-  b.disabled=false;
-});
-document.getElementById('dive-status').textContent='';
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!kz.hidden&&wasFullscreen)exit();wasFullscreen=!!document.fullscreenElement;});
-var wasFullscreen=false;
-window.addEventListener('pageshow',event=>{if(event.persisted&&!kz.hidden)exit();});
+document.getElementById("immerse").addEventListener("click",function(){kz.hidden=false;document.body.style.overflow="hidden";if(!gl&&!init()){kz.hidden=true;return;}resize();view={x:0,y:1.15,s:Math.max(2.6/W,2.2/H)};dirty=true;
+  if(kz.requestFullscreen)kz.requestFullscreen().catch(function(){});});
 window.addEventListener("resize",function(){if(!kz.hidden)resize();});
-var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;
-  if(echoOn) updateEcho(now);
-  if(echoFlat){requestAnimationFrame(frame);return;}
-  if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(!kz.hidden&&dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
-  else if(dim>2&&!kz.hidden&&!echoOn&&!pinRoute&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+var pv=0;function frame(now){var dt=Math.min(0.05,(now-(pv||now))/1000);pv=now;if(dualOn&&Math.abs(dualRot-dualTarget)>1e-4){var st=Math.sign(dualTarget-dualRot)*dt*Math.PI/2.6;dualRot=Math.abs(dualTarget-dualRot)<Math.abs(st)?dualTarget:dualRot+st;dirty=true;}if(!kz.hidden)drawOverlay();if(!kz.hidden)updateSound(now);if(anim)anim(now);if(dim===4&&spin){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6+0.6*Math.sin(now/5200);document.getElementById("kzr1").value=Math.round((rot4.a%Math.PI)/Math.PI*1000);document.getElementById("kzr2").value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
+  else if(dim>2&&!kz.hidden&&!Object.keys(pts).length&&!anim){cam.yaw+=dt*0.04;dirty=true;}render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
 window.__kz={dim:function(d){setDim(d);},open:function(){document.getElementById("immerse").click();},view:view,set:function(x,y,s){view.x=x;view.y=y;view.s=s;dirty=true;},probe:function(px,py){probe=[px,py];dirty=true;}};
 })();
 </script>
@@ -1420,7 +789,7 @@ function rot(p){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math
 function P(p,w,h){var r=rot(p),d=3.2,s=Math.min(w,h)*0.42*d/(d+r[2]);return [w/2+r[0]*s,h/2-r[1]*s,r[2]];}
 function curve(x,pts,col,lw,w,h,alpha){var prev=null;for(var i=0;i<=pts.length;i++){var q=P(pts[i%pts.length],w,h);
   if(prev&&Math.hypot(q[0]-prev[0],q[1]-prev[1])<w*0.4){var depth=0.55+0.45*(1-(prev[2]+q[2]+2)/4);x.strokeStyle=col;x.globalAlpha=alpha*Math.max(0.2,Math.min(1,depth));x.lineWidth=lw*(0.7+0.6*depth);x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke();}prev=q;}x.globalAlpha=1;}
-function draw(){if(!cv.clientWidth||!cv.clientHeight)return;var f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);x.lineCap="round";
+function draw(){var f=fit(cv),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);x.lineCap="round";
   x.shadowColor="rgba(242,193,78,.6)";x.shadowBlur=10;curve(x,KD.trefoil,"#F2C14E",4.6,w,h,0.95);x.shadowBlur=0;
   KD.knots.forEach(function(k,i){if(i===sel||(!all))return;curve(x,k.pts,PAL[i%PAL.length],1.1,w,h,0.4);});curve(x,KD.knots[sel].pts,"#FFF4D6",2.6,w,h,1);
   var k=KD.knots[sel],idx=((Math.floor(flow*k.pts.length)%k.pts.length)+k.pts.length)%k.pts.length,b=P(k.pts[idx],w,h);x.fillStyle="#FFF4D6";x.beginPath();x.arc(b[0],b[1],6,0,7);x.fill();x.strokeStyle="#08090c";x.lineWidth=2;x.stroke();
@@ -1428,7 +797,7 @@ function draw(){if(!cv.clientWidth||!cv.clientHeight)return;var f=fit(cv),x=f.x,
   drawLat(k);
   var psi=k.rademacher,wd=k.winding,ok=(wd!==undefined&&psi!==null&&Math.round(wd)===Math.round(psi));
   document.getElementById("kstat").innerHTML="history of length <b>"+k.L.toFixed(4)+"</b> (trace "+k.t+", matrix ["+k.A[0]+" "+k.A[1]+"; "+k.A[2]+" "+k.A[3]+"]) · wraps the trefoil <b>"+(psi>0?"+":"")+Math.round(psi)+"</b> times (Rademacher) · winding of the discriminant along it "+(ok?"<b>agrees</b>":"disagrees");}
-function drawLat(k){if(!lc.clientWidth||!lc.clientHeight)return;var f=fit(lc),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var m=k.lat[((Math.floor(flow*k.lat.length)%k.lat.length)+k.lat.length)%k.lat.length];
+function drawLat(k){var f=fit(lc),x=f.x,w=f.w,h=f.h;x.clearRect(0,0,w,h);var m=k.lat[((Math.floor(flow*k.lat.length)%k.lat.length)+k.lat.length)%k.lat.length];
   var a=[m[0],m[2]],b=[m[1],m[3]],S=w/7,cx=w/2,cy=h/2;x.fillStyle="#F3EFE6";
   for(var i=-12;i<=12;i++)for(var j=-12;j<=12;j++){var X=cx+(i*a[0]+j*b[0])*S,Y=cy-(i*a[1]+j*b[1])*S;if(X<-4||X>w+4||Y<-4||Y>h+4)continue;x.beginPath();x.arc(X,Y,(i===0&&j===0)?4:2.4,0,7);x.fill();}
   x.strokeStyle="rgba(242,193,78,.85)";x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+a[0]*S,cy-a[1]*S);x.lineTo(cx+(a[0]+b[0])*S,cy-(a[1]+b[1])*S);x.lineTo(cx+b[0]*S,cy-b[1]*S);x.closePath();x.stroke();
@@ -1447,5 +816,4 @@ window.addEventListener("resize",draw);draw();requestAnimationFrame(frame);
 window.__knots={state:function(){return {n:KD.knots.length,sel:sel};},sel:function(i){kb.children[i].click();}};
 })();
 </script>
-</body>
 </html>

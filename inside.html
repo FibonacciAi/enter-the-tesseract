@@ -1,8 +1,9 @@
-<!doctype html>
-<html lang="en" class="atlas-page page-inside">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inside</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one fullscreen field you sit inside; a caption top-left and one control row at the bottom, both removable. */
 :root{
@@ -58,117 +59,48 @@ button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 }
 h1 i,.cap h1 i,.card h1 i{font-style:normal}
 h1{letter-spacing:-.01em}
-#cube-counts{font:14px/1.5 var(--sans);color:var(--ink2)}
-#cube-counts summary{cursor:pointer;color:var(--lit)}
-#cube-counts label,#cube-counts output,#cube-counts p{margin-top:6px}
-#cube-counts label{display:inline-flex;align-items:center;gap:7px}
-#cube-counts select{font:inherit;color:var(--ink);background:#161624;border:1px solid var(--edge);padding:3px;border-radius:4px}
-#cube-counts output{display:block;font:500 12px/1.5 var(--mono);color:var(--lit)}
-.guide-link{color:var(--lit);font:500 12px var(--sans);justify-self:start}
-.cap{box-sizing:border-box;width:min(395px,calc(100vw - 32px));max-width:none;max-height:58vh;overflow:auto;align-content:start;z-index:2;overscroll-behavior:contain}
-@media(max-width:640px){.cap{max-height:48vh}}
-</style><link rel="stylesheet" href="assets/atlas.css"><link rel="stylesheet" href="assets/math-entry.css"><script defer src="assets/atlas.js"></script></head>
-<body>
-<header class="sitebar"><a class="wordmark" href="research/index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
-<details class="site-directory">
-<summary>Explore <span aria-hidden="true"></span>
-</summary>
-<nav aria-label="Explore the collection"><a href="chords.html">Chord Space</a><a href="tonnetz.html">Tonnetz</a><a href="tori.html">Space of Tori</a><a href="inside.html" aria-current="page">Inside</a><a href="portraits.html">Portraits of the Zeros</a><a href="zeta.html">Critical Line</a><a href="research/index.html">Collection guide</a><a href="research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="research/chord-space/checks.html">Chord research</a>
-</nav>
-</details>
-</header>
+</style>
 
-<canvas id="c" aria-label="A fullscreen field of moving geometry centred on you">
-</canvas>
+<canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>
 <div id="nogl" class="nogl" hidden>This page needs WebGL2, which this browser did not provide.</div>
-<section class="chrome cap scene-title" id="cap">
-<h1 id="ttl">The <i>hypercube</i>
-</h1>
-<p class="entry-cue" id="cube-cue">Switch between 4D and 5D to see what an extra dimension adds.</p>
-<details class="scene-information">
-<summary>About this shape</summary>
-<div class="eq" id="eq">cortex: cos 6u</div>
-<details class="field-notes">
-<summary>Field notes</summary>
-<div class="fold-body"><p id="txt"></p>
-<div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span>
-</div>
-</div>
-</details>
-<details id="cube-counts">
-    <summary>Count the faces</summary>
-    <label>Count <select id="cube-order"><option value="0">vertices</option><option value="1">edges</option><option selected value="2">square faces</option><option value="3">cubic cells</option></select></label>
-    <output id="cube-result" aria-live="polite">
-</output>
-    <p id="cube-reason"></p>
-  </details>
-</details>
+
+<section class="chrome cap" id="cap" aria-live="polite">
+  <h1 id="ttl">The <i>hypercube</i></h1>
+  <div class="eq" id="eq">cortex: cos 6u</div>
+  <p id="txt"></p>
+  <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
 </section>
-<div class="chrome hint" id="hint">
-</div>
-<div class="chrome bar scene-dock" id="bar">
-<div class="row">
-<div class="seg" role="group" aria-label="Dimensions" id="dims">
-      <button id="d4" aria-pressed="true">4D</button>
-      <button id="d5" aria-pressed="false">5D</button>
-    </div>
-<output id="cube-current" aria-live="polite"></output>
-<details class="scene-tools ">
-<summary>Scenes &amp; controls</summary>
-<div class="tool-pop"><div class="seg" role="group" aria-label="Space">
+<div class="chrome hint" id="hint"></div>
+
+<div class="chrome bar" id="bar">
+  <div class="row">
+    <div class="seg" role="group" aria-label="Space">
       <button id="mComb" aria-pressed="false">Honeycomb</button>
       <button id="mHyp" aria-pressed="true">Hypercube</button>
       <button id="mSee" aria-pressed="false">Form constants</button>
       <button id="mKal" aria-pressed="false">The kaleidoscope</button>
     </div>
-<button id="bShape">Cubes</button><button id="bComb" hidden>{4,3,5}</button><button id="bRest" aria-pressed="false">Rest</button><button id="bCol" aria-pressed="false">Colour</button><button id="bSnd" aria-pressed="false">Sound</button><button id="bStill" aria-pressed="false">Still</button><button id="bFull">Fullscreen</button><button id="bHide">Hide</button>
+    <div class="seg" role="group" aria-label="Dimensions" id="dims">
+      <button id="d4" aria-pressed="false">4D</button>
+      <button id="d5" aria-pressed="true">5D</button>
+    </div>
+    <button id="bShape">Cubes</button>
+    <button id="bComb" hidden>{4,3,5}</button>
+    <button id="bRest" aria-pressed="false">Rest</button>
+    <button id="bCol" aria-pressed="false">Colour</button>
+    <button id="bSnd" aria-pressed="false">Sound</button>
+    <button id="bStill" aria-pressed="false">Still</button>
+    <button id="bFull">Fullscreen</button>
+    <button id="bHide">Hide</button>
+  </div>
 </div>
-</details>
-</div>
-</div><script>
-function showCubeCounts(dimension) {
-  const k=Number(document.getElementById('cube-order').value);
-  function choose(n,k) {
-    let ways=1;
-    for(let i=1;i<=k;i++) ways=ways*(n-i+1)/i;
-    return ways;
-  }
-  const squares=choose(dimension,2)*2**(dimension-2);
-  document.getElementById('cube-current').textContent=squares+' square faces';
-  const label=['vertices','edges','square faces','cubic cells'][k];
-  const four=choose(4,k)*2**(4-k), five=choose(5,k)*2**(5-k);
-  const fixed=dimension-k, freeSets=choose(dimension,k);
-  document.getElementById('cube-result').textContent='4D · '+four+' '+label+'     /     5D · '+five+' '+label;
-  document.getElementById('cube-reason').textContent='In '+dimension+'D, choose '+k+' varying axes in '+freeSets+' ways. Each of the '+fixed+' fixed axes has two ends, giving '+freeSets+' × '+2**fixed+' = '+(dimension===4?four:five)+'.';
-}
-function selectedCubeDimension() {
-  return document.getElementById('d4').getAttribute('aria-pressed')==='true'?4:5;
-}
-document.getElementById('cube-order').addEventListener('change',()=>showCubeCounts(selectedCubeDimension()));
-showCubeCounts(selectedCubeDimension());
-</script>
+
 <script>
 (function(){
 "use strict";
 var cv=document.getElementById('c');
 var gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false});
-if(!gl){
-  document.getElementById('nogl').hidden=false;
-  document.getElementById('nogl').textContent='The moving view needs WebGL2. The face counts work here.';
-  document.querySelector('#bar .scene-tools').hidden=true;
-  const dimension=Number(new URLSearchParams(location.search).get('dimension'))===5?5:4;
-  function chooseCount(n) {
-    for(const d of [4,5]) document.getElementById('d'+d).setAttribute('aria-pressed',String(d===n));
-    showCubeCounts(n);
-  }
-  chooseCount(dimension);
-  for(const d of [4,5])document.getElementById('d'+d).onclick=()=>chooseCount(d);
-  document.getElementById('felt').hidden=true;
-  document.getElementById('eq').hidden=true;
-  document.querySelector('.scene-information').open=true;
-  document.getElementById('cube-counts').open=true;
-  return;
-}
+if(!gl){document.getElementById('nogl').hidden=false;return;}
 
 var VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 var FS=`#version 300 es
@@ -569,10 +501,9 @@ var ttl=document.getElementById('ttl'),eq=document.getElementById('eq'),txt=docu
 
 // ---------- state ----------
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var still=Boolean(reduce);
-document.getElementById('bStill').setAttribute('aria-pressed',String(still));
+var still=false;
 var combNear=1, thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
-var mode=2, N5=0, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
+var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
 var T=0, Toff=0, S=0, spin=0, zoom=1;
 var C=[0,0], Ct=[0,0], pan=[0,0], pant=[0,0];
 var fade=1, fadeTarget=1, pendingMode=-1;
@@ -615,27 +546,23 @@ function setCaption(){
 }
 
 function setMode(m,instant){
-  if(!instant&&m===(pendingMode<0?mode:pendingMode))return;
+  if(m===mode&&!instant)return;
   document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
   document.getElementById('mComb').setAttribute('aria-pressed',m===3);
   document.getElementById('bComb').hidden=(m!==3);
-  document.getElementById('cube-counts').hidden=(m!==2);
   document.getElementById('mSee').setAttribute('aria-pressed',m===0);
-  ['dims','bRest','bCol','bShape','cube-current','cube-cue'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
+  ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
   document.getElementById('hint').innerHTML=HINT[m];
   document.getElementById('mKal').setAttribute('aria-pressed',m===1);
   try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
-  if(instant||reduce||m===mode){pendingMode=-1;fadeTarget=1;if(instant||reduce)fade=1;mode=m;lastForm=-1;resize();setCaption();return;}
+  if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
   pendingMode=m; fadeTarget=0;
 }
 document.getElementById('mSee').onclick=function(){setMode(0);};
 document.getElementById('mHyp').onclick=function(){setMode(2);};
 document.getElementById('mComb').onclick=function(){setMode(3);};
 document.getElementById('bComb').onclick=function(){setComb(comb+1);};
-function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';
-  showCubeCounts(n);
-  try{const url=new URL(location.href);url.searchParams.set('dimension',n);history.replaceState(null,'',url);}catch(e){}
-}
+function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';}
 document.getElementById('d4').onclick=function(){setDims(4);};
 document.getElementById('d5').onclick=function(){setDims(5);};
 var colour=0, colourT=0;
@@ -768,7 +695,7 @@ cv.addEventListener('pointerleave',function(){seenT=0;});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',function(e){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*0.0012),0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);},{passive:false});
 addEventListener('keydown',function(e){
-  if(e.target && e.target.closest('button, select, input, summary, a'))return;
+  if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   var k=e.key.toLowerCase();
   if(k==='h')setHidden(!hidden);
   else if(k==='m')setMode((mode+1)%4);
@@ -781,29 +708,21 @@ addEventListener('hashchange',onHash);
 
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 
-// Adapt the drawing buffer if the device cannot sustain the large shader.
-var renderQuality=.65,slowFrames=0;
-if(reduce) renderQuality=.4;
 // ---------- render ----------
 function resize(){
   var dpr=Math.min(window.devicePixelRatio||1,2);
-  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=(mode===2?0.7e6:(mode===3?0.9e6:2.6e6))*renderQuality;
+  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:(mode===3?0.9e6:2.6e6);
   if(px>cap)dpr*=Math.sqrt(cap/px);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   gl.viewport(0,0,cv.width,cv.height);
 }
 addEventListener('resize',resize);
-const requestedDim=new URLSearchParams(location.search).get('dimension');
-if(requestedDim==='4'||requestedDim==='5')setDims(Number(requestedDim));
 onHash(); resize(); setCaption();
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
 
 var last=performance.now();
 function frame(now){
-  var elapsed=now-last;
-  if(!document.hidden && last && elapsed>110)slowFrames++;else slowFrames=0;
-  if(slowFrames>=3 && renderQuality>.18){renderQuality=Math.max(.18,renderQuality*.65);slowFrames=0;resize();}
-  var dt=Math.min(0.05,Math.max(0,elapsed/1000)); last=now;
+  var dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now;
   var sp=still?0:(reduce?0.25:1);
   T+=dt*sp; S=(S+dt*sp*0.115)%LEN; spin+=dt*sp*0.012;
   // springs: steering relaxes back to centre when you let go
@@ -922,5 +841,4 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-</body>
 </html>
