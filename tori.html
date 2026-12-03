@@ -522,13 +522,16 @@ var VS3=`#version 300 es
 precision highp float;precision highp int;in vec2 g;uniform vec2 uO,uSz,uAsp,uY,uCt;uniform mat4 uMVP,uR4;uniform int uDim,uImm;uniform float uK,uDX,uYref,uLc,uRw,uTh;
 out vec2 vT;out vec4 vQ;out vec3 vW;vec2 gR;`+JL+`
 void main(){vec2 t=uO+g*uSz;vec2 off=vec2(0.);float dxm=uDX,yref=uYref;
-  if(uImm==1){vec2 u=g*2.-1.;off=sign(u)*(exp(4.*abs(u))-1.)/(exp(4.)-1.)*uRw;/* horocyclic coordinates: every tile keeps its true hyperbolic size at any depth */float ez=exp(clamp(off.y/uCt.y,-60.,60.));t=vec2(uCt.x+off.x*ez,uCt.y*ez);dxm=uRw*(8./520.)*exp(4.*max(abs(u.x),abs(u.y)))/(exp(4.)-1.)*ez;yref=1e-30;}
+  if(uImm==1){/* geodesic polar coordinates around you: a point at true distance r in direction th; straight lines through you look straight, every way */
+    float th=6.2831853*g.x,r=uRw*(exp(3.*g.y)-1.)/(exp(3.)-1.),rho=tanh(0.5*r);vec2 wd=rho*vec2(cos(th),-sin(th)),nm=vec2(-wd.y,1.+wd.x),dn=vec2(1.-wd.x,-wd.y);float dd=max(dot(dn,dn),1e-12);
+    vec2 cy=vec2(nm.x*dn.x+nm.y*dn.y,nm.y*dn.x-nm.x*dn.y)/dd;t=vec2(uCt.x+uCt.y*cy.x,uCt.y*cy.y);off=vec2(r*sin(th),r*cos(th));
+    float cellH=max(uRw*3.*exp(3.*g.y)/(exp(3.)-1.)/520.,6.2831853/520.*sinh(r));dxm=cellH*t.y;yref=1e-30;}
   t.y=max(t.y,1e-6);vT=t;vec4 J=jlog(t);float lj=J.x;vec3 w;
   float tw=t.y/max(gR.y,0.866);   /* real width of the tile here: deep in a cusp (large reduced height) tiles are far thinner than t.y */
   float f=(uImm==1?smoothstep(6.0,18.0,tw/dxm):smoothstep(4.0,12.0,tw/dxm))*min(1.0,t.y/yref);   /* relief drawn at each tile's own scale (hyperbolic: lengths scale with y), faded where the mesh cannot resolve the tile */
-  if(uImm==1&&uDim==4){float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);float hg=f*r*cos(J.y-uTh),hd=f*r*sin(J.y-uTh);w=vec3(off.x/uCt.y,hg*0.45,-off.y/uCt.y);vQ=vec4(0.,0.,hg,hd);}
-  else if(uDim==3){float h=f*1.5*tanh((lj-uLc)/9.);w=uImm==1?vec3(off.x/uCt.y,h*0.55,-off.y/uCt.y):vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
-  else{float r=1.6*tanh(exp(clamp((lj-uLc)/6.,-20.,20.))/3.);vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
+  if(uImm==1&&uDim==4){float ag=abs(J.y)<1e6?J.y:0.,lk=abs(lj)<1e6?lj:60.;   /* comparisons survive fast-math; isnan() is often compiled away */float r=1.6*tanh(min(exp(clamp((lk-uLc)/6.,-20.,20.))/3.,12.));float hg=f*r*cos(ag-uTh);w=vec3(off.x,hg*0.45,-off.y);vQ=vec4(0.,0.,r*cos(ag-uTh),r*sin(ag-uTh));   /* colour by the true value; only the relief is flattened */}
+  else if(uDim==3){float h=f*1.5*tanh(((abs(lj)<1e6)?lj-uLc:60.)/9.);w=uImm==1?vec3(off.x,h*0.55,-off.y):vec3((g.x-.5)*2.*uAsp.x,h,-(g.y-.5)*2.*uAsp.y);vQ=vec4(0.);}
+  else{float r=1.6*tanh(min(exp(clamp((lj-uLc)/6.,-20.,20.))/3.,12.));vec2 vz=f*vec2(r*cos(J.y),r*sin(J.y));vec4 p=vec4((g.x-.5)*2.*uAsp.x,(g.y-.5)*2.*uAsp.y,vz.x,vz.y);vec4 q=uR4*p;vQ=q;w=vec3(q.x,q.z*uK,-q.y);}
   vW=w;gl_Position=uMVP*vec4(w,1.);}`;
 var FS3=`#version 300 es
 precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir,uImm;uniform vec3 uEye;vec2 gR;`+JL+`
@@ -544,7 +547,7 @@ void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+f
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);if(uImm==0)c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
-  if(uImm==1){float dk=length(vW.xz-uEye.xz);c=mix(c,vec3(0.016,0.02,0.035),smoothstep(2.2,7.2,dk));}
+  if(uImm==1){float dk=length(vW.xz-uEye.xz);c=mix(c,vec3(0.016,0.02,0.035),smoothstep(3.6,6.9,dk));}
   o=vec4(pow(clamp(c,0.,1.),vec3(0.95)),1.);}`;
 var dim=2,P3=null,U3={},vao=null,NI=0,cam={yaw:-0.5,pitch:0.6,dist:3.6},rot4={a:0,b:0},spin=false,K4=0.42,MVP=null,EYE=[0,0,0];
 function mmul(a,b){var o=new Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
@@ -565,7 +568,7 @@ function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0
   gl.useProgram(P3);gl.bindVertexArray(vao);gl.uniform1i(U3.uImm,immK?1:0);
   if(immK){var eK=[0,eyeK,0],dK=[Math.sin(camK.yaw)*Math.cos(camK.pitch),Math.sin(camK.pitch),-Math.cos(camK.yaw)*Math.cos(camK.pitch)];EYE=eK;
     gl.clearColor(0.016,0.02,0.035,1);MVP=mmul(persp(1.15,W/H,0.02,60),lookAt(eK,[dK[0],eK[1]+dK[1],dK[2]],[0,1,0]));gl.uniformMatrix4fv(U3.uMVP,false,new Float32Array(MVP));gl.uniform3f(U3.uEye,eK[0],eK[1],eK[2]);
-    gl.uniform2f(U3.uCt,ctK.x,ctK.y);gl.uniform1f(U3.uRw,10*ctK.y);gl.uniform1i(U3.uDim,dim===4?4:3);gl.uniform1f(U3.uTh,rot4.a);gl.uniform1f(U3.uLc,0);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);gl.uniform1f(U3.uDX,0.01);gl.uniform1f(U3.uYref,0.001);gl.uniform2f(U3.uSz,1,1);gl.uniform2f(U3.uAsp,1,1);
+    gl.uniform2f(U3.uCt,ctK.x,ctK.y);gl.uniform1f(U3.uRw,7.0);gl.uniform1i(U3.uDim,dim===4?4:3);gl.uniform1f(U3.uTh,rot4.a);gl.uniform1f(U3.uLc,0);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);gl.uniform1f(U3.uDX,0.01);gl.uniform1f(U3.uYref,0.001);gl.uniform2f(U3.uSz,1,1);gl.uniform2f(U3.uAsp,1,1);
     gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
     document.getElementById("kzalt").textContent="Immersive"+(dim===4?" 4D · turned "+Math.round(rot4.a*180/Math.PI)+"°":"")+" · you are at τ = "+ctK.x.toFixed(3)+" + "+ctK.y.toFixed(3)+"i · drag: look · WASD/arrows: move · Q/E: altitude · shift: fast · double-click: go there";return;}
   var sw=Math.min(W*view.s,dim===4?10:12),sh=sw*Math.min(1.4,Math.max(0.7,H/W));
@@ -803,7 +806,7 @@ cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!Objec
   var ids=Object.keys(pts);
   if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(dim>2){cam.dist=Math.max(1.9,Math.min(14,pinch.cd*pinch.d/Math.max(d,1)));dirty=true;return;}view.s=pinch.s*pinch.d/Math.max(d,1);view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}
   else if(drag){var dx=e.clientX-drag.p[0],dy=e.clientY-drag.p[1];if(Math.hypot(dx,dy)>6)clearTimeout(hold);
-    if(immK){camK.yaw=drag.ck.yaw+dx*0.005;camK.pitch=Math.max(-1.3,Math.min(0.7,drag.ck.pitch-dy*0.004));autoK=false;}else if(dim>2&&!e.shiftKey){cam.yaw=drag.c.yaw-dx*0.008;cam.pitch=drag.c.pitch+dy*0.006;}else{view.x=drag.v.x-dx*view.s;view.y=drag.v.y+dy*view.s;}}
+    if(immK){camK.yaw=drag.ck.yaw+dx*0.005;camK.pitch=Math.max(-1.3,Math.min(0.3,drag.ck.pitch-dy*0.004));autoK=false;}else if(dim>2&&!e.shiftKey){cam.yaw=drag.c.yaw-dx*0.008;cam.pitch=drag.c.pitch+dy*0.006;}else{view.x=drag.v.x-dx*view.s;view.y=drag.v.y+dy*view.s;}}
   clamp();dirty=true;});
 function up(e){clearTimeout(hold);delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length){drag=null;if(e.pointerType!=="mouse")probe=null;dirty=true;}}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){probe=null;dirty=true;}});
@@ -819,7 +822,7 @@ document.getElementById("kzhome").addEventListener("click",function(){dualOn=fal
 document.getElementById("kzimm").addEventListener("click",function(){immK=!immK;this.setAttribute("aria-pressed",String(immK));PAD.show(immK);if(immK){if(dim===2)setDim(3);ctK={x:view.x,y:Math.max(0.6,Math.min(3,view.y))};camK={yaw:Math.PI/2,pitch:-0.28,alt:dim===4?1.8:0.9};autoK=true;}dirty=true;});
 addEventListener("keydown",function(e){if(!immK||kz.hidden||e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if(k==="f"&&!e.repeat){autoK=!autoK;e.preventDefault();return;}if(k==="r"&&!e.repeat){ctK={x:0,y:1.3};camK.yaw=Math.PI/2;camK.pitch=-0.28;velK=[0,0,0];goK=null;dirty=true;e.preventDefault();return;}if("wasdqec ".indexOf(k)<0&&k.indexOf("arrow")<0&&k!=="shift")return;KK[k]=true;if(k!=="shift")e.preventDefault();});
 addEventListener("keyup",function(e){KK[e.key.toLowerCase()]=false;});addEventListener("blur",function(){KK={};});
-cv.addEventListener("dblclick",function(e){if(!immK)return;var pk=pickK(e.clientX,e.clientY);if(!pk)return;autoK=false;var ez=Math.exp(Math.max(-30,Math.min(30,pk[1]))),y1=Math.max(0.12,ctK.y*ez),x1=ctK.x+pk[0]*ctK.y*ez;goK={x0:ctK.x,y0:ctK.y,x1:x1,y1:y1,t0:performance.now(),ms:1300};});
+cv.addEventListener("dblclick",function(e){if(!immK)return;var pk=pickK(e.clientX,e.clientY);if(!pk)return;autoK=false;/* invert the polar map: distance rr in direction th from where you stand */var rr=Math.min(6.5,Math.hypot(pk[0],pk[1])),th=Math.atan2(pk[0],pk[1]),rh=Math.tanh(rr/2),wx=rh*Math.cos(th),wy=-rh*Math.sin(th),dd=(1-wx)*(1-wx)+wy*wy,cx=-2*wy/dd,cyy=((1+wx)*(1-wx)-wy*wy)/dd;var y1=Math.max(0.12,ctK.y*cyy),x1=ctK.x+ctK.y*cx;goK={x0:ctK.x,y0:ctK.y,x1:x1,y1:y1,t0:performance.now(),ms:1300};});
 function offImm(){PAD.show(false);if(immK){immK=false;document.getElementById("kzimm").setAttribute("aria-pressed","false");}}
 document.getElementById("kzd2").addEventListener("click",function(){offImm();setDim(2);});document.getElementById("kzd3").addEventListener("click",function(){offImm();setDim(3);});document.getElementById("kzd4").addEventListener("click",function(){if(immK){setDim(dim===4?3:4);if(dim===4)camK.alt=Math.max(camK.alt,1.8);dirty=true;return;}setDim(4);});
 document.getElementById("kzr1").addEventListener("input",function(){rot4.a=this.value/1000*Math.PI;dirty=true;});document.getElementById("kzr2").addEventListener("input",function(){rot4.b=this.value/1000*Math.PI/2;dirty=true;});
