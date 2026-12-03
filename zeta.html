@@ -327,10 +327,40 @@ var P2=program(HEAD+"in vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}",HEAD+F
 var P3=program(HEAD+FN+document.getElementById("vs3").textContent,HEAD+FN+document.getElementById("fs3").textContent);
 var PI=(function(){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,HEAD+FN+'in vec2 g; uniform vec2 uCt; uniform float uRw,uHk,uD4,uTh; uniform mat4 uMVP;\nout vec2 vS; out vec3 vW;\n// mesh is dense near you and thins toward the horizon\nfloat wp(float u){return sign(u)*(exp(4.0*abs(u))-1.0)/(exp(4.0)-1.0);}\nvoid main(){vec2 u=g*2.0-1.0;vec2 off=vec2(wp(u.x),wp(u.y))*uRw;vec2 s=uCt+off;vec2 L=lz(s);float h=2.6*tanh(L.x/2.4);if(uD4>0.5){float r=1.6*tanh(min(exp(min(L.x,20.0))/1.6,9.0));h=1.5*r*cos(L.y-uTh);}\n  vec3 w=vec3(off.x,h*uHk,-off.y);vS=s;vW=w;gl_Position=uMVP*vec4(w,1.0);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+FN+'in vec2 vS; in vec3 vW; uniform vec3 uEye; uniform float uRw,uD4,uTh;\nout vec4 o;\nvoid main(){\n  vec2 L=lz(vS);float ar=L.y,lm=L.x;vec3 col=pal(ar/TAU);\n  float r4=1.6*tanh(min(exp(min(lm,20.0))/1.6,9.0)),ht=r4*cos(ar-uTh),hid=r4*sin(ar-uTh);\n  if(uD4>0.5){float cc=clamp(hid/1.1,-1.0,1.0);col=cc<0.0?mix(vec3(0.96,0.95,0.92),vec3(0.22,0.48,1.0),-cc):mix(vec3(0.96,0.95,0.92),vec3(1.0,0.36,0.24),cc);}\n  float f=sin(6.0*ar),w=fwidth(f);float ph=1.0-smoothstep(0.0,1.4*w+1e-4,abs(f));\n  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(n.y<0.0)n=-n;\n  float li=clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.0,1.0);\n  vec3 c=col*(0.22+0.9*li)*(uD4>0.5?1.0:(1.0-0.3*ph));\n  if(uD4>0.5){float gh=1.0-smoothstep(0.0,1.4*fwidth(ht)+1e-4,abs(ht)),gd=1.0-smoothstep(0.0,1.4*fwidth(hid)+1e-4,abs(hid));c=mix(c,vec3(1.0,0.82,0.3),0.85*gh);c=mix(c,vec3(0.05,0.05,0.08),0.7*gd);}\n  if(uD4<0.5&&lm<-3.6)c=mix(c,vec3(1.0,0.86,0.45),0.8*smoothstep(-3.6,-5.6,lm));\n  float lw=1.5*fwidth(vS.x)+0.04;c=mix(c,vec3(1.0,0.84,0.38),0.7*(1.0-smoothstep(0.0,lw,abs(vS.x-0.5))));\n  float d=length(vW-uEye);c=mix(c,vec3(0.02,0.025,0.045),clamp((d-uRw*0.12)/(uRw*0.75),0.0,0.92));\n  o=vec4(pow(clamp(c,0.0,1.0),vec3(0.95)),1.0);\n}'));gl.bindAttribLocation(p,gl.getAttribLocation(P3,"g"),"g");gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;})();
-var imm=false,camI={yaw:0,pitch:-0.2,alt:3.4},RW=150,KEYS={},velI=[0,0,0],goI=null;
+/* Immersive control pad: an on-screen stick (move), altitude buttons and a key guide. Shared by the immersive views. */
+var PAD=(function(){
+  var st=document.createElement('style');st.textContent=
+   '.ipad{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--padB,120px);z-index:70;display:flex;align-items:flex-end;gap:12px;pointer-events:none;font:500 11px/1.4 "IBM Plex Mono","JetBrains Mono",ui-monospace,monospace}'+
+   '.ipad[hidden]{display:none}.ipad .joy{pointer-events:auto;width:112px;height:112px;border-radius:50%;background:rgba(10,12,22,.55);border:1px solid rgba(222,214,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;touch-action:none;cursor:grab}'+
+   '.ipad .joy::after{content:"move";position:absolute;left:0;right:0;bottom:-18px;text-align:center;color:rgba(222,214,255,.55);letter-spacing:.06em}'+
+   '.ipad .knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(242,193,78,.85);box-shadow:0 0 16px rgba(242,193,78,.45);transition:transform .08s}'+
+   '.ipad .alt{pointer-events:auto;display:flex;flex-direction:column;gap:6px}.ipad .alt button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(222,214,255,.22);background:rgba(10,12,22,.6);color:#eeedf4;font-size:15px;cursor:pointer;touch-action:none}'+
+   '.ipad .alt button:active,.ipad .alt button.on{background:rgba(242,193,78,.25)}'+
+   '.ipad .keys{pointer-events:auto;max-width:300px;padding:8px 10px;border-radius:10px;background:rgba(10,12,22,.6);border:1px solid rgba(222,214,255,.16);color:rgba(222,214,255,.8)}'+
+   '.ipad .keys b{color:#f2c14e;font-weight:500}@media (pointer:coarse){.ipad .keys{display:none}}@media (max-width:640px){.ipad .joy{width:96px;height:96px}}';
+  document.head.appendChild(st);
+  var root=document.createElement('div');root.className='ipad';root.hidden=true;
+  root.innerHTML='<div class="joy" aria-label="Move: drag the stick"><div class="knob"></div></div><div class="alt"><button type="button" data-a="1" aria-label="Up">▲</button><button type="button" data-a="-1" aria-label="Down">▼</button></div>'+
+    '<div class="keys"><b>W A S D</b> move · <b>Q E</b> down/up · <b>shift</b> fast<br><b>drag</b> look · <b>scroll</b> forward · <b>double-click</b> fly there<br><b>F</b> cruise · <b>R</b> recentre</div>';
+  document.body.appendChild(root);
+  var S={x:0,y:0,up:0},joy=root.querySelector('.joy'),knob=root.querySelector('.knob'),id=null;
+  function mv(e){var r=joy.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2),m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+    S.x=Math.abs(dx)<0.12?0:dx;S.y=Math.abs(dy)<0.12?0:-dy;knob.style.transform='translate('+(dx*r.width*0.3)+'px,'+(dy*r.width*0.3)+'px)';}
+  function end(){id=null;S.x=S.y=0;knob.style.transform='';}
+  joy.addEventListener('pointerdown',function(e){id=e.pointerId;joy.setPointerCapture(id);mv(e);e.stopPropagation();e.preventDefault();});
+  joy.addEventListener('pointermove',function(e){if(e.pointerId===id)mv(e);});joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+  Array.prototype.forEach.call(root.querySelectorAll('.alt button'),function(b){var a=+b.getAttribute('data-a');
+    b.addEventListener('pointerdown',function(e){S.up=a;b.classList.add('on');b.setPointerCapture(e.pointerId);e.stopPropagation();e.preventDefault();});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){S.up=0;b.classList.remove('on');});});});
+  S.show=function(v){root.hidden=!v;if(!v){end();S.up=0;}};S.active=function(){return id!==null||S.up!==0;};S.root=root;
+  return S;})();
+
+var imm=false,camI={yaw:0,pitch:-0.2,alt:3.4},RW=150,KEYS={},velI=[0,0,0],goI=null,eyeY=3.4,gT=0;
 function immMove(dt){var f=0,st=0,up=0,turn=0;
   if(KEYS.w||KEYS.arrowup)f+=1;if(KEYS.s||KEYS.arrowdown)f-=1;if(KEYS.d)st+=1;if(KEYS.a)st-=1;if(KEYS.arrowleft)turn-=1;if(KEYS.arrowright)turn+=1;
-  if(KEYS.e||KEYS[" "])up+=1;if(KEYS.q||KEYS.c)up-=1;
+  if(KEYS.e||KEYS[" "])up+=1;if(KEYS.q||KEYS.c)up-=1;f+=PAD.y;st+=PAD.x;up+=PAD.up;
+  var now2=performance.now();if(now2-gT>90&&view.y<1900){gT=now2;try{var Lg=logzeta([view.x,view.y]),hg=d4?1.5*1.6*Math.tanh(Math.min(Math.exp(Math.min(Lg[0],20))/1.6,9))*Math.cos(Lg[1]-rot4.a):2.6*Math.tanh(Lg[0]/2.4);camI.ground=isFinite(hg)?hg:0;}catch(_){}}
+  var eyT=Math.max(camI.alt,(camI.ground||0)+0.9);eyeY+=(eyT-eyeY)*(1-Math.exp(-dt*4));if(Math.abs(eyT-eyeY)>1e-3)dirty=true;
   var sp=2.4*(0.6+camI.alt/3.4)*(KEYS.shift?3.5:1),k=1-Math.exp(-dt*7);
   velI[0]+=((f+(flying?1:0))*sp-velI[0])*k;velI[1]+=(st*sp-velI[1])*k;velI[2]+=(up*sp*0.6-velI[2])*k;
   camI.yaw+=turn*dt*1.4;camI.alt=Math.max(0.5,Math.min(40,camI.alt+velI[2]*dt));
@@ -340,7 +370,7 @@ function immMove(dt){var f=0,st=0,up=0,turn=0;
   var moving=Math.abs(velI[0])+Math.abs(velI[1])+Math.abs(velI[2])>1e-3||turn||goI;if(moving){clampView();dirty=true;lastMove=performance.now();}}
 // a point on the screen -> where its line of sight meets the ground (height 0)
 function immPick(cx,cy){var p=camI.pitch,yw=camI.yaw,F=[Math.sin(yw)*Math.cos(p),Math.sin(p),-Math.cos(yw)*Math.cos(p)],Rt=norm(cross(F,[0,1,0])),Up=cross(Rt,F),tf=Math.tan(1.15/2);
-  var nx=(cx/W*2-1)*tf*W/H,ny=(1-cy/H*2)*tf,d=[F[0]+Rt[0]*nx+Up[0]*ny,F[1]+Rt[1]*nx+Up[1]*ny,F[2]+Rt[2]*nx+Up[2]*ny];if(d[1]>-1e-3)return null;var t=-camI.alt/d[1];return [d[0]*t,-d[2]*t];}
+  var nx=(cx/W*2-1)*tf*W/H,ny=(1-cy/H*2)*tf,d=[F[0]+Rt[0]*nx+Up[0]*ny,F[1]+Rt[1]*nx+Up[1]*ny,F[2]+Rt[2]*nx+Up[2]*ny];if(d[1]>-1e-3)return null;var t=-eyeY/d[1];return [d[0]*t,-d[2]*t];}
 var P4=(function(){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,HEAD+FN+document.getElementById("vs4").textContent));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+FN+document.getElementById("fs4").textContent));gl.bindAttribLocation(p,gl.getAttribLocation(P3,"g"),"g");gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;})();
@@ -454,7 +484,7 @@ function render(now){
     gl.drawArrays(gl.TRIANGLES,0,3);}
   else{gl.enable(gl.DEPTH_TEST);gl.clearColor(0.02,0.025,0.045,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if(imm){gl.useProgram(PI);common(PI,hiState);gl.bindVertexArray(vao3);
-      var eI=[0,camI.alt,0],dI=[Math.sin(camI.yaw)*Math.cos(camI.pitch),Math.sin(camI.pitch),-Math.cos(camI.yaw)*Math.cos(camI.pitch)];EYE=eI;
+      var eI=[0,eyeY,0],dI=[Math.sin(camI.yaw)*Math.cos(camI.pitch),Math.sin(camI.pitch),-Math.cos(camI.yaw)*Math.cos(camI.pitch)];EYE=eI;
       MVP=mmul(persp(1.15,W/H,0.05,RW*2),lookAt(eI,[eI[0]+dI[0],eI[1]+dI[1],eI[2]+dI[2]],[0,1,0]));
       gl.uniformMatrix4fv(U(PI,"uMVP"),false,new Float32Array(MVP));gl.uniform3f(U(PI,"uEye"),eI[0],eI[1],eI[2]);gl.uniform2f(U(PI,"uCt"),view.x,cy);gl.uniform1f(U(PI,"uRw"),RW);gl.uniform1f(U(PI,"uHk"),1.0);gl.uniform1f(U(PI,"uD4"),d4?1:0);gl.uniform1f(U(PI,"uTh"),rot4.a);
       gl.drawElements(gl.TRIANGLES,gi.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);overlay(moving);return;}
@@ -618,15 +648,15 @@ warpB.addEventListener("click",function(){var nt=warpNext();
   view.x=0.5;if(nt>HI)view.s=Math.min(view.s,10/W*2.2);else if(W*view.s>120)view.s=70/W;centreOn(nt);clampView();bump();});
 document.getElementById("mode").addEventListener("click",function(){mode=(mode+1)%3;this.textContent=MODES[mode];dirty=true;});
 var d3B=document.getElementById("d3"),immB=document.getElementById("imm");
-immB.addEventListener("click",function(){imm=!imm;immB.setAttribute("aria-pressed",String(imm));
+immB.addEventListener("click",function(){imm=!imm;immB.setAttribute("aria-pressed",String(imm));PAD.show(imm);
   p4.classList.toggle("imm",imm&&d4);
   if(imm){enter3();d3=true;d3B.setAttribute("aria-pressed","true");
     if(Math.abs(view.x-0.5)>30)view.x=0.5;if(view.y<10)view.y=10;if(view.y>HI-200)view.y=HI-200;view.s=Math.min(0.6,200/H);camI={yaw:0,pitch:-0.2,alt:3.4};clampView();}
   else{d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");leave3();}KEYS={};velI=[0,0,0];bump();});
-addEventListener("keydown",function(e){if(!imm||e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if("wasdqec ".indexOf(k)<0&&k.indexOf("arrow")<0&&k!=="shift")return;KEYS[k]=true;if(k!=="shift")e.preventDefault();});
+addEventListener("keydown",function(e){if(!imm||e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if(k==="f"&&!e.repeat){setFly(!flying);e.preventDefault();return;}if(k==="r"&&!e.repeat){view.x=0.5;camI.yaw=0;camI.pitch=-0.2;velI=[0,0,0];goI=null;clampView();bump();e.preventDefault();return;}if("wasdqec ".indexOf(k)<0&&k.indexOf("arrow")<0&&k!=="shift")return;KEYS[k]=true;if(k!=="shift")e.preventDefault();});
 addEventListener("keyup",function(e){KEYS[e.key.toLowerCase()]=false;});addEventListener("blur",function(){KEYS={};});
 var v2=null;function enter3(){if(!v2)v2={x:view.x,s:view.s};}function leave3(){if(v2){view.x=v2.x;view.s=v2.s;v2=null;clampView();}}
-d3B.addEventListener("click",function(){if(imm){imm=false;immB.setAttribute("aria-pressed","false");bump();return;}if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3){if(W*view.s>64){view.s=64/W;view.x=0.5;}if(Math.abs(view.x-0.5)>W*view.s*0.5)view.x=0.5;clampView();}bump();});
+d3B.addEventListener("click",function(){if(imm){imm=false;PAD.show(false);immB.setAttribute("aria-pressed","false");bump();return;}if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3){if(W*view.s>64){view.s=64/W;view.x=0.5;}if(Math.abs(view.x-0.5)>W*view.s*0.5)view.x=0.5;clampView();}bump();});
 var d4B=document.getElementById("d4"),p4=document.getElementById("p4"),r1=document.getElementById("r1"),r2=document.getElementById("r2"),sp4=document.getElementById("spin4");
 var v3=null;
 d4B.addEventListener("click",function(){if(imm){d4=!d4;d4B.setAttribute("aria-pressed",String(d4));p4.hidden=!d4;p4.classList.toggle("imm",d4);bump();return;}if(!d3)enter3();
@@ -649,7 +679,7 @@ function go(){var v=parseFloat(String(document.getElementById("zn").value).repla
   view.x=0.5;view.y=T;clampView();centreOn(T);clampView();pointer=d3?null:toPx(0.5,T);bump();}
 document.getElementById("go").addEventListener("click",go);
 document.getElementById("zn").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
-document.getElementById("home").addEventListener("click",function(){setFly(false);imm=false;immB.setAttribute("aria-pressed","false");v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
+document.getElementById("home").addEventListener("click",function(){setFly(false);imm=false;PAD.show(false);immB.setAttribute("aria-pressed","false");v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
 window.addEventListener("resize",function(){resize();clampView();});
 (function(){var rd=document.getElementById("why"),ct=document.getElementById("ctl"),last="";
   function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0,p4=document.getElementById("p4"),ph=0;if(!p4.hidden){p4.style.bottom=Math.round(window.innerHeight-top+sh)+"px";ph=p4.getBoundingClientRect().height;}v=Math.max(0,Math.round(window.innerHeight-top+sh+ph+8))+"px";}
@@ -657,7 +687,7 @@ window.addEventListener("resize",function(){resize();clampView();});
 
 var prev=performance.now(),settled=false;
 function frame(now){sndFrame(now);warpLabel();var dt=Math.min(0.05,(now-prev)/1000);prev=now;
-  if(imm){immMove(dt);}
+  if(imm){immMove(dt);var ctb=document.getElementById("ctl").getBoundingClientRect().top,p4b=document.getElementById("p4");if(!p4b.hidden)ctb=Math.min(ctb,p4b.getBoundingClientRect().top);PAD.root.style.setProperty("--padB",Math.round(innerHeight-ctb+14)+"px");}
   else if(flying){view.y+=dt*H*view.s*0.22;if(view.y>=TMAX-H*view.s){setFly(false);}clampView();dirty=true;lastMove=now;}
   else if(d3&&!imm&&now-lastMove>4000&&!spin4){cam.yaw+=dt*0.05;dirty=true;}
   if(d4&&spin4){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6*Math.sin(now/5200)+0.6;r1.value=Math.round((rot4.a%Math.PI)/Math.PI*1000);r2.value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
