@@ -535,7 +535,7 @@ void main(){vec2 t=uO+g*uSz;vec2 off=vec2(0.);float dxm=uDX,yref=uYref;
   vW=w;gl_Position=uMVP*vec4(w,1.);}`;
 var FS3=`#version 300 es
 precision highp float;precision highp int;in vec2 vT;in vec4 vQ;in vec3 vW;out vec4 o;uniform int uDim,uMode,uMir,uImm;uniform vec3 uEye;vec2 gR;`+JL+`
-void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
+void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+fwidth(vT.y)+1e-9;float res=uImm==1?smoothstep(7.0,24.0,(vT.y/max(gR.y,0.866))/px):smoothstep(4.0,14.0,(vT.y/max(gR.y,0.866))/px);
   vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 V=normalize(uEye-vW);if(dot(n,V)<0.)n=-n;
   float li=0.25+0.7*clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.,1.)+0.25*clamp(dot(n,normalize(vec3(0.6,0.3,-0.6))),0.,1.);
   float sp=pow(clamp(dot(n,normalize(normalize(vec3(-0.4,0.85,0.35))+V)),0.,1.),40.);
@@ -543,7 +543,7 @@ void main(){if(vT.y<=2e-6)discard;vec4 J=jlog(vT);vec3 c;float px=fwidth(vT.x)+f
     c*=li;c+=0.3*sp;float dh=abs(vQ.z)/max(fwidth(vQ.z),1e-6),dz=abs(vQ.w)/max(fwidth(vQ.w),1e-6);
     c=mix(c,vec3(1.,0.78,0.25),(1.-smoothstep(0.8,2.2,dh))*res);c=mix(c,vec3(0.05,0.05,0.08),0.85*(1.-smoothstep(0.8,2.2,dz))*res);}
   else{if(uMode==0){c=hsl(fract(J.y/TP),0.42+0.13*fract(J.x/1.4));}else{c=mix(vec3(0.10,0.12,0.20),vec3(0.83,0.70,0.40),mod(J.z,2.)*0.85+0.08);}c*=li;c+=0.25*sp;}
-  if(uDim>=3)c=mix(uImm==1?c*0.55+0.08:vec3(0.20,0.19,0.24)*li,c,res);
+  if(uDim>=3)c=mix(uImm==1?vec3(0.17,0.16,0.22)*(0.6+0.4*li):vec3(0.20,0.19,0.24)*li,c,res);   /* tiles below a pixel fade to an even tone instead of flickering */
   if(uMir==1&&uDim==3&&res>0.9){float ax=abs(gR.x),r=length(gR);float wx=fwidth(gR.x)+1e-6,wr=fwidth(r)+1e-6;
     c=mix(c,vec3(0.31,0.82,0.77),0.9*(1.-smoothstep(0.6,1.8,ax/wx)));c=mix(c,vec3(0.94,0.48,0.54),0.9*(1.-smoothstep(0.6,1.8,abs(ax-0.5)/wx)));c=mix(c,vec3(0.95,0.76,0.31),0.9*(1.-smoothstep(0.6,1.8,abs(r-1.)/wr)));}
   float d=length(vW-uEye);if(uImm==0)c=mix(c,vec3(0.016,0.02,0.035),clamp((d-3.)/6.,0.,0.7));
@@ -577,7 +577,7 @@ function draw3(){if(!P3)init3();var dprw=cv.width,dprh=cv.height;gl.viewport(0,0
   gl.uniformMatrix4fv(U3.uR4,false,new Float32Array(R4()));gl.uniform1i(U3.uDim,dim);gl.uniform1f(U3.uK,K4);gl.uniform1i(U3.uMode,colMode);gl.uniform1i(U3.uMir,mir?1:0);
   gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   document.getElementById("kzalt").textContent=(dim===3?"3D: height = log|j| · each tile's relief at its own scale":"4D: shape plane × value plane")+" · centre "+view.x.toFixed(3)+" + "+view.y.toFixed(3)+"i · "+sw.toPrecision(3)+" wide";}
-var immK=false,camK={yaw:Math.PI/2,pitch:-0.28,alt:0.9},ctK={x:0,y:1.3},autoK=true;
+var immK=false,camK={yaw:Math.PI/2,pitch:-0.28,alt:0.9},ctK={x:0,y:1.3},autoK=false;
 /* Immersive control pad: an on-screen stick (move), altitude buttons and a key guide. Shared by the immersive views. */
 var PAD=(function(){
   var st=document.createElement('style');st.textContent=
@@ -618,7 +618,7 @@ function immMoveK(dt){var f=0,st=0,up=0,turn=0;if(KK.w||KK.arrowup)f+=1;if(KK.s|
   if(turn||Math.abs(velK[2])>1e-4||goK)dirty=true;}
 function pickK(cx,cy){var p=camK.pitch,yw=camK.yaw,F=[Math.sin(yw)*Math.cos(p),Math.sin(p),-Math.cos(yw)*Math.cos(p)],cr=function(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];},nm=function(a){var l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l];};
   var Rt=nm(cr(F,[0,1,0])),Up=cr(Rt,F),tf=Math.tan(1.15/2),nx=(cx/W*2-1)*tf*W/H,ny=(1-cy/H*2)*tf,d=[F[0]+Rt[0]*nx+Up[0]*ny,F[1]+Rt[1]*nx+Up[1]*ny,F[2]+Rt[2]*nx+Up[2]*ny];if(d[1]>-1e-3)return null;var t=-eyeK/d[1];return [d[0]*t,-d[2]*t];}
-function moveK(f,s){var c=Math.cos(camK.yaw),sn=Math.sin(camK.yaw);ctK.x+= (sn*f+c*s)*ctK.y;ctK.y*=Math.exp(c*f-sn*s);ctK.x=((ctK.x+0.5)%1+1)%1-0.5;ctK.y=Math.max(0.12,Math.min(12,ctK.y));dirty=true;}
+function moveK(f,s){var c=Math.cos(camK.yaw),sn=Math.sin(camK.yaw),y0=ctK.y,dx=(sn*f+c*s)*y0;ctK.x+=dx;ctK.y*=Math.exp(c*f-sn*s);camK.yaw+=dx/y0;   /* parallel transport: on this surface a straight path keeps turning relative to "up" by dx/y */ctK.x=((ctK.x+0.5)%1+1)%1-0.5;ctK.y=Math.max(0.12,Math.min(12,ctK.y));dirty=true;}
 var view2=null;
 /* 2D keeps its own view; in 3D/4D zoom moves the camera, so coming back to 2D restores where you were */
 function setDim(d){var dim2was=dim;if(dim===2&&d>2)view2={x:view.x,y:view.y,s:view.s};else if(dim>2&&d===2&&view2){view.x=view2.x;view.y=view2.y;view.s=view2.s;clamp();}dim=d;["kzd2","kzd3","kzd4"].forEach(function(id,k){document.getElementById(id).setAttribute("aria-pressed",String(k+2===d));});document.getElementById("kz4").hidden=d!==4;
@@ -819,7 +819,7 @@ document.getElementById("kz163").addEventListener("click",function(){showSP=true
   var top=7.0,bot=0.6,s0=(top-bot)/(H*0.78);flyTo(0.25,(top+bot)/2,Math.max(s0,1.6/W),1600);
   setTimeout(function(){focus=true;probe=null;dirty=true;},1650);});
 document.getElementById("kzhome").addEventListener("click",function(){dualOn=false;dualRot=0;dualTarget=0;document.getElementById("kzinv").setAttribute("aria-pressed","false");flyTo(0,1.15,Math.max(2.6/W,2.2/H),900);});
-document.getElementById("kzimm").addEventListener("click",function(){immK=!immK;this.setAttribute("aria-pressed",String(immK));PAD.show(immK);if(immK){if(dim===2)setDim(3);ctK={x:view.x,y:Math.max(0.6,Math.min(3,view.y))};camK={yaw:Math.PI/2,pitch:-0.28,alt:dim===4?1.8:0.9};autoK=true;}dirty=true;});
+document.getElementById("kzimm").addEventListener("click",function(){immK=!immK;this.setAttribute("aria-pressed",String(immK));PAD.show(immK);if(immK){if(dim===2)setDim(3);ctK={x:view.x,y:Math.max(0.6,Math.min(3,view.y))};camK={yaw:Math.PI/2,pitch:-0.28,alt:dim===4?1.8:0.9};autoK=false;}dirty=true;});
 addEventListener("keydown",function(e){if(!immK||kz.hidden||e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if(k==="f"&&!e.repeat){autoK=!autoK;e.preventDefault();return;}if(k==="r"&&!e.repeat){ctK={x:0,y:1.3};camK.yaw=Math.PI/2;camK.pitch=-0.28;velK=[0,0,0];goK=null;dirty=true;e.preventDefault();return;}if("wasdqec ".indexOf(k)<0&&k.indexOf("arrow")<0&&k!=="shift")return;KK[k]=true;if(k!=="shift")e.preventDefault();});
 addEventListener("keyup",function(e){KK[e.key.toLowerCase()]=false;});addEventListener("blur",function(){KK={};});
 cv.addEventListener("dblclick",function(e){if(!immK)return;var pk=pickK(e.clientX,e.clientY);if(!pk)return;autoK=false;/* invert the polar map: distance rr in direction th from where you stand */var rr=Math.min(6.5,Math.hypot(pk[0],pk[1])),th=Math.atan2(pk[0],pk[1]),rh=Math.tanh(rr/2),wx=rh*Math.cos(th),wy=-rh*Math.sin(th),dd=(1-wx)*(1-wx)+wy*wy,cx=-2*wy/dd,cyy=((1+wx)*(1-wx)-wy*wy)/dd;var y1=Math.max(0.12,ctK.y*cyy),x1=ctK.x+ctK.y*cx;goK={x0:ctK.x,y0:ctK.y,x1:x1,y1:y1,t0:performance.now(),ms:1300};});
