@@ -3,7 +3,7 @@
 import os, sys, time, numpy as np, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 torch.set_num_threads(4)
-name=sys.argv[1]; short=name.split('/')[-1]; out=f"L_{short}.npy"
+name=sys.argv[1]; short=name.split('/')[-1]; skip=len(sys.argv)>2 and sys.argv[2]=="nofirst"; out=f"L_{short}{'_nofirst' if skip else ''}.npy"   # nofirst: leave the first token out of the mean (attention-sink check)
 texts=open("texts.txt").read().split("\n")
 if not os.path.exists(out):
     tok=AutoTokenizer.from_pretrained(name); m=AutoModelForCausalLM.from_pretrained(name,dtype=torch.float32).eval()
@@ -12,6 +12,7 @@ if not os.path.exists(out):
     with torch.no_grad():
         for i in range(0,len(texts),16):
             b=tok(texts[i:i+16],return_tensors="pt",padding=True,truncation=True,max_length=64); msk=b["attention_mask"].unsqueeze(-1).float()
+            if skip: msk[:,0]=0.
             hs=m(**b,output_hidden_states=True).hidden_states
             H.append(np.stack([((h.float()*msk).sum(1)/msk.sum(1)).numpy() for h in hs],0))
             if i%800==0: print(short,i,f"{time.time()-t0:.0f}s",flush=True)
@@ -25,6 +26,6 @@ import glob
 others=[f[2:-4] for f in sorted(glob.glob("H_*.npy")) if "untrained" not in f and short not in f]
 K={o:knn(std(np.load(f"H_{o}.npy"))[te]) for o in others}
 L=A.shape[0]-1; fixed=round(0.65*L)
-print(f"\n{short}: mean mutual-kNN with the other {len(others)} models, by layer (fixed layer used so far = {fixed})")
+print(f"\n{short}{' (first token left out)' if skip else ''}: mean mutual-kNN with the other {len(others)} models, by layer (fixed layer used so far = {fixed})")
 for l in range(1,L+1):
     k=knn(std(A[l])[te]); v=np.mean([mknn(k,K[o]) for o in others]); print(f"  layer {l:>2d}/{L}  {v:.3f}"+("   <- used" if l==fixed else ""),flush=True)

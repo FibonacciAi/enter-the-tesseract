@@ -91,10 +91,17 @@ Qwen2.5-1.5B looked like an exception (it agreed least with everyone). A sweep o
 0.614 for small ~ small, and all four families move toward the big models. Layer 21 was chosen by agreement, which
 is circular for that one model; the fair version reads every model at every layer by one rule.
 
+Part of the dip is the first token. Leaving it out of the mean (`layers.py Qwen/Qwen2.5-1.5B nofirst`,
+`layers_qwen15_nofirst.txt`) lifts layers 13–18 by 0.02–0.05 (layer 15: 0.528 → 0.579; layer 18: 0.535 → 0.557)
+and repairs the early layers, where the first token had wrecked agreement (layer 2: 0.165 → 0.406). The late layers
+do not change (layer 21: 0.631 → 0.619). Without the first token the dip is about half as deep, 0.614 at layer 11
+down to 0.557 at layer 18, so it is partly the first-token artifact and partly real dependence on depth. The other
+nine models still include their first token here.
+
 ## Caveats
 
 Ten models, four families, the largest 1.7B, CPU only. Size moves together with training data (GPT-2 saw about 10B
 tokens, the big models 0.3T–18T), so section 4 cannot separate the two. The section-4 effects are small and not
-significance-tested. Mean pooling includes the first token, which carries a known artifact in middle layers of some
-models; it may explain the Qwen dip. Hidden states and model weights are not included (re-create them with
+significance-tested. Mean pooling includes the first token, which carries a known artifact in some models; for
+Qwen2.5-1.5B it explains about half of the mid-layer dip (section 4), and the other models were not re-checked. Hidden states and model weights are not included (re-create them with
 `extract2.py` and `extract_random.py`).

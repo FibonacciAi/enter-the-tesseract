@@ -1,0 +1,37 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:01<09:05,  1.62s/it]Loading weights:  29%|██▉       | 99/338 [00:01<00:03, 67.49it/s]Loading weights:  35%|███▍      | 117/338 [00:02<00:03, 61.85it/s]Loading weights:  38%|███▊      | 129/338 [00:02<00:03, 59.69it/s]Loading weights:  41%|████      | 139/338 [00:02<00:03, 55.52it/s]Loading weights:  43%|████▎     | 147/338 [00:02<00:03, 57.16it/s]Loading weights:  46%|████▌     | 155/338 [00:03<00:03, 59.40it/s]Loading weights:  51%|█████     | 172/338 [00:03<00:02, 76.85it/s]Loading weights:  58%|█████▊    | 195/338 [00:03<00:01, 89.28it/s]Loading weights:  61%|██████    | 207/338 [00:03<00:01, 67.88it/s]Loading weights:  65%|██████▍   | 219/338 [00:03<00:01, 60.75it/s]Loading weights:  67%|██████▋   | 227/338 [00:04<00:01, 62.53it/s]Loading weights:  70%|██████▉   | 235/338 [00:04<00:02, 51.15it/s]Loading weights:  72%|███████▏  | 243/338 [00:04<00:02, 37.60it/s]Loading weights:  75%|███████▌  | 255/338 [00:04<00:02, 40.82it/s]Loading weights:  77%|███████▋  | 260/338 [00:05<00:01, 40.51it/s]Loading weights:  79%|███████▉  | 267/338 [00:05<00:01, 38.92it/s]Loading weights:  80%|████████  | 272/338 [00:05<00:02, 31.93it/s]Loading weights:  83%|████████▎ | 279/338 [00:05<00:01, 35.45it/s]Loading weights:  86%|████████▌ | 291/338 [00:06<00:01, 32.36it/s]Loading weights:  90%|████████▉ | 303/338 [00:06<00:00, 36.26it/s]Loading weights:  91%|█████████ | 307/338 [00:06<00:00, 32.26it/s]Loading weights:  93%|█████████▎| 315/338 [00:06<00:00, 35.39it/s]Loading weights:  94%|█████████▍| 319/338 [00:06<00:00, 35.00it/s]Loading weights:  97%|█████████▋| 327/338 [00:07<00:00, 30.46it/s]Loading weights: 100%|██████████| 338/338 [00:07<00:00, 47.05it/s]
+Qwen2.5-1.5B 0 16s
+Qwen2.5-1.5B 800 426s
+Qwen2.5-1.5B 1600 840s
+Qwen2.5-1.5B 2400 1223s
+saved L_Qwen2.5-1.5B_nofirst.npy 1498s
+
+Qwen2.5-1.5B (first token left out): mean mutual-kNN with the other 9 models, by layer (fixed layer used so far = 18)
+  layer  1/28  0.388
+  layer  2/28  0.406
+  layer  3/28  0.445
+  layer  4/28  0.503
+  layer  5/28  0.541
+  layer  6/28  0.539
+  layer  7/28  0.555
+  layer  8/28  0.582
+  layer  9/28  0.581
+  layer 10/28  0.608
+  layer 11/28  0.614
+  layer 12/28  0.601
+  layer 13/28  0.594
+  layer 14/28  0.583
+  layer 15/28  0.579
+  layer 16/28  0.576
+  layer 17/28  0.572
+  layer 18/28  0.557   <- used
+  layer 19/28  0.571
+  layer 20/28  0.601
+  layer 21/28  0.619
+  layer 22/28  0.605
+  layer 23/28  0.567
+  layer 24/28  0.533
+  layer 25/28  0.534
+  layer 26/28  0.537
+  layer 27/28  0.551
+  layer 28/28  0.536
