@@ -74,7 +74,7 @@ h1{letter-spacing:-.01em}
 <section class="chrome cap" id="cap" aria-live="polite">
   <h1 id="ttl">The <i>hypercube</i></h1>
   <div class="eq" id="eq">cortex: cos 6u</div>
-  <div class="steps" id="steps" hidden><span>golden loop</span><span>dive</span><span>around the throat</span><span>hop</span><span>home</span></div>
+  <div class="steps" id="steps" hidden><span>golden loop</span><span>dive</span><span>around the throat</span><span hidden>hop</span><span>rise</span></div>
   <p id="txt"></p>
   <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
 </section>
@@ -124,6 +124,7 @@ uniform vec2 uC;       // pattern centre offset
 uniform vec2 uPan;     // disk pan
 uniform float uZoom;
 uniform float uS;      // flight parameter (unused; the camera is uMob)
+uniform vec3 uTun;     // cusp tunnel: x on, y depth, z turns around the throat
 uniform vec4 uMob;     // camera: the Mobius map (a b; c d) placing your view in the space of tori
 uniform float uSpin;
 uniform float uFade;
@@ -220,12 +221,20 @@ vec3 kaleido(vec2 p){
   // steer: a disk automorphism z -> (z+a)/(1+conj(a) z)
   w=cd(w+uPan, vec2(1,0)+cm(vec2(uPan.x,-uPan.y),w));
   float rr=dot(w,w);
-  float hp=(length(dFdx(w))+length(dFdy(w)))*0.5*2.0/max(1.0-rr,1e-6); // pixel size in hyperbolic units
+  float hp; vec2 t;
+  if(uTun.x>0.5){
+    // cusp tunnel: the screen disk is q = e^(2 pi i tau) zoomed by e^(-2 pi depth); the centre is the cusp q = 0, the rim is height = depth
+    float lr=log(max(sqrt(rr),1e-30));
+    // drawn as q^(1/6): six laps of the throat around the screen, still angle-true
+    t=vec2(6.0*atan(w.y,w.x)/TAU+uTun.z, uTun.y-6.0*lr/TAU);
+    hp=(length(dFdx(w))+length(dFdy(w)))*0.5*6.0/(TAU*max(sqrt(rr),1e-6)*t.y);
+  } else {
+  hp=(length(dFdx(w))+length(dFdy(w)))*0.5*2.0/max(1.0-rr,1e-6); // pixel size in hyperbolic units
   // Cayley: disk -> upper half plane, centre -> i
-  vec2 t=cd(vec2(-w.y, 1.0+w.x), vec2(1.0-w.x,-w.y));
-  // fly along the axis of [[2,1],[1,1]] (endpoints -1/phi, phi)
-  // the camera: a Mobius map (a b; c d); it flies the golden loop, then dives into cusps
+  t=cd(vec2(-w.y, 1.0+w.x), vec2(1.0-w.x,-w.y));
+  // the camera: a Mobius map (a b; c d) flying the golden loop
   t=cd(uMob.x*t+vec2(uMob.y,0.0), uMob.z*t+vec2(uMob.w,0.0));
+  }
   // reduce by the mirrors Re t = 0, Re t = 1/2, |t| = 1
   float par=0.0;
   for(int i=0;i<90;i++){
@@ -246,13 +255,17 @@ vec3 kaleido(vec2 p){
   float d0=asinh(t.x/t.y);                                  // Re t = 0: rectangular tori
   float d1=asinh((0.5-t.x)/t.y);                            // Re t = 1/2: rhombic
   float d2=asinh((dot(t,t)-1.0)/(2.0*t.y));                 // |t| = 1: rhombic
-  float wl=1.3*hp+0.012;
+  float wl=1.3*hp+(uTun.x>0.5?0.002:0.012);
   float L0=1.0-smoothstep(0.0,wl,d0);
   float L1=1.0-smoothstep(0.0,wl,min(d1,d2));
   vec3 col=base;
   col+=L0*vec3(0.55,0.86,0.95)*(0.85+near*1.2);
   col+=L1*vec3(0.95,0.72,0.86)*(0.75+near*1.2);
   col+=near*0.08*vec3(0.9,0.85,1.0);
+  // in the tunnel: horocycles, rings of constant height (the torus's stretch) every quarter unit; they stream outward as you dive
+  if(uTun.x>0.5){float f=fract(t.y*4.0);float dd=min(f,1.0-f)*0.25/t.y;float ring=1.0-smoothstep(0.0,1.4*hp+0.004,dd);
+    col+=ring*vec3(1.0,0.82,0.55)*0.55*(1.0-smoothstep(0.2,0.6,hp));
+    col+=vec3(1.0,0.9,0.75)*0.5*exp(-rr*900.0);}
   // the two still points of every tile: i (square torus) and rho (hexagonal torus)
   vec2 di=t-vec2(0.0,1.0), dr=t-vec2(0.5,0.8660254);
   float gi=exp(-dot(di,di)/(t.y*t.y)/max(0.0016,hp*hp*2.0));
@@ -415,7 +428,7 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLo
 gl.useProgram(pr);
 var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uMob','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uMob','uTun','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
 
 // ---------- content ----------
 var FORMS=[
@@ -428,7 +441,7 @@ var FORMS=[
 ];
 var ftxt=document.getElementById('ftxt'),fdot=document.getElementById('fdot');
 var KAL={eq:'flying the golden loop · trace 3 · length 1.925',
-  t:'Every triangle is one torus shape. You fly the surface’s shortest loop, then dive up its throat (a cusp), where the torus stretches into a thin ring. The map shows where you are.'};
+  t:'Every triangle is one torus shape. You fly the surface’s shortest loop. Dive puts a cusp at the centre and flies into it: the rim is the real line, where every other cusp sits; inside, the torus stretches into a thin ring.'};
 
 var HYP={
   t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
@@ -542,8 +555,8 @@ function pickCusp(deep){var x0=mob(MOB,[0,1])[0],best=null,bs=1e9;
   return best;}
 function sup(n){return String(n).replace(/-/g,'⁻').replace(/[0-9]/g,function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];});}
 function sci(l10){var e=Math.floor(l10),m=Math.pow(10,l10-e);return m.toFixed(1)+'×10'+sup(e);}
-function kalStep(dt){if(dt<=0)return;KS.tm+=dt;var y=mob(MOB,[0,1])[1];
-  if(KS.st==='loop'){camFwd(dt*0.16);if(KS.tm>LEN/0.16){KS.st='aim';KS.tm=0;KS.n=0;KS.tg=pickCusp(false);}}
+function kalStep(dt){if(dt<=0)return;if(tunStep(dt))return;KS.tm+=dt;var y=mob(MOB,[0,1])[1];
+  if(KS.st==='loop'){camFwd(dt*0.16);if(KS.tm>LEN/0.16){KS.tm=0;startTunnel();}}
   else if(KS.st==='aim'||KS.st==='aimHome'){var h=headTo(KS.tg),r=dt*0.75;camTurn(Math.abs(h)<r?h:r*Math.sign(h));camFwd(dt*0.04);
     if(Math.abs(h)<1e-4||KS.tm>8){KS.st=KS.st==='aim'?'dive':'home';KS.tm=0;KS.dist=0;}}
   else if(KS.st==='dive'){var s=dt*(y>6?0.22:0.34);camFwd(s);KS.dist+=s;if(y>=11&&KS.dist>2){KS.st='circle';KS.tm=0;KS.u=0;}}
@@ -565,17 +578,28 @@ function drawMini(){var r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelR
   var pi=P([0,1]),pr=P([0.5,0.866]);x.fillStyle='#bcd8ff';x.beginPath();x.arc(pi[0],pi[1],2.6,0,7);x.fill();x.fillStyle='#ffd9a8';x.beginPath();x.arc(pr[0],pr[1],2.6,0,7);x.fill();
   x.font='500 10px IBM Plex Mono, monospace';x.textAlign='center';x.fillStyle='rgba(217,201,255,.85)';x.fillText('↑ the throat (cusp)',w/2,13);
   x.fillStyle='rgba(188,216,255,.8)';x.fillText('i',pi[0],pi[1]+13);x.fillStyle='rgba(255,217,168,.8)';x.fillText('ρ',pr[0]-8,pr[1]+12);
-  var z=redF(mob(MOB,[0,1]));TRAIL.push(z);if(TRAIL.length>260)TRAIL.shift();
+  var z=TN.on?[((TN.turn%1)+1.5)%1-0.5,Math.max(TN.Y,0.85)]:redF(mob(MOB,[0,1]));TRAIL.push(z);if(TRAIL.length>260)TRAIL.shift();
   for(var i=1;i<TRAIL.length;i++){var p0=TRAIL[i-1],p1=TRAIL[i];if(Math.abs(p1[0]-p0[0])>0.3||Math.abs(p1[1]-p0[1])>0.5)continue;var A=P(p0),B=P(p1);x.strokeStyle='rgba(255,255,255,'+(0.08+0.7*i/TRAIL.length).toFixed(3)+')';x.lineWidth=2;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();}
   var q=P(z);x.fillStyle='#fff';x.shadowColor='#fff';x.shadowBlur=10;x.beginPath();x.arc(q[0],q[1],4.2,0,7);x.fill();x.shadowBlur=0;
   x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.fillText('you · y = '+z[1].toFixed(1),6,h-6);
-  var si=KS.st==='loop'?0:(KS.st==='circle'?2:((KS.st==='aim'||KS.st==='dive')?(KS.n?3:1):4));
+  var si=TN.on?(TN.ph==='around'?2:(TN.ph==='up'?4:1)):KS.st==='loop'?0:(KS.st==='circle'?2:((KS.st==='aim'||KS.st==='dive')?(KS.n?3:1):4));
   if(si!==stepOn){stepOn=si;for(var j=0;j<stepEls.length;j++)stepEls[j].classList.toggle('on',j===si);}}
-function diveNow(){if(KS.st==='circle'||KS.st==='dive'){KS.st='aim';KS.n=Math.max(1,KS.n);KS.tg=pickCusp(true);}else{KS.st='aim';KS.n=0;KS.tg=pickCusp(false);}KS.tm=0;
+var TN={on:false,ph:'',tm:0,Y:0,turn:0,f:1};
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function startTunnel(){if(TN.ph)return;TN.ph='fadeIn';TN.tm=0;}
+function tunStep(dt){if(!TN.ph){TN.f=Math.min(1,TN.f+dt*2);return false;}TN.tm+=dt;var t=TN.tm;
+  if(TN.ph==='fadeIn'){TN.f=Math.max(0,1-t*2.5);if(t>=0.4){TN.on=true;TN.Y=0;TN.turn=0;TN.ph='down';TN.tm=0;}}
+  else if(TN.ph==='down'){TN.f=Math.min(1,t*2);TN.Y=0.25+6.75*sm(t/12);if(t>=12){TN.ph='around';TN.tm=0;}}
+  else if(TN.ph==='around'){TN.turn=6*sm(t/8);if(t>=8){TN.ph='up';TN.tm=0;TN.turn=0;}}
+  else if(TN.ph==='up'){TN.Y=0.25+6.75*(1-sm(t/7));if(t>=7){TN.ph='fadeOut';TN.tm=0;}}
+  else if(TN.ph==='fadeOut'){TN.f=Math.max(0,1-t*2.5);if(t>=0.4){TN.on=false;TN.ph='';KS.st='loop';KS.tm=0;}}
+  return TN.on||TN.ph==='fadeIn';}
+function diveNow(){startTunnel();return;if(KS.st==='circle'||KS.st==='dive'){KS.st='aim';KS.n=Math.max(1,KS.n);KS.tg=pickCusp(true);}else{KS.st='aim';KS.n=0;KS.tg=pickCusp(false);}KS.tm=0;
   if(still){still=false;var b=document.getElementById('bStill');if(b)b.setAttribute('aria-pressed','false');}}
 document.getElementById('bDive').addEventListener('click',diveNow);
 addEventListener('keydown',function(e){if(mode===1&&(e.key==='d'||e.key==='D'))diveNow();});
-function kalEq(){var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
+function kalEq(){if(TN.on){var Y=Math.max(TN.Y,0.01);if(TN.ph==='around')return 'around the throat: q = e^(2πiτ) turns '+Math.floor(TN.turn)+' of 6 times (drawn as q^(1/6)) · depth y = '+Y.toFixed(2);return (TN.ph==='up'?'rising out of the cusp':'diving into the cusp at the centre')+' · depth y = '+Y.toFixed(2)+(Y>1?' · torus '+Y.toFixed(1)+'× longer than wide · |q| = '+sci(-2*Math.PI*Y/Math.LN10)+' · j ≈ '+sci(2*Math.PI*Y/Math.LN10):' · the rim is the real line: every other cusp');}
+  var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
   if(KS.st==='loop')return KAL.eq;if(KS.st==='aim')return KS.n?'turning out of the cusp toward another':'turning off the golden loop toward a cusp';
   if(KS.st==='aimHome')return 'turning toward the golden loop';if(KS.st==='home')return 'flying home: this path closes in on the golden loop';
   if(KS.st==='circle')return 'around the throat: q = e^(2πiτ) turns once, '+Math.round(KS.u*100)+'% · height y = '+y.toFixed(2)+' · |q| = '+sci(-2*Math.PI*y/Math.LN10);
@@ -813,11 +837,11 @@ function frame(now){
   gl.uniform2f(U.uPan,pan[0],pan[1]);
   gl.uniform1f(U.uZoom,zoom);
   gl.uniform1f(U.uS,S);
-  gl.uniform4f(U.uMob,MOB[0],MOB[1],MOB[2],MOB[3]);
+  gl.uniform4f(U.uMob,MOB[0],MOB[1],MOB[2],MOB[3]);gl.uniform3f(U.uTun,TN.on?1:0,TN.Y,TN.turn);
   if(mode===1&&!hidden)drawMini();
   if(mode===1&&now-kalEqT>200&&!hidden){kalEqT=now;var ke=kalEq();if(eq.textContent!==ke)eq.textContent=ke;}
   gl.uniform1f(U.uSpin,spin);
-  gl.uniform1f(U.uFade,fade);
+  gl.uniform1f(U.uFade,fade*(mode===1?TN.f:1));
   // ---- hypercube slice: rotate the three slice axes through the hidden directions ----
   rest+=(restT-rest)*(1-Math.exp(-dt*0.8));
   var wander=1-rest, A=[
