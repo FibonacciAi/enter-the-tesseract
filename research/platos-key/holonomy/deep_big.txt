@@ -1,0 +1,52 @@
+
+== k=32: leave-one-model-out into the shared space of the other trained models (chance: easy 0.001, hard 0.04)
+                                Qwen2.5-0.5B size   494M | easy 0.992 | hard 0.993 | R² 0.829
+                                Qwen2.5-1.5B size  1540M | easy 0.970 | hard 0.972 | R² 0.683
+                                SmolLM2-1.7B size  1710M | easy 0.989 | hard 0.989 | R² 0.836
+                                SmolLM2-360M size   362M | easy 1.000 | hard 1.000 | R² 0.808
+   TinyLlama-1.1B-intermediate-step-1431k-3T size  1100M | easy 0.979 | hard 0.979 | R² 0.799
+                                 gpt2-medium size   355M | easy 0.995 | hard 0.995 | R² 0.890
+                                        gpt2 size   124M | easy 1.000 | hard 1.000 | R² 0.821
+                                 pythia-1.4b size  1400M | easy 0.989 | hard 0.989 | R² 0.828
+                                 pythia-160m size   160M | easy 0.989 | hard 0.989 | R² 0.742
+                                 pythia-410m size   405M | easy 1.000 | hard 1.000 | R² 0.870
+                              untrained-gpt2 size     -M | easy 0.010 | hard 0.053 | R² -0.831
+                       untrained-pythia-160m size     -M | easy 0.015 | hard 0.076 | R² -0.762
+                            shuffled control size     -M | easy 0.000 | hard 0.014 | R² -1.122
+  size vs hard-match: Spearman -0.65 ; size vs R²: -0.03 (n=10)
+  disagreement per shared direction (0 = all models agree): flattest [0.033 0.038 0.052], most twisted [1.036 1.538 2.954], median 0.190
+  feature  |  strongest |Spearman| on the 4 most twisted vs the 4 flattest directions
+    length (words)         twisted 0.04   flat 0.06
+    digits                 twisted 0.10   flat 0.46
+    capitals               twisted 0.06   flat 0.67
+    punctuation            twisted 0.11   flat 0.28
+    word length            twisted 0.08   flat 0.37
+    has a year             twisted 0.07   flat 0.47
+    wikitext @-@ marks     twisted 0.21   flat 0.29
+    starts mid-sentence    twisted 0.09   flat 0.23
+
+== k=64: leave-one-model-out into the shared space of the other trained models (chance: easy 0.001, hard 0.04)
+                                Qwen2.5-0.5B size   494M | easy 1.000 | hard 1.000 | R² 0.803
+                                Qwen2.5-1.5B size  1540M | easy 0.999 | hard 1.000 | R² 0.684
+                                SmolLM2-1.7B size  1710M | easy 0.998 | hard 0.998 | R² 0.827
+                                SmolLM2-360M size   362M | easy 1.000 | hard 1.000 | R² 0.777
+   TinyLlama-1.1B-intermediate-step-1431k-3T size  1100M | easy 0.997 | hard 0.997 | R² 0.801
+                                 gpt2-medium size   355M | easy 1.000 | hard 1.000 | R² 0.872
+                                        gpt2 size   124M | easy 1.000 | hard 1.000 | R² 0.810
+                                 pythia-1.4b size  1400M | easy 0.999 | hard 0.999 | R² 0.836
+                                 pythia-160m size   160M | easy 0.999 | hard 0.999 | R² 0.717
+                                 pythia-410m size   405M | easy 1.000 | hard 1.000 | R² 0.854
+                              untrained-gpt2 size     -M | easy 0.026 | hard 0.111 | R² -0.837
+                       untrained-pythia-160m size     -M | easy 0.048 | hard 0.160 | R² -0.762
+                            shuffled control size     -M | easy 0.000 | hard 0.016 | R² -1.131
+  size vs hard-match: Spearman -0.42 ; size vs R²: -0.05 (n=10)
+  disagreement per shared direction (0 = all models agree): flattest [0.033 0.038 0.051], most twisted [1.98  2.359 2.461], median 0.225
+  feature  |  strongest |Spearman| on the 4 most twisted vs the 4 flattest directions
+    length (words)         twisted 0.03   flat 0.06
+    digits                 twisted 0.04   flat 0.46
+    capitals               twisted 0.05   flat 0.67
+    punctuation            twisted 0.05   flat 0.28
+    word length            twisted 0.07   flat 0.37
+    has a year             twisted 0.11   flat 0.47
+    wikitext @-@ marks     twisted 0.08   flat 0.29
+    starts mid-sentence    twisted 0.09   flat 0.23

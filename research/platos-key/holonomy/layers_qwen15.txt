@@ -1,0 +1,37 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:00<01:07,  4.96it/s]Loading weights:  33%|███▎      | 112/338 [00:00<00:00, 450.61it/s]Loading weights:  51%|█████▏    | 174/338 [00:00<00:00, 244.56it/s]Loading weights:  64%|██████▎   | 215/338 [00:01<00:00, 150.11it/s]Loading weights:  72%|███████▏  | 243/338 [00:01<00:00, 102.18it/s]Loading weights:  78%|███████▊  | 263/338 [00:02<00:00, 95.29it/s] Loading weights:  83%|████████▎ | 279/338 [00:02<00:00, 79.13it/s]Loading weights:  86%|████████▌ | 291/338 [00:02<00:00, 75.30it/s]Loading weights:  89%|████████▉ | 301/338 [00:02<00:00, 76.49it/s]Loading weights:  92%|█████████▏| 311/338 [00:02<00:00, 70.31it/s]Loading weights:  95%|█████████▍| 320/338 [00:03<00:00, 58.65it/s]Loading weights:  97%|█████████▋| 327/338 [00:03<00:00, 56.69it/s]Loading weights: 100%|██████████| 338/338 [00:03<00:00, 100.42it/s]
+Qwen2.5-1.5B 0 9s
+Qwen2.5-1.5B 800 357s
+Qwen2.5-1.5B 1600 706s
+Qwen2.5-1.5B 2400 1078s
+saved L_Qwen2.5-1.5B.npy 1331s
+
+Qwen2.5-1.5B: mean mutual-kNN with the other 9 models, by layer (fixed layer used so far = 18)
+  layer  1/28  0.387
+  layer  2/28  0.165
+  layer  3/28  0.246
+  layer  4/28  0.364
+  layer  5/28  0.458
+  layer  6/28  0.484
+  layer  7/28  0.516
+  layer  8/28  0.543
+  layer  9/28  0.561
+  layer 10/28  0.581
+  layer 11/28  0.587
+  layer 12/28  0.579
+  layer 13/28  0.558
+  layer 14/28  0.541
+  layer 15/28  0.528
+  layer 16/28  0.553
+  layer 17/28  0.544
+  layer 18/28  0.535   <- used
+  layer 19/28  0.558
+  layer 20/28  0.597
+  layer 21/28  0.631
+  layer 22/28  0.619
+  layer 23/28  0.574
+  layer 24/28  0.538
+  layer 25/28  0.539
+  layer 26/28  0.541
+  layer 27/28  0.551
+  layer 28/28  0.537

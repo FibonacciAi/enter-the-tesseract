@@ -1,0 +1,43 @@
+models: ['Qwen2.5-0.5B', 'Qwen2.5-1.5B', 'SmolLM2-1.7B', 'SmolLM2-360M', 'TinyLlama-1.1B-intermediate-step-1431k-3T', 'gpt2-medium', 'gpt2', 'pythia-1.4b', 'pythia-160m', 'pythia-410m']
+
+== k=32: pick the right sentence among itself + 5 near-duplicates (chance 0.167)
+                                Qwen2.5-0.5B   494M | into shared space 0.343 | to one partner (mean) 0.264
+                                Qwen2.5-1.5B  1540M | into shared space 0.306 | to one partner (mean) 0.253
+                                SmolLM2-1.7B  1710M | into shared space 0.348 | to one partner (mean) 0.259
+                                SmolLM2-360M   362M | into shared space 0.389 | to one partner (mean) 0.283
+   TinyLlama-1.1B-intermediate-step-1431k-3T  1100M | into shared space 0.326 | to one partner (mean) 0.253
+                                 gpt2-medium   355M | into shared space 0.457 | to one partner (mean) 0.303
+                                        gpt2   124M | into shared space 0.369 | to one partner (mean) 0.281
+                                 pythia-1.4b  1400M | into shared space 0.358 | to one partner (mean) 0.267
+                                 pythia-160m   160M | into shared space 0.322 | to one partner (mean) 0.256
+                                 pythia-410m   405M | into shared space 0.463 | to one partner (mean) 0.310
+  by item (mean over models): original 0.25 | swap 0.29 | delete 0.37 | replace 0.51 | repeat 0.27 | reverse4 0.52
+  size vs accuracy: Spearman -0.37 (n=10)
+
+== k=64: pick the right sentence among itself + 5 near-duplicates (chance 0.167)
+                                Qwen2.5-0.5B   494M | into shared space 0.425 | to one partner (mean) 0.295
+                                Qwen2.5-1.5B  1540M | into shared space 0.364 | to one partner (mean) 0.290
+                                SmolLM2-1.7B  1710M | into shared space 0.407 | to one partner (mean) 0.298
+                                SmolLM2-360M   362M | into shared space 0.449 | to one partner (mean) 0.321
+   TinyLlama-1.1B-intermediate-step-1431k-3T  1100M | into shared space 0.371 | to one partner (mean) 0.288
+                                 gpt2-medium   355M | into shared space 0.541 | to one partner (mean) 0.355
+                                        gpt2   124M | into shared space 0.458 | to one partner (mean) 0.325
+                                 pythia-1.4b  1400M | into shared space 0.447 | to one partner (mean) 0.316
+                                 pythia-160m   160M | into shared space 0.372 | to one partner (mean) 0.294
+                                 pythia-410m   405M | into shared space 0.547 | to one partner (mean) 0.361
+  by item (mean over models): original 0.30 | swap 0.36 | delete 0.46 | replace 0.59 | repeat 0.32 | reverse4 0.60
+  size vs accuracy: Spearman -0.52 (n=10)
+
+== k=128: pick the right sentence among itself + 5 near-duplicates (chance 0.167)
+                                Qwen2.5-0.5B   494M | into shared space 0.504 | to one partner (mean) 0.345
+                                Qwen2.5-1.5B  1540M | into shared space 0.447 | to one partner (mean) 0.336
+                                SmolLM2-1.7B  1710M | into shared space 0.483 | to one partner (mean) 0.347
+                                SmolLM2-360M   362M | into shared space 0.552 | to one partner (mean) 0.382
+   TinyLlama-1.1B-intermediate-step-1431k-3T  1100M | into shared space 0.486 | to one partner (mean) 0.335
+                                 gpt2-medium   355M | into shared space 0.654 | to one partner (mean) 0.409
+                                        gpt2   124M | into shared space 0.554 | to one partner (mean) 0.376
+                                 pythia-1.4b  1400M | into shared space 0.529 | to one partner (mean) 0.356
+                                 pythia-160m   160M | into shared space 0.436 | to one partner (mean) 0.332
+                                 pythia-410m   405M | into shared space 0.642 | to one partner (mean) 0.415
+  by item (mean over models): original 0.38 | swap 0.45 | delete 0.56 | replace 0.70 | repeat 0.40 | reverse4 0.69
+  size vs accuracy: Spearman -0.43 (n=10)
