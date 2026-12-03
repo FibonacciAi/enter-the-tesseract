@@ -114,7 +114,8 @@ uniform float uF;      // crossfade
 uniform vec2 uC;       // pattern centre offset
 uniform vec2 uPan;     // disk pan
 uniform float uZoom;
-uniform float uS;      // flight parameter
+uniform float uS;      // flight parameter (unused; the camera is uMob)
+uniform vec4 uMob;     // camera: the Mobius map (a b; c d) placing your view in the space of tori
 uniform float uSpin;
 uniform float uFade;
 uniform vec2 uEye;     // where you are looking (pointer), screen units
@@ -214,9 +215,8 @@ vec3 kaleido(vec2 p){
   // Cayley: disk -> upper half plane, centre -> i
   vec2 t=cd(vec2(-w.y, 1.0+w.x), vec2(1.0-w.x,-w.y));
   // fly along the axis of [[2,1],[1,1]] (endpoints -1/phi, phi)
-  t*=exp(uS);
-  float ph=1.6180339887;
-  t=cd(ph*t-vec2(1.0/ph,0.0), t+vec2(1,0));
+  // the camera: a Mobius map (a b; c d); it flies the golden loop, then dives into cusps
+  t=cd(uMob.x*t+vec2(uMob.y,0.0), uMob.z*t+vec2(uMob.w,0.0));
   // reduce by the mirrors Re t = 0, Re t = 1/2, |t| = 1
   float par=0.0;
   for(int i=0;i<90;i++){
@@ -406,7 +406,7 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLo
 gl.useProgram(pr);
 var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uMob','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
 
 // ---------- content ----------
 var FORMS=[
@@ -419,7 +419,7 @@ var FORMS=[
 ];
 var ftxt=document.getElementById('ftxt'),fdot=document.getElementById('fdot');
 var KAL={eq:'flying the golden loop · trace 3 · length 1.925',
-  t:'You are inside the space of tori. Every triangle is the same torus seen from another angle; blue lines are the rectangular mirror, pink the rhombic ones. The loop you fly closes after 1.925 units and starts again, forever. Drag toward a glowing corner to rest at a still point.'};
+  t:'You are inside the space of tori. Every triangle is the same torus seen from another angle; blue lines are the rectangular mirror, pink the rhombic ones. The loop you fly closes after 1.925 units. Then the flight turns and dives into a cusp: a corner where the triangles stack forever and the torus stretches into a thin ring. It circles the throat once, hops to another cusp, and comes home. On the surface every cusp is the same throat. Drag toward a glowing corner to rest at a still point.'};
 
 var HYP={
   t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
@@ -511,14 +511,49 @@ var PER=16, XF=4, LEN=2*Math.acosh(1.5);
 var lastForm=-1;
 var eye=[0,0], eyeT=[0,0], seen=0, seenT=0, lastMove=0, calm=0.5, feltKey='';
 var PH=1.6180339887;
+// ---- the kaleidoscope camera: a Mobius map MOB = (a b; c d). Forward is MOB(inf), you sit at MOB(i).
+// Flying: MOB*diag(e^(s/2), e^(-s/2)). Turning: MOB*rotation about i. Integer matrices applied on the left leave the picture unchanged, so the camera is kept reduced.
+var G5=Math.pow(5,-0.25), MOB=[PH*G5,-G5/PH,G5,G5], KS={st:'loop',tm:0,n:0,tg:null,u:0,dist:0}, kalEqT=0;
+function mm(A,B){return [A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3]];}
+function mob(M,z){return cdiv([M[0]*z[0]+M[1],M[0]*z[1]],[M[2]*z[0]+M[3],M[2]*z[1]]);}
+function camL(L){MOB=mm(L,MOB);if(KS.tg)KS.tg=[L[0]*KS.tg[0]+L[1]*KS.tg[1],L[2]*KS.tg[0]+L[3]*KS.tg[1]];}
+function camReduce(){for(var i=0;i<80;i++){var z=mob(MOB,[0,1]),n=Math.round(z[0]);if(n){camL([1,-n,0,1]);continue;}if(z[0]*z[0]+z[1]*z[1]<1-1e-9){camL([0,-1,1,0]);continue;}break;}
+  var d=Math.sqrt(Math.abs(MOB[0]*MOB[3]-MOB[1]*MOB[2]));MOB=MOB.map(function(v){return v/d;});
+  if(KS.tg){var m=Math.hypot(KS.tg[0],KS.tg[1]);if(m>1e6)KS.tg=[KS.tg[0]/m,KS.tg[1]/m];}}
+function camFwd(s){var e=Math.exp(s/2);MOB=mm(MOB,[e,0,0,1/e]);}
+function camTurn(h){var c=Math.cos(h),s=Math.sin(h);MOB=mm(MOB,[c,s,-s,c]);}
+// the turn h (half the view rotation) that points the flight at the boundary point tg = p/q
+function headTo(tg){var M=MOB,num=M[3]*tg[0]-M[1]*tg[1],den=-M[2]*tg[0]+M[0]*tg[1];if(Math.abs(den)<1e-12*Math.abs(num))return 0;
+  var h=Math.atan2(1,-num/den);if(h>Math.PI/2)h-=Math.PI;return h;}
+function gcdI(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function pickCusp(deep){var x0=mob(MOB,[0,1])[0],best=null,bs=1e9;
+  for(var q=1;q<=5;q++)for(var p=Math.floor((x0-3)*q);p<=Math.ceil((x0+3)*q);p++){if(gcdI(p,q)!==1)continue;
+    var h=headTo([p,q]),sc=deep?q+3*Math.abs(p/q-x0):q+4*Math.abs(Math.abs(h)-0.7);sc+=Math.random()*0.9;if(sc<bs){bs=sc;best=[p,q];}}
+  if(!deep){var h0=headTo([1,0]),s0=1+4*Math.abs(Math.abs(h0)-0.7)+Math.random()*0.9;if(s0<bs)best=[1,0];}
+  return best;}
+function sup(n){return String(n).replace(/-/g,'⁻').replace(/[0-9]/g,function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];});}
+function sci(l10){var e=Math.floor(l10),m=Math.pow(10,l10-e);return m.toFixed(1)+'×10'+sup(e);}
+function kalStep(dt){if(dt<=0)return;KS.tm+=dt;var y=mob(MOB,[0,1])[1];
+  if(KS.st==='loop'){camFwd(dt*0.16);if(KS.tm>LEN/0.16){KS.st='aim';KS.tm=0;KS.n=0;KS.tg=pickCusp(false);}}
+  else if(KS.st==='aim'||KS.st==='aimHome'){var h=headTo(KS.tg),r=dt*0.75;camTurn(Math.abs(h)<r?h:r*Math.sign(h));camFwd(dt*0.04);
+    if(Math.abs(h)<1e-4||KS.tm>8){KS.st=KS.st==='aim'?'dive':'home';KS.tm=0;KS.dist=0;}}
+  else if(KS.st==='dive'){var s=dt*(y>6?0.22:0.34);camFwd(s);KS.dist+=s;if(y>=11&&KS.dist>2){KS.st='circle';KS.tm=0;KS.u=0;}}
+  else if(KS.st==='circle'){var du=dt/7;camL([1,du,0,1]);KS.u+=du;if(KS.u>=1){KS.n++;KS.tm=0;if(KS.n<2){KS.st='aim';KS.tg=pickCusp(true);}else{KS.st='aimHome';var x0=mob(MOB,[0,1])[0];KS.tg=[Math.round(x0-0.618)+1/PH,1];}}}
+  else if(KS.st==='home'){camFwd(dt*0.3);if(KS.tm>11){KS.st='loop';KS.tm=0;KS.tg=null;}}
+  camReduce();}
+window.__inside={state:function(){return {st:KS.st,n:KS.n,y:mob(MOB,[0,1])[1],x:mob(MOB,[0,1])[0],MOB:MOB.slice()};},step:function(sec){for(var i=0;i<sec*20;i++)kalStep(0.05);}};
+function kalEq(){var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
+  if(KS.st==='loop')return KAL.eq;if(KS.st==='aim')return KS.n?'turning out of the cusp toward another':'turning off the golden loop toward a cusp';
+  if(KS.st==='aimHome')return 'turning toward the golden loop';if(KS.st==='home')return 'flying home: this path closes in on the golden loop';
+  if(KS.st==='circle')return 'around the throat: q = e^(2πiτ) turns once, '+Math.round(KS.u*100)+'% · height y = '+y.toFixed(2)+' · |q| = '+sci(-2*Math.PI*y/Math.LN10);
+  return y>1.6?'diving into a cusp'+tail:'diving toward a cusp';}
 function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
 function cdiv(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
 function hdist(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.acosh(1+(dx*dx+dy*dy)/(2*a[1]*b[1]));}
 // where the centre of your view is in the space of tori, reduced to the half-triangle
 function here(){
   var w=pan;
-  var t=cdiv([-w[1],1+w[0]],[1-w[0],-w[1]]); var e=Math.exp(S); t=[t[0]*e,t[1]*e];
-  t=cdiv([PH*t[0]-1/PH,PH*t[1]],[t[0]+1,t[1]]);
+  var t=cdiv([-w[1],1+w[0]],[1-w[0],-w[1]]); t=mob(MOB,t);
   for(var i=0;i<200;i++){t[0]-=Math.floor(t[0]+0.5);if(t[0]<0)t[0]=-t[0];var m=t[0]*t[0]+t[1]*t[1];if(m<1){t=[t[0]/m,t[1]/m];}else break;}
   return t;
 }
@@ -724,7 +759,7 @@ var last=performance.now();
 function frame(now){
   var dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now;
   var sp=still?0:(reduce?0.25:1);
-  T+=dt*sp; S=(S+dt*sp*0.115)%LEN; spin+=dt*sp*0.012;
+  T+=dt*sp; S=(S+dt*sp*0.115)%LEN; kalStep(dt*sp); spin+=dt*sp*0.012;
   // springs: steering relaxes back to centre when you let go
   var k=1-Math.exp(-dt*6), back=1-Math.exp(-dt*0.35);
   if(!down){Ct=[Ct[0]*(1-back),Ct[1]*(1-back)];pant=[pant[0]*(1-back),pant[1]*(1-back)];}
@@ -744,6 +779,8 @@ function frame(now){
   gl.uniform2f(U.uPan,pan[0],pan[1]);
   gl.uniform1f(U.uZoom,zoom);
   gl.uniform1f(U.uS,S);
+  gl.uniform4f(U.uMob,MOB[0],MOB[1],MOB[2],MOB[3]);
+  if(mode===1&&now-kalEqT>200&&!hidden){kalEqT=now;var ke=kalEq();if(eq.textContent!==ke)eq.textContent=ke;}
   gl.uniform1f(U.uSpin,spin);
   gl.uniform1f(U.uFade,fade);
   // ---- hypercube slice: rotate the three slice axes through the hidden directions ----
