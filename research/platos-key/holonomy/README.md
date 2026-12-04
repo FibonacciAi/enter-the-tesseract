@@ -133,8 +133,17 @@ the connection Laplacian of section 1). Two tests (`spin.py`, `spin_results.txt`
 **The frustration is quenched, not noise.** At k = 6 to 16, 36 to 44 of the 45 bonds keep their sign in at least 95
 of 100 resamples, and loops built only from those bonds are still frustrated. On the 7 original models at k = 6 and 8, all
 21 bonds are stable and 8 and 5 triangles stay frustrated. Frustration that survives with the noise removed is the
-defining condition of a spin glass, and this test could have come out the other way. At k = 4 there is none at all:
-one consistent handedness fits every model.
+defining condition of a spin glass. At k = 4 there is none at all: one consistent handedness fits every model.
+
+**But one shared geometry produces the same thing** (`spin_null.py`, `spin_null_results.txt`, `spin_null_small.txt`).
+Ten fake models made from GPT-2-medium's states, each a random rotation or reflection of the same states plus noise, so
+one consistent handedness exists by construction. With noise alone there is no frustration up to k = 32 (0 of 120
+triangles) at any noise level tried. Rescale each fake model's principal directions by a few percent (factor e^(0.03z),
+z standard normal) and stable frustration appears: 8 of 120 triangles at k = 6, 31 of 98 at k = 16 and 43 of 89 at
+k = 32, all built from bonds that keep their sign in at least 95% of resamples, while the fake models agree more closely
+than the real ones (held-out R² 0.83–0.95 against 0.69). Truncating to the top k directions is enough: when two models
+rank nearly equal directions differently, their top-k spaces differ near the cut, and the sign of the map there is
+fixed by the data but arbitrary. So stable frustration does not show that the models' geometries are incompatible.
 
 **Dimension acts like temperature.** Adding weaker shared directions lowers bond strengths toward the noise. The
 rank correlation between a bond's strength and how often it flips under resampling goes from −0.26 at k = 4 to −0.95
@@ -153,9 +162,11 @@ reversed. 91–95% of it lies in the weaker half of the model's principal direct
 frustration: in loops that close with the right handedness, the direction that comes back most wrong sits there too
 (87–92%). Models disagree mostly in their weak directions, and the mirror flips are one form of that.
 
-Read together: model alignment has three regimes as k grows. Ordered at k ≤ 4, a genuine but sparse spin glass at k ≈ 6
-to 16 (a few firm, frustrated disagreements), and noise-dominated by k ≈ 64. The spins here are the models' handedness,
-not features such as parity; whether ±1 features line up across models is a separate test.
+Read together: the mapping to a Z₂ spin glass is exact, and the measured system is frustrated, with firm bonds at
+k ≈ 6–16 and noise taking over by k = 64. The control shows what that frustration measures: models with one identical
+geometry, weighted a few percent differently, are frustrated in the same way. It records how models rank nearly equal
+directions near the cut, not a disagreement about shape. The spins here are the models' handedness, not features such
+as parity; whether ±1 features line up across models is a separate test.
 
 ## Caveats
 

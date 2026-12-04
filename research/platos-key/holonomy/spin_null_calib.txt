@@ -1,0 +1,12 @@
+== real 10 models
+k= 8: R² 0.691 | frustrated  30/120 | stable bonds 42/45 | frustrated among all-stable triangles  18/96
+k=64: R² 0.697 | frustrated  64/120 | stable bonds 10/45 | frustrated among all-stable triangles   1/2
+== C1 sigma=1.0
+k= 8: R² 0.934 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=64: R² 0.753 | frustrated  54/120 | stable bonds 27/45 | frustrated among all-stable triangles  10/22
+== C1 sigma=2.0
+k= 8: R² 0.752 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=64: R² 0.207 | frustrated  62/120 | stable bonds  0/45 | frustrated among all-stable triangles   0/0
+== C1 sigma=3.0
+k= 8: R² 0.473 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=64: R² -0.318 | frustrated  62/120 | stable bonds  0/45 | frustrated among all-stable triangles   0/0
