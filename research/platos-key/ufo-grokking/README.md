@@ -33,6 +33,12 @@ whichever loss trained them; networks that start from different weights end up d
 Plain seed 2 and per-example-UFO seed 2 picked identical frequencies (8, 36, 45, 48) and align perfectly (retrieval
 1.000). The UFO makes networks grok much sooner, but it does not move them to a common solution.
 
+The starting weights fix a core, not everything. Same-start runs also share their first 250 training steps (the UFO
+warms up after that), so we kept seed 1's starting weights and changed the order of the training data from step 0
+(two runs). Seed 1 ended with frequencies (5, 23, 38, 45, 48); the reordered runs ended with (17, 18, 23, 38, 48) and
+(21, 23, 30, 33, 38, 45, 48). Besides 48, same-start pairs share 2-3 frequencies and different-start pairs 0-1, and all
+three keep 23 and 38. The start decides part of the solution and the data order the rest.
+
 **2. Every network computes the Legendre symbol.** Frequency 48, the unique character of order 2 ("is the quotient a
 square mod 97"), is among the main frequencies of all 8 networks, and squareness is linearly readable at 98-100% on
 held-out quotients in each one (shuffled labels: about 0.49). The chance that 8 random frequency sets of these sizes all
@@ -61,7 +67,7 @@ change that choice. When representations do align across models, the overlap of 
 ## Caveats
 
 Eight small networks on one task, CPU runs, one weight-decay setting. The same-start finding rests on 4 pairs from 2
-seeds. Two more runs (attention-pattern UFO seed 4, per-example UFO seed 4) are still training and will be added. The
+seeds, plus 2 reordered runs from one seed. Two more runs (attention-pattern UFO seed 4, per-example UFO seed 4) are still training and will be added. The
 answer representation is a mean over equations; other layers may tell a different story (the input embeddings carry no
 group structure at all; their power is spread over all 48 frequencies). Frequencies are read from a 12-dimensional
 summary of each representation.
