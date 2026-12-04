@@ -37,7 +37,9 @@ only SO(k)). Whether one pair's best map is a reflection depends on each model's
 around a loop does not. At k = 8, 5 of 35 triangles come back mirror-flipped (det H = −1), and all five contain one
 pair, SmolLM2-360M ~ gpt2-medium: it is the only edge that breaks a consistent orientation across all seven models.
 The flip is stable (a reflection in 200 of 200 bootstrap resamples; forcing a proper rotation raises held-out error
-from 0.307 to 0.357) and sits in the weakest shared direction (relative singular value 0.047). At larger k the weak
+from 0.307 to 0.357). It sits in the pair's weakest shared direction (relative singular value 0.047), but that part is
+automatic: forcing a map to the other handedness always costs exactly its smallest shared singular value, so any flip
+lands there. Section 5 asks the question that is not automatic. At larger k the weak
 directions get noisy and more triangles flip (8, 16, 26 and 19 of 35 at k = 16, 32, 64, 128), so only the k = 8
 result is clean (`parity.py`, `parity_results.txt`).
 
@@ -106,6 +108,54 @@ and repairs the early layers, where the first token had wrecked agreement (layer
 do not change (layer 21: 0.631 → 0.619). Without the first token the dip is about half as deep, 0.614 at layer 11
 down to 0.557 at layer 18, so it is partly the first-token artifact and partly real dependence on depth. The other
 nine models still include their first token here.
+
+## 5. A small spin glass
+
+The mirror flips map exactly onto a Z₂ spin glass. Each model's basis has a handedness nobody chose (a ±1 gauge); each
+pair's best map has a sign det R<sub>AB</sub> = ±1 (a bond); a loop whose signs multiply to −1 is a frustrated plaquette; and
+the fewest bonds that must break for any choice of handedness per model is the ground-state energy. The strength of a
+bond is exact too: forcing the other handedness costs the pair's smallest shared singular value s<sub>k</sub>. This is the
+setting of Z₂ and O(d) synchronization, where the same quantity is called frustration (Bandeira, Singer & Spielman 2013,
+the connection Laplacian of section 1). Two tests (`spin.py`, `spin_results.txt`), 100 bootstrap resamples of the
+2,000 fitting chunks with each model's basis held fixed:
+
+| k | frustrated triangles | ground state: bonds broken (of 45) | bonds whose sign holds in ≥95% of resamples | frustrated triangles made only of such bonds | broken bonds lighter than shuffled strengths? (p) |
+|---|---|---|---|---|---|
+| 4 | 0 of 120 | 0 | 44 | 0 of 112 | – |
+| 6 | 18 | 3 | 44 | 17 of 112 | 0.09 |
+| 8 | 30 | 5 | 42 | 18 of 96 | 0.09 |
+| 12 | 40 | 8 | 40 | 18 of 84 | 0.003 |
+| 16 | 42 | 8 | 36 | 15 of 67 | < 0.003 |
+| 24 | 52 | 10 | 35 | 19 of 57 | 0.07 |
+| 32 | 60 | 12 | 25 | 12 of 29 | 0.84 |
+| 64 | 64 | 11 | 10 | 1 of 2 | 0.12 |
+
+**The frustration is quenched, not noise.** At k = 6 to 16, 36 to 44 of the 45 bonds keep their sign in at least 95
+of 100 resamples, and loops built only from those bonds are still frustrated. On the 7 original models at k = 6 and 8, all
+21 bonds are stable and 8 and 5 triangles stay frustrated. Frustration that survives with the noise removed is the
+defining condition of a spin glass, and this test could have come out the other way. At k = 4 there is none at all:
+one consistent handedness fits every model.
+
+**Dimension acts like temperature.** Adding weaker shared directions lowers bond strengths toward the noise. The
+rank correlation between a bond's strength and how often it flips under resampling goes from −0.26 at k = 4 to −0.95
+at k = 64, and frustration rises with it, from 0 to 64 of 120 triangles (random signs would give about half). By
+k = 64, 63 of the 64 frustrated triangles contain a bond that flips under resampling: the high-k frustration is noise.
+
+**Weak bonds break first, sometimes.** Against a null that shuffles strengths across bonds (300 shuffles), the bonds
+broken in the strength-weighted ground state are lighter than chance at k = 12 and 16 in both model sets (p ≤ 0.02).
+At k = 6 the 7-model set agrees (p = 0.003) and the 10-model set is borderline (0.09); at k = 8, p = 0.30 and 0.09;
+at k ≥ 24, nothing. It is not a rule: broken bonds sit anywhere up to the 84th strength
+percentile, and the single broken bond of section 1 (SmolLM2-360M ~ gpt2-medium, 7 models, k = 8) is at the 24th
+percentile and never flips under resampling. It is a firm disagreement, not a weak link giving way.
+
+**Where the reversal lives** (`spin2.py`, `spin2_results.txt`). Around a frustrated loop one direction comes back
+reversed. 91–95% of it lies in the weaker half of the model's principal directions. That is not specific to
+frustration: in loops that close with the right handedness, the direction that comes back most wrong sits there too
+(87–92%). Models disagree mostly in their weak directions, and the mirror flips are one form of that.
+
+Read together: model alignment has three regimes as k grows. Ordered at k ≤ 4, a genuine but sparse spin glass at k ≈ 6
+to 16 (a few firm, frustrated disagreements), and noise-dominated by k ≈ 64. The spins here are the models' handedness,
+not features such as parity; whether ±1 features line up across models is a separate test.
 
 ## Caveats
 
