@@ -1,0 +1,939 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one fullscreen field you sit inside; a caption top-left and one control row at the bottom, both removable. */
+:root{
+  --void:#04050b;
+  --ink:#ecebf5;
+  --ink2:#b9b7cc;
+  --mute:#7d7b94;
+  --glass:rgba(8,9,18,.72);
+  --edge:rgba(214,206,255,.16);
+  --lit:#d9c9ff;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:hidden}
+body{font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+.chrome{transition:opacity .5s ease}
+.chrome.off{opacity:0;pointer-events:none}
+.chrome.dim{opacity:.1}
+.chrome.dim:hover,.chrome.dim:focus-within{opacity:1}
+.cap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));
+  max-width:min(36ch,calc(100vw - 32px));padding:14px 16px 13px;border-radius:14px;background:var(--glass);
+  border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;gap:6px}
+.cap h1{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:.01em}
+.cap h1 i{color:var(--lit)}
+.cap .eq{font-family:var(--mono);font-size:12px;color:var(--lit);letter-spacing:.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cap p{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(env(safe-area-inset-bottom,0px) + 16px);pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:6px;border-radius:24px;
+  background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto;max-width:100%}
+.seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.05)}
+button{font:500 13px/1 var(--sans);color:var(--ink2);background:transparent;border:0;border-radius:999px;padding:9px 13px;cursor:pointer;white-space:nowrap}
+button:hover{color:var(--ink)}
+button[aria-pressed="true"]{background:rgba(217,201,255,.16);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+.hint{text-shadow:0 0 6px #000,0 0 12px #000;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 18px);
+  font:400 11px/1.4 var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.felt{display:flex;align-items:center;gap:8px;font:400 12px/1.4 var(--mono);color:var(--ink2);padding-top:4px;border-top:1px solid var(--edge)}
+.felt .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lit);box-shadow:0 0 10px var(--lit);transition:background .6s,box-shadow .6s}
+[hidden]{display:none!important}
+.steps{display:flex;flex-wrap:wrap;gap:4px;font:500 11px/1 var(--mono);color:var(--mute)}
+.steps span{padding:4px 7px;border-radius:999px;border:1px solid var(--edge);transition:background .4s,color .4s}
+.steps span.on{color:var(--void);background:var(--lit);border-color:var(--lit)}
+#mini{position:fixed;top:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);width:180px;height:220px;
+  border-radius:14px;background:rgba(8,8,18,.86);border:1px solid var(--edge);pointer-events:none;cursor:default}
+@media (max-width:640px){#mini{width:116px;height:150px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink2);font-size:15px}
+@media (max-width:640px){
+  .cap{padding:11px 13px}
+  .cap h1{font-size:24px}
+  .cap p{font-size:12px}
+  .hint{display:none}
+  button{padding:9px 11px;font-size:12px}
+}
+h1 i,.cap h1 i,.card h1 i{font-style:normal}
+h1{letter-spacing:-.01em}
+</style>
+
+<canvas id="c" aria-label="A fullscreen field of moving geometry centred on you"></canvas>
+<canvas id="mini" class="chrome" aria-label="Map of the surface showing where you are" hidden></canvas>
+<div id="nogl" class="nogl" hidden>This page needs WebGL2, which this browser did not provide.</div>
+
+<section class="chrome cap" id="cap" aria-live="polite">
+  <h1 id="ttl">The <i>hypercube</i></h1>
+  <div class="eq" id="eq">cortex: cos 6u</div>
+  <div class="steps" id="steps" hidden><span>golden loop</span><span>dive</span><span>around the throat</span><span hidden>hop</span><span>rise</span></div>
+  <p id="txt"></p>
+  <div class="felt" id="felt"><span class="dot" id="fdot"></span><span id="ftxt"></span></div>
+</section>
+<div class="chrome hint" id="hint"></div>
+
+<div class="chrome bar" id="bar">
+  <div class="row">
+    <div class="seg" role="group" aria-label="Space">
+      <button id="mComb" aria-pressed="false">Honeycomb</button>
+      <button id="mHyp" aria-pressed="true">Hypercube</button>
+      <button id="mSee" aria-pressed="false">Form constants</button>
+      <button id="mKal" aria-pressed="false">The kaleidoscope</button>
+    </div>
+    <div class="seg" role="group" aria-label="Dimensions" id="dims">
+      <button id="d4" aria-pressed="false">4D</button>
+      <button id="d5" aria-pressed="true">5D</button>
+    </div>
+    <button id="bShape">Cubes</button>
+    <button id="bComb" hidden>{4,3,5}</button>
+    <button id="bDive" hidden>Dive ↑</button>
+    <button id="bRest" aria-pressed="false">Rest</button>
+    <button id="bCol" aria-pressed="false">Colour</button>
+    <button id="bSnd" aria-pressed="false">Sound</button>
+    <button id="bStill" aria-pressed="false">Still</button>
+    <button id="bFull">Fullscreen</button>
+    <button id="bHide">Hide</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('c');
+var gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false});
+if(!gl){document.getElementById('nogl').hidden=false;return;}
+
+var VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+var FS=`#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes;
+uniform float uT;      // scaled time
+uniform int uMode;     // 0 form constants, 1 kaleidoscope
+uniform int uA,uB;     // planforms
+uniform float uF;      // crossfade
+uniform vec2 uC;       // pattern centre offset
+uniform vec2 uPan;     // disk pan
+uniform float uZoom;
+uniform float uS;      // flight parameter (unused; the camera is uMob)
+uniform vec3 uTun;     // cusp tunnel: x on, y depth, z turns around the throat
+uniform vec4 uMob;     // camera: the Mobius map (a b; c d) placing your view in the space of tori
+uniform float uSpin;
+uniform float uFade;
+uniform vec2 uEye;     // where you are looking (pointer), screen units
+uniform float uSeen;   // how strongly the field is looking back
+uniform float uCalm;   // 1 = settled, 0 = unresolved
+// hypercube: the 3D slice you live in, inside a lattice of 4- or 5-cubes
+uniform vec4 uM0,uM1,uM2;   // slice axes, first four coordinates
+uniform vec3 uM5;           // slice axes, fifth coordinate
+uniform vec4 uQ;            // where you are, first four coordinates
+uniform float uQ5;          // fifth coordinate (time drifts along it)
+uniform float uN5;          // 1 in 5D, 0 in 4D
+uniform mat3 uCam;
+uniform float uFov;
+uniform float uIso;
+uniform float uCol;   // 0 colourless, 1 colour shows lean
+uniform float uThru;  // a wall is passing through you
+uniform int uSA,uSB; uniform float uSF;  // shape crossfade
+uniform float uBeat;  // the rhythm, in beats
+// honeycomb: hyperbolic 3-space, hyperboloid model, folded by the four mirrors of a Coxeter simplex [p,q,r]
+uniform vec4 uN0,uN1,uN2,uN3;   // mirror normals (spacelike, unit)
+uniform vec4 uP0;               // a corner of the honeycomb
+uniform float uCe;              // cos(pi/r), the angle between the two mirrors that hold an edge
+uniform mat4 uCamM;             // camera frame (a Lorentz matrix)
+
+const float PI=3.14159265359, TAU=6.28318530718;
+
+vec3 pal(float x){return 0.52+0.46*cos(TAU*(x+vec3(0.0,0.13,0.31)));}
+
+// ---------- Form constants: planforms in cortex coordinates (u = log r, v = angle) ----------
+float pf(int i, vec2 c){
+  float u=c.x, v=c.y;
+  if(i==0) return cos(6.0*u);                                   // tunnel
+  if(i==1) return cos(4.0*u+5.0*v);                             // spiral
+  if(i==2) return cos(9.0*v);                                   // funnel
+  if(i==3){float a=2.0*6.0/sqrt(3.0);                           // honeycomb
+    return (cos(a*u)+cos(-0.5*a*u+6.0*v)+cos(-0.5*a*u-6.0*v))/3.0;}
+  if(i==4) return 0.5*(cos(6.0*u)+cos(6.0*v));                  // lattice
+  return 0.5*(cos(5.0*u+7.0*v)+cos(5.0*u-4.0*v));               // cobweb
+}
+
+vec3 seeing(vec2 p){
+  vec2 pe=p-uEye; float near=exp(-dot(pe,pe)*3.0)*uSeen;
+  p-=uC; p-=pe*near*0.10;
+  float r=max(length(p),1e-5), th=atan(p.y,p.x);
+  float u=log(r)-0.32*uT;
+  float v=th+0.035*uT;
+  // slow undulation, integer angular number so the angle still wraps
+  u+=0.10*sin(2.0*v+0.21*uT)+0.06*sin(3.0*v-0.17*uT);
+  vec2 c=vec2(u,v);
+  float f=mix(pf(uA,c),pf(uB,c),smoothstep(0.,1.,uF));
+  f*=0.78+0.22*sin(0.8*u-0.11*uT);
+  float aa=fwidth(f);
+  float res=clamp(1.0-aa*1.35,0.,1.);          // fades where the pattern is finer than a pixel
+  float line=1.0-smoothstep(0.0,1.4*aa+0.03,abs(f));
+  float body=smoothstep(0.25,1.0,f);
+  float hue=0.70+0.10*sin(0.55*log(r)-0.05*uT)+0.04*sin(v*1.0);
+  vec3 col=vec3(0.012,0.014,0.03);
+  col+=res*(line*pal(hue)*0.95+body*pal(hue+0.18)*0.42);
+  col+=(1.0-res)*pal(hue+0.08)*0.18;           // unresolved fine structure reads as a soft glow
+  float fov=exp(-r*r*55.0);
+  col+=fov*vec3(1.0,0.93,0.86)*0.9;            // the point you look from
+  col*=1.0+near*0.9;
+  col*=1.0-0.35*smoothstep(0.9,2.2,r);
+  col=mix(col*vec3(0.86,0.94,1.12),col*vec3(1.08,1.0,0.9),uCalm);
+  return col;
+}
+
+// ---------- The kaleidoscope: inside the space of tori ----------
+vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cd(vec2 a,vec2 b){float d=dot(b,b);return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}
+vec2 cpow24(vec2 z){vec2 z2=cm(z,z),z4=cm(z2,z2),z8=cm(z4,z4),z16=cm(z8,z8);return cm(z8,z16);}
+
+vec2 jinv(vec2 t){
+  float e=exp(-TAU*t.y);
+  vec2 q=e*vec2(cos(TAU*t.x),sin(TAU*t.x));
+  vec2 qn=q, E=vec2(1,0), D=vec2(1,0);
+  float s3[6]=float[6](1.,9.,28.,73.,126.,252.);
+  for(int n=0;n<6;n++){E+=240.0*s3[n]*qn; D=cm(D,cpow24(vec2(1,0)-qn)); qn=cm(qn,q);}
+  vec2 E3=cm(cm(E,E),E);
+  return cd(E3,cm(q,D));
+}
+
+vec3 kaleido(vec2 p){
+  vec2 pe=p-uEye; float near=exp(-dot(pe,pe)*9.0)*uSeen;
+  // p is normalised by the half-diagonal; the horizon circle sits just past the corners
+  vec2 w=p*0.965/uZoom;
+  float rw=length(w);
+  if(rw>=1.0){
+    return vec3(0.01,0.011,0.022)+vec3(0.9,0.75,0.6)*0.25*exp(-(rw-1.0)*40.0);
+  }
+  // view rotation: flight direction points up the screen
+  float a=uSpin-PI*0.5; w=vec2(cos(a)*w.x-sin(a)*w.y, sin(a)*w.x+cos(a)*w.y);
+  // steer: a disk automorphism z -> (z+a)/(1+conj(a) z)
+  w=cd(w+uPan, vec2(1,0)+cm(vec2(uPan.x,-uPan.y),w));
+  float rr=dot(w,w);
+  float hp; vec2 t;
+  if(uTun.x>0.5){
+    // cusp tunnel: the screen disk is q = e^(2 pi i tau) zoomed by e^(-2 pi depth); the centre is the cusp q = 0, the rim is height = depth
+    float lr=log(max(sqrt(rr),1e-30));
+    // drawn as q^(1/6): six laps of the throat around the screen, still angle-true
+    t=vec2(6.0*atan(w.y,w.x)/TAU+uTun.z, uTun.y-6.0*lr/TAU);
+    hp=(length(dFdx(w))+length(dFdy(w)))*0.5*6.0/(TAU*max(sqrt(rr),1e-6)*t.y);
+  } else {
+  hp=(length(dFdx(w))+length(dFdy(w)))*0.5*2.0/max(1.0-rr,1e-6); // pixel size in hyperbolic units
+  // Cayley: disk -> upper half plane, centre -> i
+  t=cd(vec2(-w.y, 1.0+w.x), vec2(1.0-w.x,-w.y));
+  // the camera: a Mobius map (a b; c d) flying the golden loop
+  t=cd(uMob.x*t+vec2(uMob.y,0.0), uMob.z*t+vec2(uMob.w,0.0));
+  }
+  // reduce by the mirrors Re t = 0, Re t = 1/2, |t| = 1
+  float par=0.0;
+  for(int i=0;i<90;i++){
+    float n=floor(t.x+0.5); t.x-=n;
+    if(t.x<0.0){t.x=-t.x;par=1.0-par;}
+    float m=dot(t,t);
+    if(m<1.0){t/=m;par=1.0-par;} else break;
+  }
+  // deep in a cusp j ~ 1/q, so use that instead of dividing by an underflowed q
+  float lj, aj;
+  if(t.y<3.5){vec2 j=jinv(t); lj=log(length(j)+1.0); aj=atan(j.y,j.x);}
+  else {lj=TAU*t.y; aj=-TAU*t.x;}
+  if(!(t.y<1e6)) return vec3(0.5,0.42,0.36);
+  vec3 base=mix(vec3(0.045,0.05,0.11),vec3(0.20,0.18,0.34),par);
+  base*=0.8+0.35*pal(0.72+0.035*lj+0.05*sin(abs(aj))).x;
+  base+=0.10*pal(0.62+0.02*lj)*par;
+  // mirror lines, measured as hyperbolic distance
+  float d0=asinh(t.x/t.y);                                  // Re t = 0: rectangular tori
+  float d1=asinh((0.5-t.x)/t.y);                            // Re t = 1/2: rhombic
+  float d2=asinh((dot(t,t)-1.0)/(2.0*t.y));                 // |t| = 1: rhombic
+  float wl=1.3*hp+(uTun.x>0.5?0.002:0.012);
+  float L0=1.0-smoothstep(0.0,wl,d0);
+  float L1=1.0-smoothstep(0.0,wl,min(d1,d2));
+  vec3 col=base;
+  col+=L0*vec3(0.55,0.86,0.95)*(0.85+near*1.2);
+  col+=L1*vec3(0.95,0.72,0.86)*(0.75+near*1.2);
+  col+=near*0.08*vec3(0.9,0.85,1.0);
+  // in the tunnel: horocycles, rings of constant height (the torus's stretch) every quarter unit; they stream outward as you dive
+  if(uTun.x>0.5){float f=fract(t.y*4.0);float dd=min(f,1.0-f)*0.25/t.y;float ring=1.0-smoothstep(0.0,1.4*hp+0.004,dd);
+    col+=ring*vec3(1.0,0.82,0.55)*0.55*(1.0-smoothstep(0.2,0.6,hp));
+    col+=vec3(1.0,0.9,0.75)*0.5*exp(-rr*900.0);}
+  // the two still points of every tile: i (square torus) and rho (hexagonal torus)
+  vec2 di=t-vec2(0.0,1.0), dr=t-vec2(0.5,0.8660254);
+  float gi=exp(-dot(di,di)/(t.y*t.y)/max(0.0016,hp*hp*2.0));
+  float gr=exp(-dot(dr,dr)/(t.y*t.y)/max(0.0016,hp*hp*2.0));
+  col+=gi*vec3(0.75,0.95,1.0)*0.9+gr*vec3(1.0,0.85,0.6)*0.9;
+  // tiles finer than a pixel blend into the horizon of cusps
+  float h=smoothstep(0.06,0.45,hp);
+  vec3 hor=mix(vec3(0.13,0.12,0.22),vec3(0.95,0.78,0.62),smoothstep(0.93,1.0,sqrt(rr)));
+  col=mix(col,hor*0.55,h);
+  col=mix(col*vec3(0.84,0.92,1.14),col*vec3(1.1,1.0,0.88),uCalm);
+  return col;
+}
+
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+
+// shapes, each centred on every lattice corner (dq = offset from the nearest corner, in 4 or 5 dimensions)
+float shapeF(int k, vec4 q, float q5, vec4 dq, float d5, out float edge){
+  edge=0.0;
+  if(k==0){ // chambers: the walls between cells, faceted (a triangle wave instead of a cosine)
+    vec4 cq;
+    cq=mix(cos(TAU*q),1.0-4.0*abs(fract(q+0.5)-0.5),0.8);
+    float c5=mix(cos(TAU*q5),1.0-4.0*abs(fract(q5+0.5)-0.5),0.8)*uN5;
+    return ((cq.x+cq.y+cq.z+cq.w+c5)*(5.0/(4.0+uN5))-uIso)*0.11;
+  }
+  if(k==1){ // spheres: a ball in 4D or 5D; each slice of it is a sphere that swells and shrinks
+    return sqrt(dot(dq,dq)+uN5*d5*d5)-0.43;
+  }
+  if(k==2){ // tori: a ring in one plane, its tube spun through every other direction
+    return length(vec2(length(dq.xy)-0.29,length(vec3(dq.z,0.4*dq.w,0.4*d5*uN5))))-0.11;
+  }
+  if(k==3){ // cubes: a tesseract or penteract; its slices are cubes when the slice lines up, other polyhedra when it doesn't
+    vec4 ad=abs(dq); float a5=abs(d5)*uN5;
+    float m1=max(max(ad.x,ad.y),max(max(ad.z,ad.w),a5));
+    float s=ad.x+ad.y+ad.z+ad.w+a5;
+    float m2=max(max(min(ad.x,ad.y),min(ad.z,ad.w)),min(max(ad.x,ad.y),max(ad.z,max(ad.w,a5))));
+    edge=1.0-smoothstep(0.0,0.04,m1-m2);
+    return m1-0.30;
+  }
+  // shells: a logarithmic spiral sheet, the conch's curve, turning as you move through the hidden directions
+  float r=max(length(dq.xy),1e-3), th=atan(dq.y,dq.x);
+  float ph=log(r)*5.0-th+TAU*(dq.w+uN5*d5)*1.5;
+  ph=ph-TAU*floor(ph/TAU+0.5);
+  float sheet=r*abs(ph)/5.0-0.016;
+  return max(sheet,max(r-0.46,abs(dq.z)-0.30+0.25*r));
+}
+
+float fieldF(vec3 p,out float edge){
+  vec4 q=uQ+uM0*p.x+uM1*p.y+uM2*p.z;
+  float q5=uQ5+dot(uM5,p);
+  vec4 dq=q-floor(q+0.5); float d5=q5-floor(q5+0.5);
+  float e1,e2;
+  float f=mix(shapeF(uSA,q,q5,dq,d5,e1),shapeF(uSB,q,q5,dq,d5,e2),uSF);
+  edge=mix(e1,e2,uSF);
+  // you are the undulation: each beat starts at you and travels outward through everything
+  float r=length(p);
+  f+=0.045*sin(TAU*(uBeat-r*0.45))*exp(-r*0.12);
+  return f;
+}
+
+// gradient in all 4 or 5 dimensions, to tell how much a wall bends out of your three
+vec4 g4; float g5v;
+float lean5(vec3 p){
+  vec4 q=uQ+uM0*p.x+uM1*p.y+uM2*p.z; float q5=uQ5+dot(uM5,p);
+  float e, h=0.004;
+  vec4 dq=q-floor(q+0.5); float d5=q5-floor(q5+0.5);
+  float f0=mix(shapeF(uSA,q,q5,dq,d5,e),shapeF(uSB,q,q5,dq,d5,e),uSF);
+  for(int i=0;i<4;i++){vec4 qq=q; qq[i]+=h; vec4 dd=qq-floor(qq+0.5);
+    g4[i]=(mix(shapeF(uSA,qq,q5,dd,d5,e),shapeF(uSB,qq,q5,dd,d5,e),uSF)-f0)/h;}
+  float qq5=q5+h, dd5=qq5-floor(qq5+0.5);
+  g5v=uN5*(mix(shapeF(uSA,q,qq5,dq,dd5,e),shapeF(uSB,q,qq5,dq,dd5,e),uSF)-f0)/h;
+  vec3 gs=vec3(dot(g4,uM0)+g5v*uM5.x,dot(g4,uM1)+g5v*uM5.y,dot(g4,uM2)+g5v*uM5.z);
+  return 1.0-clamp(dot(gs,gs)/(dot(g4,g4)+g5v*g5v+1e-6),0.0,1.0);
+}
+
+vec3 hyper(vec2 fc){
+  vec2 uv=fc/(0.5*min(uRes.x,uRes.y));
+  vec3 rd=normalize(uCam*vec3(uv,uFov));
+  vec3 acc=vec3(0.0); float tr=1.0;
+  float t=0.02+0.02*hash(gl_FragCoord.xy+fract(uT*7.0));
+  float edge;
+  float prev=fieldF(rd*t,edge);
+  float beat=0.5+0.5*sin(TAU*uBeat);
+  for(int i=0;i<96;i++){
+    float dt=0.022+0.026*t;
+    float tn=t+dt;
+    float F=fieldF(rd*tn,edge);
+    if(sign(F)!=sign(prev)){
+      float lo=t,hi=tn,flo=prev;
+      for(int k=0;k<4;k++){float m=0.5*(lo+hi);float fm=fieldF(rd*m,edge);if(sign(fm)==sign(flo)){lo=m;flo=fm;}else hi=m;}
+      float th=0.5*(lo+hi);
+      vec3 hp=rd*th; float e0;
+      float f0=fieldF(hp,edge), hh=0.003;
+      vec3 n=normalize(vec3(fieldF(hp+vec3(hh,0,0),e0)-f0,fieldF(hp+vec3(0,hh,0),e0)-f0,fieldF(hp+vec3(0,0,hh),e0)-f0)+1e-7);
+      float c=abs(dot(n,rd));
+      float lean=uCol>0.01?lean5(hp):0.0;
+      vec3 wall=mix(vec3(0.42,0.36,1.0),vec3(1.0,0.66,0.30),smoothstep(0.2,0.8,lean));
+      // colourless: only a razor-thin edge of light where the surface turns away from you, and along creases
+      float rim=mix(pow(1.0-c,9.0)*1.6+edge*0.9,0.10+1.25*pow(1.0-c,2.5)+edge*0.5,uCol);
+      wall=mix(vec3(0.80,0.82,0.88),wall,uCol);
+      float fog=exp(-th*mix(0.2,0.15,uCol));
+      acc+=tr*fog*wall*rim*(0.85+0.3*beat);
+      tr*=mix(0.80,0.62,uCol);
+      if(tr<0.04) break;
+    }
+    prev=F; t=tn;
+    if(t>14.0) break;
+  }
+  acc+=tr*mix(vec3(0.0),vec3(0.010,0.010,0.026),uCol);
+  acc+=uThru*vec3(0.05,0.05,0.06)*(1.0-0.6*length(uv));   // a wall is inside you
+  acc=1.0-exp(-acc*1.15);
+  acc=mix(acc*vec3(0.88,0.95,1.1),acc*vec3(1.06,1.0,0.92),uCalm);
+  return acc;
+}
+
+float md(vec4 a,vec4 b){return dot(a.xyz,b.xyz)-a.w*b.w;}
+void refl(inout vec4 x,inout vec4 v,vec4 n){float a=md(x,n);if(a<0.0){x-=2.0*a*n;v-=2.0*md(v,n)*n;}}
+
+vec3 honey(vec2 fc){
+  vec2 uv=fc/(0.5*min(uRes.x,uRes.y));
+  vec4 x=uCamM[3];
+  vec4 v=uCamM*vec4(normalize(vec3(uv,uFov)),0.0);
+  float pix=2.0/(uFov*min(uRes.x,uRes.y));
+  float t=0.0; vec3 acc=vec3(0.0);
+  for(int i=0;i<120;i++){
+    for(int k=0;k<5;k++){refl(x,v,uN0);refl(x,v,uN1);refl(x,v,uN2);refl(x,v,uN3);}
+    float a=md(x,uN2), b=md(x,uN3);
+    float de=asinh(sqrt(max((a*a+b*b+2.0*a*b*uCe)/(1.0-uCe*uCe),0.0)));   // distance to the nearest edge
+    float dv=acosh(max(-md(x,uP0),1.0));                                   // distance to the nearest corner
+    float w=max(pix*sinh(max(t,0.02))*1.3,0.0015);                         // keeps every line razor-thin on screen
+    float fog=exp(-t*0.6);
+    float pulse=0.8+0.35*sin(TAU*(uBeat-t*0.45));                          // each beat leaves you and travels outward
+    float s=clamp(de*0.8,0.35*w+0.001,0.3);
+    float ue=de/w, uvv=dv/(2.2*w);
+    acc+=fog*pulse*s/w*(exp(-ue*ue)*vec3(0.80,0.82,0.88)*0.75
+                       +exp(-uvv*uvv)*vec3(1.0,0.95,0.85)*0.6);
+    vec4 xn=cosh(s)*x+sinh(s)*v; v=sinh(s)*x+cosh(s)*v; x=xn;
+    x/=sqrt(max(-md(x,x),1e-6)); v+=md(v,x)*x; v/=sqrt(max(md(v,v),1e-6));
+    t+=s;
+    if(t>6.5||fog<0.02) break;
+  }
+  acc=1.0-exp(-acc*1.1);
+  acc=mix(acc*vec3(0.9,0.96,1.08),acc*vec3(1.05,1.0,0.94),uCalm);
+  return acc;
+}
+
+void main(){
+  vec2 fc=gl_FragCoord.xy-0.5*uRes;
+  vec3 col;
+  if(uMode==0) col=seeing(fc/(0.5*min(uRes.x,uRes.y)));
+  else if(uMode==2) col=hyper(fc);
+  else if(uMode==3) col=honey(fc);
+  else col=kaleido(fc/(0.5*length(uRes)));
+  col=pow(col*uFade,vec3(0.92));
+  o=vec4(col,1.0);
+}`;
+
+function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(x));}return x;}
+var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(pr));document.getElementById('nogl').hidden=false;return;}
+gl.useProgram(pr);
+var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+var U={};['uRes','uT','uMode','uA','uB','uF','uC','uPan','uZoom','uS','uMob','uTun','uSpin','uFade','uEye','uSeen','uCalm','uM0','uM1','uM2','uM5','uQ','uQ5','uN5','uCam','uFov','uIso','uCol','uThru','uSA','uSB','uSF','uBeat','uN0','uN1','uN2','uN3','uP0','uCe','uCamM'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+
+// ---------- content ----------
+var FORMS=[
+  {n:'tunnel',calm:0.9,felt:'mirror-symmetric · settled',  eq:'cortex: cos 6u',                         t:'Straight stripes across your visual cortex. The eye wires the cortex to the world through a logarithm, so those stripes come back to you as rings, and their drift becomes falling down a tunnel.'},
+  {n:'spiral',calm:0.2,felt:'it twists one way only · correct, not at rest',  eq:'cortex: cos(4u + 5v)',                    t:'The same stripes, tilted. A tilt in the cortex is a spiral in what you see. The 5 has to be a whole number, because going once around you must bring the wave back to where it started.'},
+  {n:'funnel',calm:0.85,felt:'mirror-symmetric · settled',  eq:'cortex: cos 9v',                          t:'Stripes the other way round. Lines along the cortex become rays out of the centre, a funnel of light pointing back at you.'},
+  {n:'honeycomb',calm:1.0,felt:'sixfold symmetric · the most at rest',eq:'cortex: Σ cos(k·w), three k at 120°',    t:'Three waves at equal angles make a hexagon in the cortex. Through the eye’s wiring the hexagons bend into a honeycomb that grows as it leaves the centre.'},
+  {n:'lattice',calm:0.95,felt:'fourfold symmetric · settled', eq:'cortex: cos 6u + cos 6v',                 t:'Two waves at right angles make squares. Around you they become a checkerboard whose cells stay the same shape at every distance, only larger.'},
+  {n:'cobweb',calm:0.12,felt:'two twists that disagree · correct, not at rest',  eq:'cortex: cos(5u + 7v) + cos(5u − 4v)',      t:'Two crossing spirals. Where they meet they knot into a web. Klüver collected these four families (tunnels, spirals, lattices, cobwebs) from people’s reports in the 1920s.'}
+];
+var ftxt=document.getElementById('ftxt'),fdot=document.getElementById('fdot');
+var KAL={eq:'flying the golden loop · trace 3 · length 1.925',
+  t:'Every triangle is one torus shape. You fly the surface’s shortest loop. Dive puts a cusp at the centre and flies into it: the rim is the real line, where every other cusp sits; inside, the torus stretches into a thin ring.'};
+
+var HYP={
+  t5:'Darkness, and a lattice in five dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
+  t4:'Darkness, and a lattice in four dimensions around you. You only meet a 3D slice of it; it turns and drifts, and shapes pass straight through you. Each pulse starts at you and travels outward.',
+  col:' Colour on: violet surfaces lie in your three dimensions, gold ones bend out of them.'};
+var HINT=['drag to steer · tap for the next form<br>it brightens where you look · H hides','drag to steer · scroll to zoom<br>it brightens where you look · H hides',
+  'drag to look around · tap for the next shape<br>Rest lines the slice up with the cube · H hides',
+  'drag to steer · tap for the next honeycomb<br>you fly forever; every corner is the same · H hides'];
+var SHAPE_TXT={
+  Cubes:'Cubes: a tesseract or penteract on every lattice point. This hypercubic lattice is the one lattice gauge theory puts spacetime on to compute the strong force. Cut straight, a tesseract shows a cube; cut across its long diagonal it shows an octahedron at the middle, and every tilt between gives another exact polyhedron.',
+  Chambers:'Chambers: the walls are where the lattice\u2019s lowest standing wave, \u03a3 cos 2\u03c0x\u1d62, is zero, sharpened by its odd overtones. They are Chladni figures in four or five dimensions: vibration and shape are the same object here.',
+  Tori:'Tori: a ring with its tube spun through the hidden directions. In physics every stable, regular motion lives on a torus (KAM theory): planetary orbits and the field lines in a fusion reactor both wind around nested tori.',
+  Spheres:'Spheres: a ball in four or five dimensions. Crossing your 3D slice it appears as a point, swells to a sphere, shrinks and vanishes: how anything higher-dimensional would pass through our space.',
+  Shells:'Shells: the logarithmic spiral r = e^{\u03b8/5}, the conch\u2019s growth curve, which keeps its shape as it grows. It is also a straight line in the log-polar map your eye uses, the same map behind the form constants.'};
+var COMBS=[
+  {s:[4,3,5],cell:'cubes',per:20,ang:'72°',flat:'90°',
+   t:'Hyperbolic space, filled with cubes. In flat space only four cubes fit around an edge, because their corners are right angles. Here space curves away, the cube’s angles shrink to 72°, and five fit. Twenty cubes meet at every corner, and every corner is identical.'},
+  {s:[5,3,4],cell:'dodecahedra',per:8,ang:'90°',flat:'116.6°',
+   t:'Dodecahedra, which cannot fill flat space at all. Here their angles shrink from 116.6° to exactly 90°, so four fit around each edge and eight meet at every corner, like cubes do in flat space.'},
+  {s:[3,5,3],cell:'icosahedra',per:12,ang:'120°',flat:'138.2°',
+   t:'Icosahedra. Their angles shrink from 138.2° to 120°, so three fit around each edge and twelve meet at every corner.'},
+  {s:[5,3,5],cell:'dodecahedra',per:20,ang:'72°',flat:'116.6°',
+   t:'Dodecahedra again, squeezed further: their angles shrink to 72°, five fit around each edge, and twenty meet at every corner.'},
+  {s:[3,3,6],cell:'tetrahedra',per:'∞',ang:'60°',flat:'70.5°',ideal:true,
+   t:'One level up from the kaleidoscope. Tetrahedra, six around each edge, and every corner pushed out to infinity: each corner is a cusp. This is the 3D kaleidoscope of the Eisenstein integers ℤ[ω], the ring of the hexagonal point ρ where Bitcoin’s curve lives (Schulte and Weiss; Johnson and Weiss, Quadratic integers and Coxeter groups).'},
+  {s:[3,4,4],cell:'octahedra',per:'∞',ang:'90°',flat:'109.5°',ideal:true,
+   t:'The other level-up. Octahedra, four around each edge, every corner at infinity. Its rotations are the symmetry family of the Gaussian integers ℤ[i], the ring of the square point i (Johnson and Weiss treat this Picard group in the same framework; the exact pairing is from memory, unconfirmed here).'}];
+var COMB_TAIL=' These are the only four ways to fill hyperbolic space with one bounded regular solid. The census you sent counts mixed versions: 10,242 tilings that use three solids at once.';
+var COMB_TAIL_IDEAL=' The flat kaleidoscope itself is the tiling {3,∞}: triangles, infinitely many at each cusp (Klein). These two honeycombs are its next rung.';
+var comb=0, CB=null, CAM=null;
+function mdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]-a[3]*b[3];}
+function jacobi(A){var n=4,a=A.map(function(r){return r.slice();}),V=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  for(var sw=0;sw<80;sw++){var off=0,p,q,k;for(p=0;p<n;p++)for(q=p+1;q<n;q++)off+=a[p][q]*a[p][q];if(off<1e-24)break;
+    for(p=0;p<n;p++)for(q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-18)continue;var th=(a[q][q]-a[p][p])/(2*a[p][q]);
+      var tt=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(tt*tt+1),s=tt*c;
+      for(k=0;k<n;k++){var x=a[k][p],y=a[k][q];a[k][p]=c*x-s*y;a[k][q]=s*x+c*y;}
+      for(k=0;k<n;k++){x=a[p][k];y=a[q][k];a[p][k]=c*x-s*y;a[q][k]=s*x+c*y;}
+      for(k=0;k<n;k++){x=V[k][p];y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y;}}}
+  return {d:[a[0][0],a[1][1],a[2][2],a[3][3]],V:V};}
+function solve4(A,b){var M=A.map(function(r,i){return r.concat([b[i]]);}),n=4;
+  for(var c=0;c<n;c++){var piv=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;var tmp=M[c];M[c]=M[piv];M[piv]=tmp;
+    for(r=0;r<n;r++){if(r===c)continue;var f=M[r][c]/M[c][c];for(var k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+  return M.map(function(r,i){return r[n]/r[i];});}
+function buildComb(sym){
+  var p=sym[0],q=sym[1],r=sym[2],PI=Math.PI;
+  var ang=[[0,PI/p,PI/2,PI/2],[PI/p,0,PI/q,PI/2],[PI/2,PI/q,0,PI/r],[PI/2,PI/2,PI/r,0]];
+  var G=ang.map(function(row,i){return row.map(function(x,j){return i===j?1:-Math.cos(x);});});
+  var E=jacobi(G), neg=0; for(var k=1;k<4;k++)if(E.d[k]<E.d[neg])neg=k;
+  var pos=[0,1,2,3].filter(function(k){return k!==neg;});
+  var N=[0,1,2,3].map(function(i){return [E.V[i][pos[0]]*Math.sqrt(E.d[pos[0]]),E.V[i][pos[1]]*Math.sqrt(E.d[pos[1]]),E.V[i][pos[2]]*Math.sqrt(E.d[pos[2]]),E.V[i][neg]*Math.sqrt(-E.d[neg])];});
+  var A=N.map(function(n){return [n[0],n[1],n[2],-n[3]];});
+  var P=[0,1,2,3].map(function(k){var e=[0,0,0,0];e[k]=1;var x=solve4(A,e);var m=Math.sqrt(Math.max(-mdot(x,x),1e-12));if(x[3]<0)m=-m;return x.map(function(z){return z/m;});});
+  for(k=0;k<4;k++)if(mdot(P[k],N[k])<0)N[k]=N[k].map(function(z){return -z;});
+  return {N:N,P:P,ce:Math.cos(PI/r)};
+}
+function frameAt(P){
+  var e4=P.slice(), cols=[[1,0,0,0],[0,1,0,0],[0,0,1,0]], out=[];
+  cols.forEach(function(v){var c=mdot(v,e4);v=v.map(function(z,i){return z+c*e4[i];});
+    out.forEach(function(u){var d=mdot(v,u);v=v.map(function(z,i){return z-d*u[i];});});
+    var nn=Math.sqrt(mdot(v,v));out.push(v.map(function(z){return z/nn;}));});
+  out.push(e4);return out;}
+function reortho(F){F=F.map(function(c){return c.slice();});
+  var e4=F[3],m=Math.sqrt(Math.max(-mdot(e4,e4),1e-12));F[3]=e4.map(function(z){return z/m;});
+  for(var j=2;j>=0;j--){var v=F[j],c=mdot(v,F[3]);v=v.map(function(z,i){return z+c*F[3][i];});
+    for(var k=j+1;k<3;k++){var d=mdot(v,F[k]);v=v.map(function(z,i){return z-d*F[k][i];});}
+    var nn=Math.sqrt(Math.max(mdot(v,v),1e-12));F[j]=v.map(function(z){return z/nn;});}
+  return F;}
+function rotCols(F,i,j,a){var c=Math.cos(a),s=Math.sin(a),A=F[i],B=F[j];F[i]=A.map(function(z,k){return c*z-s*B[k];});F[j]=A.map(function(z,k){return s*z+c*B[k];});}
+function boostCols(F,s){var ch=Math.cosh(s),sh=Math.sinh(s),A=F[2],B=F[3];F[2]=A.map(function(z,k){return ch*z+sh*B[k];});F[3]=A.map(function(z,k){return sh*z+ch*B[k];});}
+function foldCam(){for(var it=0;it<64;it++){var moved=false;for(var i=0;i<4;i++){var n=CB.N[i],d=mdot(CAM[3],n);
+    if(d<0){CAM=CAM.map(function(c){var e=mdot(c,n);return c.map(function(z,k){return z-2*e*n[k];});});moved=true;}}if(!moved)break;}}
+function steer(dyaw,dpitch){if(!CAM)return;rotCols(CAM,0,2,dyaw);rotCols(CAM,1,2,dpitch);}
+function setComb(k){comb=((k%COMBS.length)+COMBS.length)%COMBS.length;CB=buildComb(COMBS[comb].s);
+  var c=CB.P[3].map(function(z,i){return z+0.03*CB.P[1][i]+0.02*CB.P[2][i];});var m=Math.sqrt(-mdot(c,c));
+  CAM=frameAt(c.map(function(z){return z/m;}));rotCols(CAM,0,2,0.37);rotCols(CAM,1,2,0.21);
+  document.getElementById('bComb').textContent='{'+COMBS[comb].s.join(',')+'}';lastForm=-1;hypKey='';}
+setComb(0);
+var ttl=document.getElementById('ttl'),eq=document.getElementById('eq'),txt=document.getElementById('txt');
+
+// ---------- state ----------
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var still=false;
+var combNear=1, thru=0, cubeAlign=1, cubeShare=[1,1,1,0,0], lastAct=0, beat=0, BPM=51;
+var mode=2, N5=1, rest=0, restT=0, yaw=0, pitch=0, fov=1.25, hypKey='';
+var T=0, Toff=0, S=0, spin=0, zoom=1;
+var C=[0,0], Ct=[0,0], pan=[0,0], pant=[0,0];
+var fade=1, fadeTarget=1, pendingMode=-1;
+var PER=16, XF=4, LEN=2*Math.acosh(1.5);
+var lastForm=-1;
+var eye=[0,0], eyeT=[0,0], seen=0, seenT=0, lastMove=0, calm=0.5, feltKey='';
+var PH=1.6180339887;
+// ---- the kaleidoscope camera: a Mobius map MOB = (a b; c d). Forward is MOB(inf), you sit at MOB(i).
+// Flying: MOB*diag(e^(s/2), e^(-s/2)). Turning: MOB*rotation about i. Integer matrices applied on the left leave the picture unchanged, so the camera is kept reduced.
+var G5=Math.pow(5,-0.25), MOB=[PH*G5,-G5/PH,G5,G5], KS={st:'loop',tm:0,n:0,tg:null,u:0,dist:0}, kalEqT=0;
+function mm(A,B){return [A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3]];}
+function mob(M,z){return cdiv([M[0]*z[0]+M[1],M[0]*z[1]],[M[2]*z[0]+M[3],M[2]*z[1]]);}
+function camL(L){MOB=mm(L,MOB);if(KS.tg)KS.tg=[L[0]*KS.tg[0]+L[1]*KS.tg[1],L[2]*KS.tg[0]+L[3]*KS.tg[1]];}
+function camReduce(){for(var i=0;i<80;i++){var z=mob(MOB,[0,1]),n=Math.round(z[0]);if(n){camL([1,-n,0,1]);continue;}if(z[0]*z[0]+z[1]*z[1]<1-1e-9){camL([0,-1,1,0]);continue;}break;}
+  var d=Math.sqrt(Math.abs(MOB[0]*MOB[3]-MOB[1]*MOB[2]));MOB=MOB.map(function(v){return v/d;});
+  if(KS.tg){var m=Math.hypot(KS.tg[0],KS.tg[1]);if(m>1e6)KS.tg=[KS.tg[0]/m,KS.tg[1]/m];}}
+function camFwd(s){var e=Math.exp(s/2);MOB=mm(MOB,[e,0,0,1/e]);}
+function camTurn(h){var c=Math.cos(h),s=Math.sin(h);MOB=mm(MOB,[c,s,-s,c]);}
+// the turn h (half the view rotation) that points the flight at the boundary point tg = p/q
+function headTo(tg){var M=MOB,num=M[3]*tg[0]-M[1]*tg[1],den=-M[2]*tg[0]+M[0]*tg[1];if(Math.abs(den)<1e-12*Math.abs(num))return 0;
+  var h=Math.atan2(1,-num/den);if(h>Math.PI/2)h-=Math.PI;return h;}
+function gcdI(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function pickCusp(deep){var x0=mob(MOB,[0,1])[0],best=null,bs=1e9;
+  for(var q=1;q<=5;q++)for(var p=Math.floor((x0-3)*q);p<=Math.ceil((x0+3)*q);p++){if(gcdI(p,q)!==1)continue;
+    var h=headTo([p,q]),sc=deep?q+3*Math.abs(p/q-x0):q+4*Math.abs(Math.abs(h)-0.7);sc+=Math.random()*0.9;if(sc<bs){bs=sc;best=[p,q];}}
+  if(!deep){var h0=headTo([1,0]),s0=1+4*Math.abs(Math.abs(h0)-0.7)+Math.random()*0.9;if(s0<bs)best=[1,0];}
+  return best;}
+function sup(n){return String(n).replace(/-/g,'⁻').replace(/[0-9]/g,function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d];});}
+function sci(l10){var e=Math.floor(l10),m=Math.pow(10,l10-e);return m.toFixed(1)+'×10'+sup(e);}
+function kalStep(dt){if(dt<=0)return;if(tunStep(dt))return;KS.tm+=dt;var y=mob(MOB,[0,1])[1];
+  if(KS.st==='loop'){camFwd(dt*0.16);if(KS.tm>LEN/0.16){KS.tm=0;startTunnel();}}
+  else if(KS.st==='aim'||KS.st==='aimHome'){var h=headTo(KS.tg),r=dt*0.75;camTurn(Math.abs(h)<r?h:r*Math.sign(h));camFwd(dt*0.04);
+    if(Math.abs(h)<1e-4||KS.tm>8){KS.st=KS.st==='aim'?'dive':'home';KS.tm=0;KS.dist=0;}}
+  else if(KS.st==='dive'){var s=dt*(y>6?0.22:0.34);camFwd(s);KS.dist+=s;if(y>=11&&KS.dist>2){KS.st='circle';KS.tm=0;KS.u=0;}}
+  else if(KS.st==='circle'){var du=dt/7;camL([1,du,0,1]);KS.u+=du;if(KS.u>=1){KS.n++;KS.tm=0;if(KS.n<2){KS.st='aim';KS.tg=pickCusp(true);}else{KS.st='aimHome';var x0=mob(MOB,[0,1])[0];KS.tg=[Math.round(x0-0.618)+1/PH,1];}}}
+  else if(KS.st==='home'){camFwd(dt*0.3);if(KS.tm>11){KS.st='loop';KS.tm=0;KS.tg=null;}}
+  camReduce();}
+window.__inside={state:function(){return {st:KS.st,n:KS.n,y:mob(MOB,[0,1])[1],x:mob(MOB,[0,1])[0],MOB:MOB.slice()};},step:function(sec){for(var i=0;i<sec*20;i++)kalStep(0.05);}};
+// ---- the map: the fundamental triangle, height on a log scale, your position and a trail
+var mini=document.getElementById('mini'),mctx=mini.getContext('2d'),TRAIL=[],MLOOP=null,stepEls=document.getElementById('steps').children,stepOn=-1;
+function redF(z){var x=z[0],y=z[1];for(var i=0;i<200;i++){x-=Math.round(x);var m=x*x+y*y;if(m<1-1e-12){x=-x/m;y=y/m;}else break;}return [x,y];}
+function drawMini(){var r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),Wm=Math.round(r.width*d),Hm=Math.round(r.height*d);if(!Wm)return;
+  if(mini.width!==Wm||mini.height!==Hm){mini.width=Wm;mini.height=Hm;}var x=mctx,w=r.width,h=r.height;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  var pt=24,pb=20,Y0=0.8,Y1=30;function P(z){var u=Math.log(Math.max(z[1],Y0)/Y0)/Math.log(Y1/Y0);return [w/2+z[0]*(w-28),h-pb-Math.min(1.04,u)*(h-pt-pb)];}
+  if(!MLOOP){MLOOP=[];var c=0.5,R=Math.sqrt(5)/2,L=2*Math.acosh(1.5),prev=null,seg=[];for(var i=0;i<=400;i++){var s=i/400*L,q=redF([c+R*Math.tanh(s),R/Math.cosh(s)]);if(prev&&Math.abs(q[0]-prev[0])>0.3){MLOOP.push(seg);seg=[];}seg.push(q);prev=q;}MLOOP.push(seg);}
+  // the triangle: sides x = ±1/2 (glued) and the arc |z| = 1
+  x.beginPath();var a=P([-0.5,Y1]);x.moveTo(a[0],a[1]);for(var k=0;k<=30;k++){var an=2*Math.PI/3-k/30*Math.PI/3,q=P([Math.cos(an),Math.sin(an)]);x.lineTo(q[0],q[1]);}a=P([0.5,Y1]);x.lineTo(a[0],a[1]);
+  var g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(217,201,255,.05)');g.addColorStop(1,'rgba(217,201,255,.18)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(217,201,255,.45)';x.lineWidth=1;x.stroke();
+  x.strokeStyle='rgba(255,214,140,.75)';x.lineWidth=1.6;MLOOP.forEach(function(sg){x.beginPath();sg.forEach(function(z,i){var q=P(z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});
+  var pi=P([0,1]),pr=P([0.5,0.866]);x.fillStyle='#bcd8ff';x.beginPath();x.arc(pi[0],pi[1],2.6,0,7);x.fill();x.fillStyle='#ffd9a8';x.beginPath();x.arc(pr[0],pr[1],2.6,0,7);x.fill();
+  x.font='500 10px IBM Plex Mono, monospace';x.textAlign='center';x.fillStyle='rgba(217,201,255,.85)';x.fillText('↑ the throat (cusp)',w/2,13);
+  x.fillStyle='rgba(188,216,255,.8)';x.fillText('i',pi[0],pi[1]+13);x.fillStyle='rgba(255,217,168,.8)';x.fillText('ρ',pr[0]-8,pr[1]+12);
+  var z=TN.on?[((TN.turn%1)+1.5)%1-0.5,Math.max(TN.Y,0.85)]:redF(mob(MOB,[0,1]));TRAIL.push(z);if(TRAIL.length>260)TRAIL.shift();
+  for(var i=1;i<TRAIL.length;i++){var p0=TRAIL[i-1],p1=TRAIL[i];if(Math.abs(p1[0]-p0[0])>0.3||Math.abs(p1[1]-p0[1])>0.5)continue;var A=P(p0),B=P(p1);x.strokeStyle='rgba(255,255,255,'+(0.08+0.7*i/TRAIL.length).toFixed(3)+')';x.lineWidth=2;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();}
+  var q=P(z);x.fillStyle='#fff';x.shadowColor='#fff';x.shadowBlur=10;x.beginPath();x.arc(q[0],q[1],4.2,0,7);x.fill();x.shadowBlur=0;
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.fillText('you · y = '+z[1].toFixed(1),6,h-6);
+  var si=TN.on?(TN.ph==='around'?2:(TN.ph==='up'?4:1)):KS.st==='loop'?0:(KS.st==='circle'?2:((KS.st==='aim'||KS.st==='dive')?(KS.n?3:1):4));
+  if(si!==stepOn){stepOn=si;for(var j=0;j<stepEls.length;j++)stepEls[j].classList.toggle('on',j===si);}}
+var TN={on:false,ph:'',tm:0,Y:0,turn:0,f:1};
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function startTunnel(){if(TN.ph)return;TN.ph='fadeIn';TN.tm=0;}
+function tunStep(dt){if(!TN.ph){TN.f=Math.min(1,TN.f+dt*2);return false;}TN.tm+=dt;var t=TN.tm;
+  if(TN.ph==='fadeIn'){TN.f=Math.max(0,1-t*2.5);if(t>=0.4){TN.on=true;TN.Y=0;TN.turn=0;TN.ph='down';TN.tm=0;}}
+  else if(TN.ph==='down'){TN.f=Math.min(1,t*2);TN.Y=0.25+6.75*sm(t/12);if(t>=12){TN.ph='around';TN.tm=0;}}
+  else if(TN.ph==='around'){TN.turn=6*sm(t/8);if(t>=8){TN.ph='up';TN.tm=0;TN.turn=0;}}
+  else if(TN.ph==='up'){TN.Y=0.25+6.75*(1-sm(t/7));if(t>=7){TN.ph='fadeOut';TN.tm=0;}}
+  else if(TN.ph==='fadeOut'){TN.f=Math.max(0,1-t*2.5);if(t>=0.4){TN.on=false;TN.ph='';KS.st='loop';KS.tm=0;}}
+  return TN.on||TN.ph==='fadeIn';}
+function diveNow(){startTunnel();return;if(KS.st==='circle'||KS.st==='dive'){KS.st='aim';KS.n=Math.max(1,KS.n);KS.tg=pickCusp(true);}else{KS.st='aim';KS.n=0;KS.tg=pickCusp(false);}KS.tm=0;
+  if(still){still=false;var b=document.getElementById('bStill');if(b)b.setAttribute('aria-pressed','false');}}
+document.getElementById('bDive').addEventListener('click',diveNow);
+addEventListener('keydown',function(e){if(mode===1&&(e.key==='d'||e.key==='D'))diveNow();});
+function kalEq(){if(TN.on){var Y=Math.max(TN.Y,0.01);if(TN.ph==='around')return 'around the throat: q = e^(2πiτ) turns '+Math.floor(TN.turn)+' of 6 times (drawn as q^(1/6)) · depth y = '+Y.toFixed(2);return (TN.ph==='up'?'rising out of the cusp':'diving into the cusp at the centre')+' · depth y = '+Y.toFixed(2)+(Y>1?' · torus '+Y.toFixed(1)+'× longer than wide · |q| = '+sci(-2*Math.PI*Y/Math.LN10)+' · j ≈ '+sci(2*Math.PI*Y/Math.LN10):' · the rim is the real line: every other cusp');}
+  var y=mob(MOB,[0,1])[1],tail=' · height y = '+y.toFixed(2)+' · torus '+y.toFixed(1)+'× longer than wide · |q| = e^(−2πy) = '+sci(-2*Math.PI*y/Math.LN10)+' · j ≈ 1/q ≈ '+sci(2*Math.PI*y/Math.LN10);
+  if(KS.st==='loop')return KAL.eq;if(KS.st==='aim')return KS.n?'turning out of the cusp toward another':'turning off the golden loop toward a cusp';
+  if(KS.st==='aimHome')return 'turning toward the golden loop';if(KS.st==='home')return 'flying home: this path closes in on the golden loop';
+  if(KS.st==='circle')return 'around the throat: q = e^(2πiτ) turns once, '+Math.round(KS.u*100)+'% · height y = '+y.toFixed(2)+' · |q| = '+sci(-2*Math.PI*y/Math.LN10);
+  return y>1.6?'diving into a cusp'+tail:'diving toward a cusp';}
+function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function cdiv(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+function hdist(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.acosh(1+(dx*dx+dy*dy)/(2*a[1]*b[1]));}
+// where the centre of your view is in the space of tori, reduced to the half-triangle
+function here(){
+  var w=pan;
+  var t=cdiv([-w[1],1+w[0]],[1-w[0],-w[1]]); t=mob(MOB,t);
+  for(var i=0;i<200;i++){t[0]-=Math.floor(t[0]+0.5);if(t[0]<0)t[0]=-t[0];var m=t[0]*t[0]+t[1]*t[1];if(m<1){t=[t[0]/m,t[1]/m];}else break;}
+  return t;
+}
+function setFelt(key,text,c){if(key===feltKey)return;feltKey=key;ftxt.textContent=text;
+  var col=c>0.6?'#ffd9a8':(c>0.35?'#d9c9ff':'#8fb6e4');fdot.style.background=col;fdot.style.boxShadow='0 0 10px '+col;}
+
+function setCaption(){
+  if(mode===0){
+    var ph=((T+Toff)%(PER*FORMS.length)+PER*FORMS.length)%(PER*FORMS.length);
+    var i=Math.floor(ph/PER), f=ph-i*PER, cur=f>PER-XF/2?(i+1)%FORMS.length:i;
+    if(cur!==lastForm){lastForm=cur;
+      ttl.innerHTML='Form <i>constants</i>';
+      eq.textContent=FORMS[cur].n+' · '+FORMS[cur].eq+' · u = log r, v = angle';
+      txt.textContent=FORMS[cur].t;
+      setFelt('f'+cur,'felt: '+FORMS[cur].felt,FORMS[cur].calm);}
+  } else if(mode===3){
+    if(lastForm!==-4){lastForm=-4;var C3=COMBS[comb];ttl.innerHTML='The <i>honeycomb</i>';
+      eq.textContent='{'+C3.s.join(',')+'} · '+C3.cell+' · '+C3.s[2]+' around every edge · '+C3.per+' at every corner · angle '+C3.ang+' (flat: '+C3.flat+')';
+      txt.textContent=C3.t+(C3.ideal?COMB_TAIL_IDEAL:COMB_TAIL);}
+  } else if(mode===2){
+    if(lastForm!==-3){lastForm=-3;ttl.innerHTML='The <i>hypercube</i>';txt.textContent=(N5?HYP.t5:HYP.t4)+' '+(SHAPE_TXT[shapeLabel]||'')+(colourT?HYP.col:'');}
+  } else if(lastForm!==-2){lastForm=-2;
+    ttl.innerHTML='The <i>kaleidoscope</i>';
+    eq.textContent=KAL.eq; txt.textContent=KAL.t;}
+}
+
+function setMode(m,instant){
+  if(m===mode&&!instant)return;
+  document.getElementById('mHyp').setAttribute('aria-pressed',m===2);
+  document.getElementById('mComb').setAttribute('aria-pressed',m===3);
+  document.getElementById('bComb').hidden=(m!==3);
+  document.getElementById('mSee').setAttribute('aria-pressed',m===0);
+  ['dims','bRest','bCol','bShape'].forEach(function(id){document.getElementById(id).hidden=(m!==2);});
+  document.getElementById('hint').innerHTML=HINT[m];
+  document.getElementById('mKal').setAttribute('aria-pressed',m===1);
+  document.getElementById('steps').hidden=(m!==1);document.getElementById('bDive').hidden=(m!==1);document.getElementById('mini').hidden=(m!==1);
+  try{history.replaceState(null,'',['#forms','#kaleidoscope','#hypercube','#honeycomb'][m]);}catch(e){}
+  if(instant){mode=m;lastForm=-1;resize();setCaption();return;}
+  pendingMode=m; fadeTarget=0;
+}
+document.getElementById('mSee').onclick=function(){setMode(0);};
+document.getElementById('mHyp').onclick=function(){setMode(2);};
+document.getElementById('mComb').onclick=function(){setMode(3);};
+document.getElementById('bComb').onclick=function(){setComb(comb+1);};
+function setDims(n){N5=n===5?1:0;document.getElementById('d4').setAttribute('aria-pressed',!N5);document.getElementById('d5').setAttribute('aria-pressed',!!N5);lastForm=-1;hypKey='';}
+document.getElementById('d4').onclick=function(){setDims(4);};
+document.getElementById('d5').onclick=function(){setDims(5);};
+var colour=0, colourT=0;
+document.getElementById('bCol').onclick=function(){colourT=1-colourT;this.setAttribute('aria-pressed',!!colourT);lastForm=-1;};
+var SHAPES=['Cubes','Chambers','Tori','Spheres','Shells'], SID=[3,0,2,1,4], SPER=26, SXF=7, Soff=0, shapeLabel='';
+function nextShape(){var ph=T+Soff, i=Math.floor(ph/SPER), f=ph-i*SPER; if(f<SPER-SXF) Soff+=(SPER-SXF)-f; else Soff+=SPER-f+(SPER-SXF);}
+document.getElementById('bShape').onclick=nextShape;
+document.getElementById('bRest').onclick=function(){restT=1-restT;this.setAttribute('aria-pressed',!!restT);};
+document.getElementById('mKal').onclick=function(){setMode(1);};
+document.getElementById('bStill').onclick=function(){still=!still;this.setAttribute('aria-pressed',still);};
+document.getElementById('bFull').onclick=function(){
+  var d=document;try{if(d.fullscreenElement)d.exitFullscreen();else{var p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){});}}catch(e){}
+};
+var hidden=false;
+function setHidden(h){hidden=h;['cap','bar','hint','mini'].forEach(function(id){document.getElementById(id).classList.toggle('off',h);});}
+document.getElementById('bHide').onclick=function(e){e.stopPropagation();setHidden(true);};
+
+function nextForm(){
+  var ph=T+Toff, i=Math.floor(ph/PER), f=ph-i*PER;
+  if(f<PER-XF) Toff+= (PER-XF)-f;   // jump to the start of the next crossfade
+}
+
+// ---------- sound: the four lowest Maass notes, 18 Hz per unit ----------
+var AC=null, master=null, sounding=false;
+var NOTES=[9.5337,12.1730,13.7798,14.3585];
+// settled: the same root with pure ratios 1, 5/4, 3/2, 2. unresolved: the space's real notes, which clash (13.78 and 14.36 beat at about 10 Hz)
+var JUST=[1,1.25,1.5,2];
+var OSC=[], CUBE=[], CF0=41.2, busM=null, busC=null, subG=null, nG=null;
+function retune(){if(!AC||!sounding)return;var r0=18*NOTES[0], now=AC.currentTime;
+  var inCube=mode===2||mode===3;
+  busM.gain.setTargetAtTime(inCube?0:1,now,0.5);
+  if(inCube){
+    var slant=clamp((1-cubeAlign)/0.45,0,1);
+    var pulse=0.55+0.45*Math.pow(0.5+0.5*Math.sin(2*Math.PI*beat),3);   // the drone swells on each beat
+    busC.gain.setTargetAtTime(pulse,now,0.06);
+    if(mode===3){var sy=COMBS[comb].s;
+      CUBE.forEach(function(c,k){if(k>2){c[1].gain.setTargetAtTime(0,now,0.3);return;}
+        c[0].frequency.setTargetAtTime(CF0*sy[k],now,0.4);c[1].gain.setTargetAtTime(0.15/(1+0.15*sy[k]),now,0.4);});
+      subG.gain.setTargetAtTime(0.12+0.5*thru,now,0.2);nG.gain.setTargetAtTime(0.7*thru,now,0.2);
+    } else CUBE.forEach(function(c,k){
+      if(k===4&&!N5){c[1].gain.setTargetAtTime(0,now,0.3);return;}
+      var f=CF0*(k+1)*(1+0.045*slant*(k%2?1:-1)*(0.5+0.25*k));
+      c[0].frequency.setTargetAtTime(f,now,0.3);
+      c[1].gain.setTargetAtTime(0.17*cubeShare[k]/(1+0.35*k),now,0.3);
+    });
+    if(mode===2){subG.gain.setTargetAtTime(0.15+0.5*thru,now,0.2);
+    nG.gain.setTargetAtTime(0.9*thru,now,0.2);}
+  } else busC.gain.setTargetAtTime(0,now,0.5);
+  OSC.forEach(function(o,k){var f=18*NOTES[k]+(r0*JUST[k]-18*NOTES[k])*calm;o.frequency.setTargetAtTime(f,AC.currentTime,0.25);});}
+function startSound(){
+  if(!AC){
+    var A=window.AudioContext||window.webkitAudioContext; if(!A)return false;
+    AC=new A();
+    master=AC.createGain(); master.gain.value=0;
+    var lpf=AC.createBiquadFilter(); lpf.type='lowpass'; lpf.frequency.value=1400;
+    var dl=AC.createDelay(2); dl.delayTime.value=0.43;
+    var fb=AC.createGain(); fb.gain.value=0.38;
+    var wet=AC.createGain(); wet.gain.value=0.5;
+    master.connect(lpf); lpf.connect(AC.destination);
+    lpf.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(AC.destination);
+    busM=AC.createGain(); busM.connect(master); busC=AC.createGain(); busC.gain.value=0; busC.connect(master);
+    // the cube's drone: one partial per lattice axis on a low fundamental; a sub swell when a wall passes through you
+    for(var k=0;k<5;k++){var o=AC.createOscillator();o.type='sine';o.frequency.value=CF0*(k+1);var g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(busC);o.start();CUBE.push([o,g]);}
+    var sub=AC.createOscillator();sub.type='sine';sub.frequency.value=CF0*0.5;subG=AC.createGain();subG.gain.value=0;sub.connect(subG);subG.connect(busC);sub.start();
+    var nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(var z=0;z<nd.length;z++)nd[z]=Math.random()*2-1;
+    var ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;var nf=AC.createBiquadFilter();nf.type='lowpass';nf.frequency.value=70;nG=AC.createGain();nG.gain.value=0;ns.connect(nf);nf.connect(nG);nG.connect(busC);ns.start();
+    NOTES.forEach(function(r,k){
+      var o=AC.createOscillator(); o.type='sine'; o.frequency.value=18*r;
+      var g=AC.createGain(); g.gain.value=0.0;
+      var lfo=AC.createOscillator(); lfo.frequency.value=0.05+0.023*k;
+      var lg=AC.createGain(); lg.gain.value=0.045;
+      lfo.connect(lg); lg.connect(g.gain);
+      var base=AC.createConstantSource?AC.createConstantSource():null;
+      if(base){base.offset.value=0.06; base.connect(g.gain); base.start();} else g.gain.value=0.06;
+      o.connect(g); g.connect(busM); o.start(); lfo.start(); OSC.push(o);
+    });
+  }
+  if(AC.state==='suspended')AC.resume();
+  master.gain.cancelScheduledValues(AC.currentTime);
+  master.gain.setTargetAtTime(0.5,AC.currentTime,0.8);
+  return true;
+}
+function stopSound(){if(AC){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(0,AC.currentTime,0.4);}}
+document.getElementById('bSnd').onclick=function(){
+  sounding=!sounding;
+  if(sounding){if(!startSound())sounding=false;} else stopSound();
+  this.setAttribute('aria-pressed',sounding);
+  this.textContent=sounding?'Sound on':'Sound';
+};
+
+// ---------- input ----------
+var ptrs={}, down=null, pinch0=0, zoom0=1;
+cv.addEventListener('pointerdown',function(e){
+  cv.setPointerCapture(e.pointerId); ptrs[e.pointerId]=[e.clientX,e.clientY];
+  var ks=Object.keys(ptrs);
+  if(ks.length===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,c0:Ct.slice(),p0:pant.slice(),yw:yaw,pt:pitch,lx:e.clientX,ly:e.clientY};cv.classList.add('drag');}
+  else if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;if(down)down.moved=true;}
+});
+cv.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId])return; ptrs[e.pointerId]=[e.clientX,e.clientY];
+  var ks=Object.keys(ptrs);
+  if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0>0){zoom=clamp(zoom0*d/pinch0,0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);}return;}
+  if(!down)return;
+  var dx=e.clientX-down.x, dy=e.clientY-down.y;
+  if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;
+  var m=Math.min(innerWidth,innerHeight)/2;
+  if(mode===3){var ddx=e.clientX-down.lx, ddy=e.clientY-down.ly; down.lx=e.clientX; down.ly=e.clientY; steer(-ddx/m*1.0,-ddy/m*1.0);}
+  else if(mode===2){yaw=down.yw-dx/m*1.2;pitch=clamp(down.pt-dy/m*1.2,-1.5,1.5);}
+  else if(mode===0){Ct=[down.c0[0]+dx/m,down.c0[1]-dy/m];}
+  else{
+    var h=Math.hypot(innerWidth,innerHeight)/2;
+    var px=down.p0[0]+dx/h*0.9, py=down.p0[1]-dy/h*0.9, l=Math.hypot(px,py);
+    if(l>0.85){px*=0.85/l;py*=0.85/l;}
+    pant=[px,py];
+  }
+});
+function up(e){
+  delete ptrs[e.pointerId];
+  if(Object.keys(ptrs).length)return;
+  cv.classList.remove('drag');
+  if(down&&!down.moved&&performance.now()-down.t<350){
+    if(hidden)setHidden(false); else if(mode===0)nextForm(); else if(mode===2)nextShape(); else if(mode===3)setComb(comb+1);
+  }
+  down=null;
+}
+addEventListener('pointermove',function(){lastAct=performance.now();});addEventListener('keydown',function(){lastAct=performance.now();});addEventListener('pointerdown',function(){lastAct=performance.now();});
+function look(e){var r=cv.getBoundingClientRect();eyeT=[(e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2];seenT=1;lastMove=performance.now();}
+cv.addEventListener('pointermove',look);cv.addEventListener('pointerdown',look);
+cv.addEventListener('pointerleave',function(){seenT=0;});
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*0.0012),0.55,1.8);fov=clamp(1.25*zoom,0.7,2.2);},{passive:false});
+addEventListener('keydown',function(e){
+  if(e.target&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  var k=e.key.toLowerCase();
+  if(k==='h')setHidden(!hidden);
+  else if(k==='m')setMode((mode+1)%4);
+  else if(k==='s')document.getElementById('bSnd').click();
+  else if(k===' '||k==='n'){e.preventDefault();if(mode===0)nextForm();else if(mode===2)nextShape();else if(mode===3)setComb(comb+1);}
+  else if(k==='escape'&&hidden)setHidden(false);
+});
+function onHash(){var h=location.hash.replace('#','');setMode(h==='kaleidoscope'?1:(h==='forms'||h==='seeing'?0:(h==='honeycomb'?3:2)),true);}
+addEventListener('hashchange',onHash);
+
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+
+// ---------- render ----------
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=innerWidth,h=innerHeight, px=w*h*dpr*dpr, cap=mode===2?0.7e6:(mode===3?0.9e6:2.6e6);
+  if(px>cap)dpr*=Math.sqrt(cap/px);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  gl.viewport(0,0,cv.width,cv.height);
+}
+addEventListener('resize',resize);
+onHash(); resize(); setCaption();
+try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now;
+  var sp=still?0:(reduce?0.25:1);
+  T+=dt*sp; S=(S+dt*sp*0.115)%LEN; kalStep(dt*sp); spin+=dt*sp*0.012;
+  // springs: steering relaxes back to centre when you let go
+  var k=1-Math.exp(-dt*6), back=1-Math.exp(-dt*0.35);
+  if(!down){Ct=[Ct[0]*(1-back),Ct[1]*(1-back)];pant=[pant[0]*(1-back),pant[1]*(1-back)];}
+  C=[C[0]+(Ct[0]-C[0])*k,C[1]+(Ct[1]-C[1])*k];
+  pan=[pan[0]+(pant[0]-pan[0])*k,pan[1]+(pant[1]-pan[1])*k];
+  // mode crossfade through dark
+  fade+=(fadeTarget-fade)*(1-Math.exp(-dt*9));
+  if(pendingMode>=0&&fade<0.03){mode=pendingMode;pendingMode=-1;fadeTarget=1;lastForm=-1;resize();}
+  var ph=((T+Toff)%(PER*FORMS.length)+PER*FORMS.length)%(PER*FORMS.length);
+  var i=Math.floor(ph/PER), f=ph-i*PER;
+  gl.uniform2f(U.uRes,cv.width,cv.height);
+  gl.uniform1f(U.uT,T);
+  gl.uniform1i(U.uMode,mode);
+  gl.uniform1i(U.uA,i);gl.uniform1i(U.uB,(i+1)%FORMS.length);
+  gl.uniform1f(U.uF,clamp((f-(PER-XF))/XF,0,1));
+  gl.uniform2f(U.uC,C[0],C[1]);
+  gl.uniform2f(U.uPan,pan[0],pan[1]);
+  gl.uniform1f(U.uZoom,zoom);
+  gl.uniform1f(U.uS,S);
+  gl.uniform4f(U.uMob,MOB[0],MOB[1],MOB[2],MOB[3]);gl.uniform3f(U.uTun,TN.on?1:0,TN.Y,TN.turn);
+  if(mode===1&&!hidden)drawMini();
+  if(mode===1&&now-kalEqT>200&&!hidden){kalEqT=now;var ke=kalEq();if(eq.textContent!==ke)eq.textContent=ke;}
+  gl.uniform1f(U.uSpin,spin);
+  gl.uniform1f(U.uFade,fade*(mode===1?TN.f:1));
+  // ---- hypercube slice: rotate the three slice axes through the hidden directions ----
+  rest+=(restT-rest)*(1-Math.exp(-dt*0.8));
+  var wander=1-rest, A=[
+    [0,3, 0.9*Math.sin(0.050*T)+0.5*Math.sin(0.083*T+1.3)],
+    [2,3, 0.8*Math.sin(0.041*T+2.0)+0.4*Math.sin(0.071*T)],
+    [1,3, 0.7*Math.sin(0.033*T+4.1)],
+    [1,4, 0.9*Math.sin(0.046*T+0.7)+0.4*Math.sin(0.090*T+2.2)],
+    [0,4, 0.7*Math.sin(0.037*T+3.3)],
+    [3,4, 0.8*Math.sin(0.029*T+1.1)]];
+  var V=[[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0]];
+  A.forEach(function(r){var a=r[0],b=r[1];if(!N5&&(a===4||b===4))return;var ang=r[2]*wander,c=Math.cos(ang),s2=Math.sin(ang);
+    V.forEach(function(v){var x=v[a],y=v[b];v[a]=c*x-s2*y;v[b]=s2*x+c*y;});});
+  var align=0,hid=0;V.forEach(function(v){var mx=0;for(var q=0;q<5;q++)mx=Math.max(mx,v[q]*v[q]);align+=mx;hid+=v[3]*v[3]+v[4]*v[4];});
+  align/=3;hid/=3;
+  gl.uniform4f(U.uM0,V[0][0],V[0][1],V[0][2],V[0][3]);
+  gl.uniform4f(U.uM1,V[1][0],V[1][1],V[1][2],V[1][3]);
+  gl.uniform4f(U.uM2,V[2][0],V[2][1],V[2][2],V[2][3]);
+  gl.uniform3f(U.uM5,V[0][4],V[1][4],V[2][4]);
+  // you drift through the hidden directions, so shapes pass through you
+  var Qw=0.5+(N5?0.011:0.026)*T, Q5=0.5+0.021*T;
+  gl.uniform4f(U.uQ,0.5,0.5,0.5,Qw);
+  gl.uniform1f(U.uQ5,Q5);gl.uniform1f(U.uN5,N5);
+  var iso=0.9*Math.sin(0.11*T);
+  var Fe=(3*Math.cos(Math.PI)+Math.cos(2*Math.PI*Qw)+N5*Math.cos(2*Math.PI*Q5))*(5/(4+N5))-iso;
+  thru=Math.exp(-Fe*Fe*3);
+  colour+=(colourT-colour)*(1-Math.exp(-dt*3));
+  gl.uniform1f(U.uCol,colour);gl.uniform1f(U.uThru,thru);
+  // the rhythm: slow to moderate, about 51 beats a minute, drifting a little
+  beat+=dt*(still?0:1)*BPM/60*(1+0.06*Math.sin(0.05*T));
+  gl.uniform1f(U.uBeat,beat%1000);
+  var sph=T+Soff, si=Math.floor(sph/SPER), sf=sph-si*SPER;
+  var sA=((si%5)+5)%5, sB=(sA+1)%5, sF=clamp((sf-(SPER-SXF))/SXF,0,1);
+  gl.uniform1i(U.uSA,SID[sA]);gl.uniform1i(U.uSB,SID[sB]);gl.uniform1f(U.uSF,sF*sF*(3-2*sF));
+  var sl=sF>0.5?SHAPES[sB]:SHAPES[sA];
+  if(sl!==shapeLabel){shapeLabel=sl;document.getElementById('bShape').textContent=sl;hypKey='';lastForm=-1;}
+  cubeAlign=align; cubeShare=[0,0,0,0,0];V.forEach(function(v){for(var q=0;q<5;q++)cubeShare[q]+=v[q]*v[q];});
+  var ay=yaw+0.02*T, cy=Math.cos(ay),sy=Math.sin(ay),cp=Math.cos(pitch),spp=Math.sin(pitch);
+  gl.uniformMatrix3fv(U.uCam,false,[cy,0,-sy, sy*spp,cp,cy*spp, sy*cp,-spp,cy*cp]);
+  gl.uniform1f(U.uFov,fov);
+  gl.uniform1f(U.uIso,iso);
+  // ---- honeycomb flight ----
+  if(mode===3&&CAM){
+    var fly=dt*sp*0.16; boostCols(CAM,fly);
+    if(!down) steer(dt*sp*0.035*Math.sin(0.07*T),dt*sp*0.025*Math.sin(0.05*T+1.0));
+    foldCam(); CAM=reortho(CAM);
+    gl.uniform4fv(U.uN0,CB.N[0]);gl.uniform4fv(U.uN1,CB.N[1]);gl.uniform4fv(U.uN2,CB.N[2]);gl.uniform4fv(U.uN3,CB.N[3]);
+    gl.uniform4fv(U.uP0,CB.P[0]);gl.uniform1f(U.uCe,CB.ce);
+    gl.uniformMatrix4fv(U.uCamM,false,[].concat(CAM[0],CAM[1],CAM[2],CAM[3]));
+    var dvc=COMBS[comb].ideal?9:Math.acosh(Math.max(-mdot(CAM[3],CB.P[0]),1));
+    combNear=dvc; thru=Math.exp(-dvc*dvc*10);
+  }
+  // how this place feels: symmetry as the measure
+  var cT;
+  if(mode===3){
+    cT=clamp(1-Math.exp(-combNear*combNear*6),0,1);
+    if(combNear<0.18)setFelt('cv','felt: correct, heavy · at a corner where '+COMBS[comb].per+' '+COMBS[comb].cell+' meet',0.1);
+    else if(combNear<0.45)setFelt('cn','felt: correct, settling · passing a corner',0.5);
+    else setFelt('cc'+(COMBS[comb].ideal?'i':''),COMBS[comb].ideal?'felt: correct, open · every corner here is a cusp, out at infinity':'felt: correct, open · inside a cell',1);
+  }
+  else if(mode===2){
+    cT=clamp((align-0.55)/0.43,0,1);
+    var tilt=Math.round(Math.asin(Math.sqrt(clamp(hid,0,1)))*180/Math.PI);
+    var key=(N5?'5':'4')+tilt;
+    if(key!==hypKey){hypKey=key;eq.textContent=(N5?'5D · ':'4D · ')+shapeLabel.toLowerCase()+' · 51 bpm · slice tilted '+tilt+'° into the hidden '+(N5?'axes':'axis');}
+    if(cT>0.8)setFelt('ha','felt: correct, and at rest · the slice lines up with the cube',1);
+    else if(cT>0.45)setFelt('hn','felt: correct, settling · close to lining up',0.5);
+    else setFelt('hx','felt: still correct, not at rest · the slice cuts on a slant',0.1);
+  }
+  else if(mode===0){cT=FORMS[i].calm+(FORMS[(i+1)%FORMS.length].calm-FORMS[i].calm)*clamp((f-(PER-XF))/XF,0,1);}
+  else{
+    var t=here(), di=hdist(t,[0,1]), dr=hdist(t,[0.5,0.8660254]);
+    cT=Math.max(Math.exp(-di*di/0.18),Math.exp(-dr*dr/0.18));
+    if(t[1]>2.2) setFelt('cusp','felt: still correct, not at rest · toward a cusp',0.1);
+    else if(di<0.22) setFelt('i','felt: the square torus · still under a half-turn · settled · also y² = x³ + x, square crystal planes, F-theory E₇',1);
+    else if(dr<0.22) setFelt('r','felt: the hexagonal torus · still under a third-turn · settled · also Bitcoin’s curve (secp256k1), graphene, F-theory E₈',1);
+    else if(Math.min(di,dr)<0.6) setFelt('n','felt: near a still point · settling',0.5);
+    else setFelt('x','felt: still correct, not at rest · no symmetry here',0.1);
+  }
+  calm+=(cT-calm)*(1-Math.exp(-dt*2));
+  if(now-lastMove>2500&&!down)seenT=0;
+  seen+=(seenT-seen)*(1-Math.exp(-dt*3));
+  eye=[eye[0]+(eyeT[0]-eye[0])*k,eye[1]+(eyeT[1]-eye[1])*k];
+  var nrm=mode!==1?0.5*Math.min(cv.width,cv.height):0.5*Math.hypot(cv.width,cv.height);
+  gl.uniform2f(U.uEye,eye[0]*cv.width/2/nrm,eye[1]*cv.height/2/nrm);
+  gl.uniform1f(U.uSeen,mode===3?0:seen);gl.uniform1f(U.uCalm,calm);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  var dim=mode===2&&!hidden&&now-lastAct>9000;
+  ['cap','bar','hint'].forEach(function(id){document.getElementById(id).classList.toggle('dim',dim);});
+  retune();
+  setCaption();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</html>

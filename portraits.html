@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portraits of the Zeros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one fullscreen picture of the upper half-plane; a findings card top-left and a time strip along the bottom. */
+:root{
+  --void:#05060a;--ink:#eeedf4;--ink2:#bdbbcc;--mute:#83819a;
+  --glass:rgba(9,10,18,.84);--edge:rgba(220,212,255,.14);--gold:#f2c14e;--teal:#62d6c4;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:hidden}
+body{font-family:var(--sans)}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;image-rendering:auto}
+#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(14px,env(safe-area-inset-left,0px));
+  width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 190px);overflow:auto;padding:14px 16px;border-radius:14px;
+  background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;gap:8px}
+.card h1{margin:0;font:400 28px/1.05 var(--display)}
+.card h1 i{color:var(--gold)}
+.read{font:500 12.5px/1.5 var(--mono);color:var(--gold);font-variant-numeric:tabular-nums}
+.read span{color:var(--ink2);font-weight:400}
+.card p{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.card p b{color:var(--ink);font-weight:600}
+details{font-size:13px;line-height:1.5;color:var(--ink2)}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;list-style:none}
+details summary::before{content:"+ ";color:var(--gold)}
+details[open] summary::before{content:"− "}
+details ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px}
+.strip{position:fixed;left:0;right:0;bottom:0;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px));
+  background:linear-gradient(transparent,rgba(5,6,10,.92) 30%);display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:500 13px/1 var(--sans);color:var(--ink2);background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:999px;padding:9px 13px;cursor:pointer}
+button:hover{color:var(--ink)}
+button[aria-pressed="true"]{color:var(--gold);border-color:rgba(242,193,78,.5)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;min-width:0;height:34px}
+.track input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--gold);height:34px}
+.tick{position:absolute;top:0;width:2px;height:9px;background:var(--gold);transform:translateX(-1px);pointer-events:none;border-radius:1px}
+.tick b{position:absolute;top:-1px;left:5px;font:500 9.5px var(--mono);color:var(--gold)}
+.legend{font:400 11px/1.4 var(--mono);color:var(--mute)}
+.load{position:fixed;inset:0;display:grid;place-items:center;font:500 13px var(--mono);color:var(--mute)}
+@media (max-width:640px){.card{max-height:42vh;padding:12px 13px}.card h1{font-size:23px}.card p{font-size:12.5px}}
+h1 i,.cap h1 i,.card h1 i{font-style:normal}
+h1{letter-spacing:-.01em}
+</style>
+
+<canvas id="cv" aria-label="The resonance state of a Riemann zero drawn over the upper half-plane; colour is phase, brightness is size"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div class="load" id="load">loading 201 portraits…</div>
+
+<section class="card" aria-live="polite">
+  <h1>Portraits of the <i>Zeros</i></h1>
+  <div class="read" id="read"></div>
+  <p id="say"></p>
+  <details>
+    <summary>What we measured</summary>
+    <ul>
+      <li><b>Whirlpools</b> are points where the portrait vanishes and every colour meets. From the 2nd zero to the 10th, every zero has more of them than the non-zero points beside it (9 of 9).</li>
+      <li><b>Cause:</b> at a zero the wave coming in from the cusp switches off (ξ(2s) = 0), and a weaker incoming wave lets the rest cancel more easily. Once that ratio is accounted for, “being a zero” adds nothing (F = 3.2). Real pattern, ordinary cause.</li>
+      <li><b>Edges:</b> whirlpools are born and die in opposite pairs, mostly on the mirror lines, where symmetry forces it. When they do so is not tied to the zeros (p = 0.25).</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Where things live</summary>
+    <ul>
+      <li><b>ρ</b> (hexagonal torus, j = 0): Bitcoin and Ethereum’s curve secp256k1, Ethereum’s BLS12-381 and BN254, graphene, triangular vortex lattices, F-theory E₆ and E₈.</li>
+      <li><b>i</b> (square torus, j = 1728): the curve y² = x³ + x, the square CuO₂ planes of cuprate superconductors, F-theory E₇.</li>
+      <li>Every portrait is built on the same map, so these points sit in every frame. The full atlas is in Space of Tori → Immerse → Atlas.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>What this is</summary>
+    <ul>
+      <li>Each Riemann zero ρ = ½ + iγ has a shape on the space of tori: the completed Eisenstein series E*(z, s) at s = ρ/2. It is the shape behind the echo in the Space of Tori’s Notes &amp; echoes panel.</li>
+      <li>The slider moves s = ¼ + i·t along that line. At the gold ticks t = γ/2 and s is a zero; in between it is not.</li>
+      <li>Colour is the phase of E*, brightness its size. Every tile shows the same picture, because E* is the same in every tile. The bright lines are the three mirrors of the starting tile.</li>
+      <li>Computed from the Fourier expansion with K-Bessel functions; checked against z → −1/z and z → z + 1 to 12 digits.</li>
+    </ul>
+  </details>
+</section>
+
+<div class="strip">
+  <div class="row">
+    <button id="prev" type="button">‹ zero</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button">zero ›</button>
+    <button id="marks" type="button" aria-pressed="true">Whirlpools</button>
+    <button id="home" type="button">Reset view</button>
+  </div>
+  <div class="row">
+    <div class="track" id="track"><input id="t" type="range" min="0" max="200" value="15" aria-label="Height t of s = 1/4 + i t"></div>
+  </div>
+  <div class="legend">drag to move · scroll or pinch to zoom · gold ticks are the zeros (t = γ/2)</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var D=null,F=[],k=15,playing=false,marks=true;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),ov=document.getElementById("ov"),ox=ov.getContext("2d");
+var view={x:0,y:1.05,w:2.6};
+var off=document.createElement("canvas"),octx=off.getContext("2d");
+function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+fetch("portraits.json").then(function(r){return r.json();}).then(function(d){D=d;
+  F=d.frames.map(function(f){var ph=b64(f.ph),mg=b64(f.mg),n=ph.length,c=new Float32Array(n),s=new Float32Array(n),m=new Float32Array(n);
+    for(var i=0;i<n;i++){var a=ph[i]/255*2*Math.PI-Math.PI;c[i]=Math.cos(a);s[i]=Math.sin(a);m[i]=mg[i]/255;}return {t:f.t,A:f.A,B:f.B,lo:f.lo,hi:f.hi,c:c,s:s,m:m,v:f.v};});
+  var tr=document.getElementById("track");d.zeros.forEach(function(z,i){var u=(z-d.T[0])/(d.T[d.T.length-1]-d.T[0]);if(u<0||u>1)return;var e=document.createElement("div");e.className="tick";e.style.left="calc("+(u*100)+"% + "+(8-16*u)+"px)";e.innerHTML="<b>"+(i+1)+"</b>";tr.appendChild(e);});
+  k=nearestFrame(d.zeros[0]);document.getElementById("t").value=k;document.getElementById("load").hidden=true;resize();
+}).catch(function(){document.getElementById("load").textContent="The portrait data (portraits.json) could not be loaded.";});
+function nearestFrame(t){var b=0;D.T.forEach(function(x,i){if(Math.abs(x-t)<Math.abs(D.T[b]-t))b=i;});return b;}
+function hsl(h,l){var a=0.82*Math.min(l,1-l);function f(n){var kk=(n+h*12)%12;return l-a*Math.max(-1,Math.min(kk-3,9-kk,1));}return [f(0),f(8),f(4)];}
+function lookup(fr,x,y){ // x in [0,.5], y in [.84,3.2]
+  var nx=D.XH.length,ny=D.Y.length,fx=x/0.5*(nx-1),fy=(y-D.Y[0])/(D.Y[ny-1]-D.Y[0])*(ny-1);
+  var i=Math.max(0,Math.min(nx-2,Math.floor(fx))),j=Math.max(0,Math.min(ny-2,Math.floor(fy))),u=Math.min(1,Math.max(0,fx-i)),v=Math.min(1,Math.max(0,fy-j));
+  function g(a){var p=j*nx+i;return (a[p]*(1-u)+a[p+1]*u)*(1-v)+(a[p+nx]*(1-u)+a[p+nx+1]*u)*v;}
+  return [Math.atan2(g(fr.s),g(fr.c)),g(fr.m)];}
+function cusp(fr,y){var t=fr.t,L=Math.log(y),a=Math.pow(y,0.75),b=Math.pow(y,0.25);
+  var r1=a*Math.cos(-t*L),i1=a*Math.sin(-t*L),r2=b*Math.cos(t*L),i2=b*Math.sin(t*L);
+  var re=fr.A[0]*r1-fr.A[1]*i1+fr.B[0]*r2-fr.B[1]*i2,im=fr.A[0]*i1+fr.A[1]*r1+fr.B[0]*i2+fr.B[1]*r2;
+  return [Math.atan2(im,re),Math.max(0,Math.min(1,(0.5*Math.log(re*re+im*im)-fr.lo)/(fr.hi-fr.lo)))];}
+function draw(){if(!D)return;var fr=F[k],W=off.width,H=off.height,img=octx.createImageData(W,H),px=img.data,s=view.w/W;
+  for(var r=0;r<H;r++){for(var c=0;c<W;c++){var x=view.x+(c-W/2)*s,y=view.y-(r-H/2)*s,o=(r*W+c)*4;
+    if(y<=1e-4){px[o]=5;px[o+1]=6;px[o+2]=10;px[o+3]=255;continue;}
+    var it=0;for(;it<80;it++){x-=Math.round(x);if(x<0)x=-x;var m=x*x+y*y;if(m<1){x/=m;y/=m;}else break;}
+    var q=y>3.2?cusp(fr,y):lookup(fr,x,y),h=(q[0]+Math.PI)/(2*Math.PI),l=0.14+0.5*q[1];
+    var tiny=Math.min(1,s/(y*0.05));                         // sub-pixel tiles near the real line fade to grey
+    var rgb=hsl(h,l);px[o]=255*(rgb[0]*(1-tiny)+0.12*tiny);px[o+1]=255*(rgb[1]*(1-tiny)+0.12*tiny);px[o+2]=255*(rgb[2]*(1-tiny)+0.14*tiny);px[o+3]=255;}}
+  octx.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,cv.width,cv.height);overlay();readout();}
+function P(t){var s=view.w/innerWidth;return [innerWidth/2+(t[0]-view.x)/s,innerHeight/2-(t[1]-view.y)/s];}
+function overlay(){var w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);ov.width=w*dpr;ov.height=h*dpr;ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,w,h);
+  ox.lineWidth=1.4;ox.strokeStyle="rgba(255,255,255,.55)";ox.beginPath();var a=P([0,1]),b=P([0,9]);ox.moveTo(a[0],a[1]);ox.lineTo(b[0],b[1]);
+  [-0.5,0.5].forEach(function(x){var p=P([x,Math.sqrt(0.75)]),q=P([x,9]);ox.moveTo(p[0],p[1]);ox.lineTo(q[0],q[1]);});
+  for(var i=0;i<=40;i++){var an=Math.PI/3+i/40*Math.PI/3,p=P([Math.cos(an),Math.sin(an)]);if(i)ox.lineTo(p[0],p[1]);else ox.moveTo(p[0],p[1]);}ox.stroke();
+  ox.font="600 11px IBM Plex Mono, monospace";[[0,1,"i"],[0.5,Math.sqrt(0.75),"\u03c1"],[-0.5,Math.sqrt(0.75),"\u03c1"]].forEach(function(q){var p=P([q[0],q[1]]);ox.beginPath();ox.arc(p[0],p[1],4.5,0,7);ox.fillStyle="#f2c14e";ox.fill();ox.fillStyle="rgba(5,6,10,.85)";ox.fillRect(p[0]+7,p[1]-16,16,14);ox.fillStyle="#f2c14e";ox.fillText(q[2],p[0]+10,p[1]-5);});
+  if(!marks)return;
+  /* every copy: shift by whole numbers, then reflect into the arcs below (each mirror flips the spin) */
+  var sv=view.w/innerWidth,n0=Math.floor(view.x-innerWidth*sv/2)-1,n1=Math.ceil(view.x+innerWidth*sv/2)+1;
+  function ring(x,y,sg,r){var p=P([x,y]);if(p[0]<-10||p[0]>innerWidth+10||p[1]<-10||p[1]>innerHeight+10)return;ox.beginPath();ox.arc(p[0],p[1],r,0,7);ox.lineWidth=r>3?2:1.3;ox.strokeStyle=sg>0?"#f2c14e":"#62d6c4";ox.stroke();}
+  F[k].v.forEach(function(v){for(var n=n0;n<=n1;n++){var x=v[0]+n,y=v[1];ring(x,y,v[2],5);
+      for(var c=n-1;c<=n+1;c++){var dx=x-c,m=dx*dx+y*y;if(m<1e-9)continue;var X=c+dx/m,Y=y/m;if(Y<1e-3)continue;var r=Math.max(1.6,5*Y/y);ring(X,Y,-v[2],r);}}});}
+function readout(){var fr=F[k],t=fr.t,zi=-1,zd=1e9;D.zeros.forEach(function(z,i){if(Math.abs(z-t)<zd){zd=Math.abs(z-t);zi=i;}});
+  var onz=zd<0.051,body=fr.v.filter(function(v){return v[1]<=3;}).length,u=Math.hypot(fr.B[0],fr.B[1]);
+  document.getElementById("read").innerHTML="t = "+t.toFixed(2)+(onz?"  · zero #"+(zi+1)+" <span>(γ = "+(2*D.zeros[zi]).toFixed(3)+")</span>":"  <span>· not a zero (nearest: #"+(zi+1)+" at "+D.zeros[zi].toFixed(3)+")</span>")+
+    "<br>whirlpools "+body+" <span>· incoming/outgoing wave "+u.toFixed(3)+"</span>";
+  document.getElementById("say").innerHTML=onz?"<b>This is a zero.</b> The incoming wave from the cusp has switched off (ratio ≈ 0), so only the outgoing echo remains, and the colours climb the cusp in clean, unbroken bands. Gold and teal rings mark whirlpools of opposite spin.":
+    "<b>Between zeros.</b> Incoming and outgoing waves both reach the cusp, so the colour bands up top interfere. Slide to a gold tick to land on a zero, or press Play and watch whirlpools appear and vanish in pairs on the mirrors.";}
+function resize(){var dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;var sc=Math.min(1,560/Math.max(innerWidth,innerHeight));off.width=Math.max(160,Math.round(innerWidth*sc));off.height=Math.max(160,Math.round(innerHeight*sc));draw();}
+addEventListener("resize",resize);
+document.getElementById("t").addEventListener("input",function(){k=+this.value;draw();});
+function jump(dir){var t=F[k].t,zs=D.zeros.filter(function(z){return dir>0?z>t+0.06:z<t-0.06;});if(!zs.length)return;k=nearestFrame(dir>0?zs[0]:zs[zs.length-1]);document.getElementById("t").value=k;draw();}
+document.getElementById("next").onclick=function(){jump(1);};document.getElementById("prev").onclick=function(){jump(-1);};
+document.getElementById("marks").onclick=function(){marks=!marks;this.setAttribute("aria-pressed",String(marks));overlay();};
+document.getElementById("home").onclick=function(){view={x:0,y:1.05,w:2.6};draw();};
+var timer=null;document.getElementById("play").onclick=function(){playing=!playing;this.setAttribute("aria-pressed",String(playing));this.textContent=playing?"Pause":"Play";
+  clearInterval(timer);if(playing)timer=setInterval(function(){k=(k+1)%F.length;document.getElementById("t").value=k;draw();},matchMedia("(prefers-reduced-motion: reduce)").matches?600:140);};
+var pts={},drag=null,pinch=null;
+cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
+  if(ids.length===1)drag={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y}};else if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:view.w};drag=null;}});
+cv.addEventListener("pointermove",function(e){if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts),s=view.w/innerWidth;
+  if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]];view.w=Math.max(0.02,Math.min(8,pinch.w*pinch.d/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))));}
+  else if(drag){view.x=drag.v.x-(e.clientX-drag.p[0])*s;view.y=Math.max(0.05,drag.v.y+(e.clientY-drag.p[1])*s);}draw();});
+function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length)drag=null;}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",function(e){e.preventDefault();var s=view.w/innerWidth,mx=view.x+(e.clientX-innerWidth/2)*s,my=view.y-(e.clientY-innerHeight/2)*s,f=Math.exp(e.deltaY*0.0012);
+  view.w=Math.max(0.02,Math.min(8,view.w*f));var s2=view.w/innerWidth;view.x=mx-(e.clientX-innerWidth/2)*s2;view.y=Math.max(0.05,my+(e.clientY-innerHeight/2)*s2);draw();},{passive:false});
+addEventListener("keydown",function(e){if(e.key==="ArrowRight"){k=Math.min(F.length-1,k+1);}else if(e.key==="ArrowLeft"){k=Math.max(0,k-1);}else return;document.getElementById("t").value=k;draw();});
+})();
+</script>
+</html>

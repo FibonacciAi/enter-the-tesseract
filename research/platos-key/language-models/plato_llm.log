@@ -1,0 +1,14 @@
+layer  6 | computed: (a+b) mod 10       GPT-2 own 0.00 | Pythia probe on Pythia 0.00 | on GPT-2 rotated 0.00 | random rotation 0.09 | chance 0.10
+layer  6 | computed: n > 550            GPT-2 own 0.97 | Pythia probe on Pythia 1.00 | on GPT-2 rotated 0.87 | random rotation 0.51 | chance 0.50
+layer  6 | computed: n mod 3            GPT-2 own 0.22 | Pythia probe on Pythia 0.39 | on GPT-2 rotated 0.26 | random rotation 0.34 | chance 0.33
+layer  6 | computed: resulting day      GPT-2 own 0.02 | Pythia probe on Pythia 0.00 | on GPT-2 rotated 0.00 | random rotation 0.15 | chance 0.14
+layer  6 | surface: last digit          GPT-2 own 0.99 | Pythia probe on Pythia 0.99 | on GPT-2 rotated 0.98 | random rotation 0.05 | chance 0.10
+layer  6 | surface: second digit b      GPT-2 own 1.00 | Pythia probe on Pythia 0.96 | on GPT-2 rotated 0.96 | random rotation 0.11 | chance 0.10
+layer  6 | surface: starting day        GPT-2 own 0.85 | Pythia probe on Pythia 0.85 | on GPT-2 rotated 0.70 | random rotation 0.13 | chance 0.14
+layer 10 | computed: (a+b) mod 10       GPT-2 own 0.00 | Pythia probe on Pythia 0.00 | on GPT-2 rotated 0.00 | random rotation 0.12 | chance 0.10
+layer 10 | computed: n > 550            GPT-2 own 0.99 | Pythia probe on Pythia 1.00 | on GPT-2 rotated 0.93 | random rotation 0.53 | chance 0.50
+layer 10 | computed: n mod 3            GPT-2 own 0.25 | Pythia probe on Pythia 0.36 | on GPT-2 rotated 0.23 | random rotation 0.32 | chance 0.33
+layer 10 | computed: resulting day      GPT-2 own 0.00 | Pythia probe on Pythia 0.00 | on GPT-2 rotated 0.00 | random rotation 0.13 | chance 0.14
+layer 10 | surface: last digit          GPT-2 own 0.99 | Pythia probe on Pythia 0.98 | on GPT-2 rotated 0.98 | random rotation 0.08 | chance 0.10
+layer 10 | surface: second digit b      GPT-2 own 1.00 | Pythia probe on Pythia 0.98 | on GPT-2 rotated 1.00 | random rotation 0.06 | chance 0.10
+layer 10 | surface: starting day        GPT-2 own 0.98 | Pythia probe on Pythia 0.96 | on GPT-2 rotated 0.89 | random rotation 0.17 | chance 0.14

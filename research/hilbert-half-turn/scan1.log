@@ -1,0 +1,5 @@
+Q(sqrt2): zeta_K(-1)=0.083333 calib 0.0e+00 S-check 4.5e-16 | vanishing curves: ['tr 0 det 3 (2 matrices)']
+Q(sqrt3): zeta_K(-1)=0.166667 calib 5.6e-17 S-check 9.2e-16 | vanishing curves: []
+Q(sqrt5): zeta_K(-1)=0.033333 calib 0.0e+00 S-check 4.7e-16 | vanishing curves: []
+Q(sqrt6): zeta_K(-1)=0.500000 calib 2.8e-17 S-check 4.5e-16 | vanishing curves: ['tr 0 det 3 (2 matrices)']
+Q(sqrt7): zeta_K(-1)=0.666667 calib 0.0e+00 S-check 8.9e-16 | vanishing curves: []

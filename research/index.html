@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" class="atlas-page page-guide">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1015"><title>Math collection guide</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1015;--panel:#121a22;--ink:#eef2ef;--muted:#b6c3c5;--accent:#88dfd0;--gold:#f4ca72;--rule:#30414a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(1060px,100%);margin:auto;padding:24px clamp(16px,4vw,48px) 55px}a{color:var(--accent);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.07;letter-spacing:-.045em;margin:30px 0 12px}h2{font-size:clamp(22px,4vw,29px);line-height:1.18;margin:28px 0 12px}h3{font-size:20px;margin:0 0 5px}p{color:var(--muted);margin:0 0 12px}
+.intro{max-width:62ch;font-size:18px}.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:18px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden;margin-top:24px}.feature div{padding:clamp(14px,3vw,24px)}.feature h2{margin:0 0 9px}.feature img{display:block;width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.grid article{border-top:1px solid var(--rule);padding:16px 0 12px}.links{display:flex;gap:7px 18px;flex-wrap:wrap}.code{padding:0;list-style:none}.code li{padding:10px 0;border-top:1px solid var(--rule)}.code strong{margin-right:8px}.code a{display:inline-block;margin-right:12px}
+@media(max-width:640px){.grid,.feature{grid-template-columns:minmax(0,1fr)}.feature{gap:0}.feature div{padding-bottom:9px}}
+</style><link rel="stylesheet" href="../assets/atlas.css"><link rel="stylesheet" href="../assets/math-entry.css"><script defer src="../assets/atlas.js"></script></head>
+<body>
+<header class="sitebar"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span>Math collection</a>
+<details class="site-directory">
+<summary>Explore <span aria-hidden="true"></span>
+</summary>
+<nav aria-label="Explore the collection"><a href="../chords.html">Chord Space</a><a href="../tonnetz.html">Tonnetz</a><a href="../tori.html">Space of Tori</a><a href="../inside.html">Inside</a><a href="../portraits.html">Portraits of the Zeros</a><a href="../zeta.html">Critical Line</a><a href="../research/index.html" aria-current="page">Collection guide</a><a href="../research/hilbert-half-turn/index.html">Hilbert half-turn</a><a href="../research/chord-space/checks.html">Chord research</a>
+</nav>
+</details>
+</header>
+<main class="atlas-main index-main" id="main">
+<section class="entry-hero guide-hero" aria-labelledby="guide-title">
+  <div class="entry-copy">
+    <p class="entry-name">Space of Tori</p>
+    <h1 id="guide-title">Dive into a cusp</h1>
+    <p>Fly over a surface made of torus shapes. Head for the fraction ⅓ and watch the ridges unfold.</p>
+    <div class="entry-actions"><a class="entry-primary" href="../tori.html">Open Space of Tori <span aria-hidden="true">↗</span></a></div>
+  </div>
+  <figure class="dive-plate"><img src="../assets/plates/cusp-dive.webp" width="700" height="487" alt="The folded 4D projection near the cusp at one third" fetchpriority="high"><figcaption>4D projection near ⅓</figcaption></figure>
+</section>
+<section class="guide-experiments" aria-labelledby="more-experiments">
+  <h2 id="more-experiments">More experiments</h2>
+  <nav aria-label="Choose an experiment">
+    <a id="tonnetz-title" href="../tonnetz.html#paths"><span>Tonnetz</span><strong>Hear two paths to F♯</strong><i aria-hidden="true">↗</i></a>
+    <a href="../chords.html#tri"><span>Chord Space</span><strong>Follow one voice up an octave</strong><i aria-hidden="true">↗</i></a>
+    <a href="../inside.html#hypercube"><span>Inside</span><strong>Compare a 4D and 5D cube</strong><i aria-hidden="true">↗</i></a>
+    <a href="../zeta.html"><span>Critical Line</span><strong>Find the first zeta zero</strong><i aria-hidden="true">↗</i></a>
+    <a href="../portraits.html"><span>Portraits of the Zeros</span><strong>Play a changing portrait</strong><i aria-hidden="true">↗</i></a>
+    <a href="../tori.html#hp"><span>Space of Tori</span><strong>Choose a torus on the map</strong><i aria-hidden="true">↗</i></a>
+  </nav>
+</section>
+<section class="index-research" id="code">
+<h2>Research</h2>
+<div class="index-papers"><a href="chord-space/checks.html">Does the chord hill survive? <span>↗</span></a><a href="hilbert-half-turn/index.html">Hilbert half-turn <span>↗</span></a>
+</div>
+<details class="fold">
+<summary>Code, methods and source data</summary>
+<div class="fold-body">
+<ul class="code">
+<li><strong>Chord roughness</strong><a href="chord-space/landscape.py">Original kernel</a><a href="chord-space/landscape_symmetry.py">Symmetry and hidden-voicing test</a><a href="chord-space/README.md">Methods</a>
+</li>
+<li><strong>Tonnetz tunings</strong><a href="tonnetz-tunings/edo.py">Tuning scan</a><a href="tonnetz-tunings/commas.py">Repeat vectors</a><a href="tonnetz-tunings/build_tonnetz.py">Figure generator</a>
+</li>
+<li><strong>Hilbert half-turn</strong><a href="hilbert-half-turn/hilbert.py">Series computation</a><a href="hilbert-half-turn/lam2.py">Ratio check</a><a href="hilbert-half-turn/README.md">Methods and logs</a>
+</li>
+<li><strong>Plato’s Key</strong><a href="platos-key/language-models/README.md">Language-model controls</a><a href="platos-key/grokking/README.md">Grokking experiments</a><a href="platos-key/holonomy/README.md">Ten models around a loop</a><a href="platos-key/ufo-grokking/README.md">Same task, different solutions</a>
+</li>
+</ul><a href="https://github.com/FibonacciAi/enter-the-tesseract/tree/main/research">Browse research on GitHub</a>
+</div>
+</details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>window.HEAD_MODELS=["mediapipe/face_landmarker.task","https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"];</script>
+<title>Critical Line Deep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Full-screen live zeta(s): 2D phase plot or 3D terrain, a prime sonar strip, and flight to t = 10^6. Single dark look on purpose. */
+:root{
+  --ink:#F3EFE6; --mute:#A7A398; --gold:#F2C14E; --glass:rgba(8,10,16,.64); --line:rgba(243,239,230,.14);
+  --display:"Space Grotesk",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;overflow:hidden;background:#05060A;color:var(--ink);overscroll-behavior:none}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{touch-action:none;cursor:crosshair}
+.hud{position:fixed;pointer-events:none;font-family:var(--mono)}
+#hv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#toast{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);padding:8px 12px;border-radius:10px;background:rgba(10,12,20,.82);border:1px solid var(--line);font-size:12px;max-width:min(360px,calc(100vw - 32px));text-align:center;opacity:0;transition:opacity .3s}#toast.on{opacity:1}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#head{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));padding:10px 14px;max-width:min(430px,calc(100vw - 130px))}
+#head h1{font:700 19px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+#head h1 span{color:var(--gold)}
+#head p{margin:6px 0 0;font:400 12px/1.45 var(--mono);color:var(--mute);display:none}body.about #head p{display:block!important}
+#info{pointer-events:auto;height:22px;width:22px;padding:0;border-radius:50%;font:600 12px var(--mono);margin-left:8px;vertical-align:3px;opacity:.7}
+.panel,#ctl,#zlab,#p4{transition:opacity .6s ease}
+body.bare .panel,body.bare #ctl,body.bare #zlab{opacity:0!important;pointer-events:none!important}
+#alt{display:inline-block;margin-top:6px;font:500 12px var(--mono);color:var(--gold)}
+#read{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 112px);padding:8px 11px;font-size:11.5px;line-height:1.5;max-width:min(430px,calc(100vw - 32px))}
+#read b{color:var(--ink);font-weight:500}
+#read .m{color:var(--mute)}
+#read .why{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.42;color:var(--ink);max-width:min(410px,calc(100vw - 60px))}
+#read .why b{color:var(--gold);font-weight:600}
+#ctl{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(560px,calc(100vw - 32px));pointer-events:auto;padding:6px}
+button,input{font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px}
+button{cursor:pointer}
+a.lnk{display:inline-flex;align-items:center;box-sizing:border-box;font:500 12px var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 10px;text-decoration:none;cursor:pointer}a.lnk:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button[aria-pressed="true"]{background:var(--gold);color:#1A1405;border-color:var(--gold)}
+input{width:112px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#zlab{right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 14px);font-size:11px;color:var(--mute);text-align:right;line-height:1.4}
+#p4{left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 205px);padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;pointer-events:auto;font-size:12px;width:min(330px,calc(100vw - 32px))}
+#p4[hidden]{display:none!important}
+#p4 .t4{grid-column:1/-1;color:var(--mute);font-size:11px;line-height:1.4}
+#p4 input[type=range]{width:100%;accent-color:var(--gold);height:20px;padding:0;border:0;background:none}
+#p4 button{grid-column:1/-1}
+@media (max-width:700px){#p4{top:calc(env(safe-area-inset-top,0px) + 96px);padding:8px 10px;gap:4px 8px;font-size:11px;width:min(300px,calc(100vw - 32px))}#p4 .t4{display:none}#p4 button{height:28px}}
+#err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;font:14px/1.6 var(--mono);color:var(--ink)}
+body.sonar #read{bottom:calc(env(safe-area-inset-bottom,0px) + 246px)}
+/* anchored layout: title in the top-left corner, controls docked as a bottom bar, readout sitting on the bar */
+#head{top:0;left:0;border-radius:0 0 12px 0;border-top:0;border-left:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px max(12px,env(safe-area-inset-left,0px))}
+#ctl{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(10px,env(safe-area-inset-left,0px));justify-content:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+#ctl::-webkit-scrollbar{display:none}#ctl>*{flex:0 0 auto}
+#read{left:0;border-radius:0 12px 0 0;border-left:0;border-bottom:0;padding:7px 11px 7px max(11px,env(safe-area-inset-left,0px))}
+#read .why{max-height:28vh;overflow:auto}
+@media (max-width:700px){#ctl{justify-content:flex-start}#head{max-width:calc(100vw - 110px)}}
+
+@media (max-width:700px){#read{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}#ctl{left:max(14px,env(safe-area-inset-left,0px));justify-content:flex-start}#head p{display:none}}
+
+/* ---- HUD design: solid corner chip, one solid bottom bar (readout left, grouped controls right), explanation card only while probing ---- */
+#head{background:rgba(9,11,17,.95);border-color:rgba(243,239,230,.10)}
+#ctl{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;overflow:visible;background:rgba(9,11,17,.96);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid rgba(243,239,230,.10)}
+#ctl #read{position:static;inset:auto;background:none;border:0;border-radius:0;padding:0 2px;flex:1 1 auto;min-width:0;max-width:none;font-size:11.5px;line-height:1.5;white-space:nowrap;backdrop-filter:none;-webkit-backdrop-filter:none}
+#read .r1,#read .r2{overflow:hidden;text-overflow:ellipsis}
+#read .r1 b{color:var(--gold);font-weight:500}#read .r2{color:var(--mute)}#read .dot{color:rgba(243,239,230,.28);margin:0 6px}
+#btns{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px}
+#btns::-webkit-scrollbar{display:none}#btns>*{flex:0 0 auto}
+.sep{width:1px;height:20px;background:rgba(243,239,230,.14);margin:0 3px}
+#why{left:max(12px,env(safe-area-inset-left,0px));max-width:min(420px,calc(100vw - 24px));padding:10px 13px;border-radius:12px;background:rgba(9,11,17,.96);border:1px solid rgba(243,239,230,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);font:400 12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);transition:opacity .35s ease;pointer-events:none}
+#why b{color:var(--gold);font-weight:600}
+#why:empty,body.idle #why{opacity:0}
+body.bare #head,body.bare #ctl,body.bare #zlab,body.bare #why{opacity:0!important;pointer-events:none!important}
+@media (max-width:900px){#ctl{left:0!important;right:0!important;flex-direction:column;align-items:stretch;gap:6px}#ctl #read{font-size:11px}#btns{justify-content:flex-start}}
+
+/* 4D controls docked as a strip on top of the bottom bar */
+#p4{position:fixed;left:0!important;right:0;top:auto!important;width:auto!important;display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))!important;border-radius:0;border-left:0;border-right:0;border-bottom:0;background:rgba(9,11,17,.96);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:11.5px}
+#p4[hidden]{display:none!important}
+#p4 label{color:var(--mute);white-space:nowrap}#p4 input[type=range]{flex:1 1 120px;min-width:70px;width:auto}#p4 button{flex:0 0 auto;height:28px}
+
+/* never cut off controls: wrap the button row instead of scrolling it, and keep clear of the viewer's corner button */
+#btns{flex-wrap:wrap;justify-content:flex-end;overflow:visible;row-gap:6px}
+#ctl #read{flex:0 1 420px}
+@media (min-width:901px){#ctl,#p4{padding-right:max(76px,env(safe-area-inset-right,0px))!important}}
+@media (max-width:900px){#btns{justify-content:flex-start}#ctl #read{flex:none}#btns button,#btns input{height:30px;padding:0 9px}#btns input{width:96px}.sep{display:none}}
+#p4.imm label[for=r2],#p4.imm #r2{display:none}
+
+/* phones: one scrolling row of buttons and short explanation cards, so the view keeps most of the screen */
+@media (max-width:640px){#btns{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}#why{font-size:12px;line-height:1.4;padding:8px 11px;max-height:24vh;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}}
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ov" aria-label="The Riemann zeta function, live. Drag to move or orbit, pinch or scroll to zoom."></canvas>
+
+<div class="hud panel" id="head">
+  <h1><span>ζ</span>(s), deep<button id="info" type="button" aria-expanded="false" aria-label="About this page">i</button></h1>
+  <p>Colour is the phase of ζ(s). Gold line: Re s = ½, where every zero you meet sits. Below height 2000 the zeros are mpmath's exact list; above it the page finds them itself from sign changes of Z(t), using the Riemann–Siegel formula. Checked to 3·10¹² by computer; proved for all heights in Lean (Nov 2026, review ongoing).</p>
+  <span id="alt"></span>
+</div>
+<div class="hud" id="zlab">Z(t) along the line</div>
+<div class="hud panel" id="p4" hidden>
+  <label for="r1">Re ↔ Im</label><input id="r1" type="range" min="0" max="1000" value="0">
+  <label for="r2">input ↔ output</label><input id="r2" type="range" min="0" max="1000" value="0">
+  <button id="spin4" aria-pressed="false">Turn</button>
+</div>
+<div class="hud panel" id="ctl">
+  <div id="read" aria-live="off"></div>
+  <div id="btns">
+    <button id="fly" aria-pressed="false">Fly up</button>
+    <button id="warp" title="Jump to the next power of ten">Warp ×10</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="mode" aria-label="Change colouring">Phase</button>
+    <button id="d3" aria-pressed="false">3D</button>
+    <button id="d4" aria-pressed="false">4D</button>
+    <button id="imm" aria-pressed="false">Immersive</button>
+    <button id="cam" aria-pressed="false">Close-up</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="son" aria-pressed="false">Primes</button>
+    <button id="gap" aria-pressed="false">Gaps</button>
+    <button id="snd" aria-pressed="false">Sound</button>
+    <a id="tori" class="lnk" href="tori.html" title="The space of tori: where these zeros echo">Space of tori</a>
+    <button id="hd" aria-pressed="false" hidden>Sensor</button>
+    <span class="sep" aria-hidden="true"></span>
+    <input id="zn" type="text" inputmode="decimal" placeholder="zero # / height" aria-label="Zero number up to 1517, or a height t">
+    <button id="go">Go</button>
+    <button id="home">Reset</button>
+  </div>
+</div>
+<div class="hud" id="why" role="status"></div>
+<video id="hv" playsinline muted aria-hidden="true"></video><div class="hud" id="toast" role="status" aria-live="polite"></div>
+<div id="err">This needs WebGL 2. Try a current Chrome, Safari or Firefox.</div>
+
+<script id="fn" type="x-shader">
+const float PI=3.141592653589793, TAU=6.283185307179586;
+uniform int uHi; uniform float uR[8]; uniform float uC0;
+uniform float uPhi0,uTh0,uL,uInvT,uX0,uP0,uQ; uniform int uM; uniform highp sampler2D uTex;
+vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cd(vec2 a,vec2 b){float d=dot(b,b);return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}
+vec2 cl(vec2 a){return vec2(log(length(a)),atan(a.y,a.x));}
+vec2 rot(float a){return vec2(cos(a),sin(a));}
+vec2 np(float n,vec2 s){float l=log(n);return exp(-s.x*l)*rot(mod(-s.y*l,TAU));}
+vec2 zem(vec2 s){
+  float t=abs(s.y);int N=int(max(12.0,ceil(t/3.0)+12.0));vec2 S=vec2(0.0);
+  for(int n=1;n<780;n++){if(n>=N)break;S+=np(float(n),s);}
+  float Nf=float(N);vec2 Ns=np(Nf,s);
+  S+=cd(Ns*Nf,vec2(s.x-1.0,s.y))+0.5*Ns;
+  vec2 T=cm(uC0*s,Ns/Nf);
+  for(int k=1;k<=8;k++){S+=T;if(k==8)break;vec2 m=cm(vec2(s.x+float(2*k-1),s.y),vec2(s.x+float(2*k),s.y));T=cm(T,m*(uR[k]/(Nf*Nf)));}
+  return S;
+}
+vec2 lgam(vec2 z){
+  vec2 acc=vec2(0.0),w=z;
+  for(int j=0;j<8;j++){acc+=cl(w);w.x+=1.0;}
+  vec2 lw=cl(w),zi=cd(vec2(1.0,0.0),w),zi2=cm(zi,zi);
+  vec2 r=cm(vec2(w.x-0.5,w.y),lw)-w+vec2(0.9189385332046727,0.0);
+  vec2 z3=cm(zi,zi2),z5=cm(z3,zi2),z7=cm(z5,zi2);
+  return r+zi/12.0-z3/360.0+z5/1260.0-z7/1680.0-acc;
+}
+vec2 lsin(vec2 s){float a=PI*s.x*0.5,b=PI*s.y*0.5;
+  if(b>15.0)return vec2(b-0.6931471805599453,PI*0.5-a);
+  if(b<-15.0)return vec2(-b-0.6931471805599453,a-PI*0.5);
+  return cl(vec2(sin(a)*cosh(b),cos(a)*sinh(b)));}
+vec2 lzLow(vec2 s){
+  if(s.x>=0.5)return cl(zem(s));
+  vec2 u=vec2(1.0-s.x,-s.y);
+  return vec2(s.x*0.6931471805599453+(s.x-1.0)*1.1447298858494002,s.y*1.8378770664093453)+lsin(s)+lgam(u)+cl(zem(u));
+}
+float psiRS(float p){float c=cos(TAU*p);if(abs(c)<1e-3){p+=2e-3;c=cos(TAU*p);}return cos(TAU*(p*p-p-0.0625))/c;}
+/* high altitude: s = (sigma, dt) relative to t0 held on the CPU in double precision */
+vec2 lzHigh(float sg,float dt){
+  float u=dt*uInvT,u2=u*u,lnr=u-u2*0.5+u2*u/3.0-u2*u2*0.25;
+  float q=dt*dt*uInvT*(0.5-dt*uInvT/6.0+dt*dt*uInvT*uInvT/12.0);
+  float Lt=uL-lnr;
+  float reChi=(sg-0.5)*Lt, imChi=uPhi0+dt*uL-q;
+  float th=uTh0+0.5*(-dt*uL+q);
+  float x=uP0+uX0*(u*0.5-u2*0.125+u2*u*0.0625);int mm=uM;
+  if(x>=1.0){x-=1.0;mm+=1;}else if(x<0.0){x+=1.0;mm-=1;}
+  vec2 A=vec2(0.0),B=vec2(0.0);
+  for(int n=1;n<=440;n++){if(n>mm)break;vec4 tx=texelFetch(uTex,ivec2(n-1,0),0);
+    float ph=tx.x+dt*tx.y;vec2 e=rot(ph);A+=exp(-sg*tx.y)*vec2(e.x,-e.y);B+=exp((sg-1.0)*tx.y)*e;}
+  float la=log(length(A)+1e-30),lb=reChi+log(length(B)+1e-30),M=max(la,lb);
+  vec2 z=A*exp(-M)+exp(reChi-M)*cm(rot(imChi),B);
+  float sgn=(mm-1)%2==0?1.0:-1.0;
+  float corr=sgn*uQ*pow(1.0+u,-0.25)*psiRS(x)*exp((0.5-sg)*0.5*(-Lt));
+  z+=corr*exp(-M)*rot(-th);
+  return vec2(M+log(length(z)),atan(z.y,z.x));
+}
+vec2 lz(vec2 s){return uHi==1?lzHigh(s.x,s.y):lzLow(s);}
+vec3 pal(float h){return 0.5+0.5*cos(TAU*(h+vec3(0.0,0.33,0.67)));}
+</script>
+
+<script id="fs2" type="x-shader">
+uniform vec2 uRes; uniform vec2 uC; uniform float uS; uniform int uMode;
+out vec4 o;
+void main(){
+  vec2 s=uC+(gl_FragCoord.xy-0.5*uRes)*uS;
+  vec2 L=lz(s);float lm=L.x,ar=L.y;
+  vec3 col=pal(ar/TAU);
+  float f=sin(6.0*ar),w=fwidth(f);float ph=1.0-smoothstep(0.0,1.4*w+1e-4,abs(f));
+  float lv=lm/0.6931471805599453;float dl=abs(fract(lv+0.5)-0.5)/max(fwidth(lv),1e-7);float ml=1.0-smoothstep(0.5,1.3,dl);
+  float saw=0.84+0.16*fract(lv);
+  vec3 c;
+  if(uMode==0){c=col*saw;c*=1.0-0.38*ph;c=mix(c,vec3(1.0),0.22*ml);}
+  else if(uMode==1){float hh=clamp(lm,-6.0,6.0);vec3 nrm=normalize(vec3(-dFdx(hh)/uS*0.55,-dFdy(hh)/uS*0.55,1.0));
+    float li=clamp(dot(nrm,normalize(vec3(-0.5,0.6,0.62))),0.0,1.0);c=col*(0.28+0.85*li);}
+  else{float a=exp(lm);float glow=exp(-9.0*a);c=mix(vec3(0.02,0.025,0.05),col*0.32,0.35)+vec3(1.0,0.78,0.32)*pow(glow,1.6)*1.35;c+=vec3(0.9,0.9,1.0)*0.10*ml;}
+  float sl=abs(s.x-0.5)/uS;c=mix(c,vec3(1.0,0.82,0.33),0.55*(1.0-smoothstep(0.6,1.8,sl)));
+  if(s.x>0.0&&s.x<1.0)c=mix(c,c*1.12+0.015,0.5);
+  o=vec4(pow(clamp(c,0.0,1.0),vec3(0.95)),1.0);
+}
+</script>
+
+<script id="vs3" type="x-shader">
+in vec2 g; uniform vec2 uO,uSz,uAsp; uniform float uHS; uniform mat4 uMVP;
+out vec2 vS; out vec3 vW;
+void main(){
+  vec2 s=uO+g*uSz;vec2 L=lz(s);float h=2.6*tanh(L.x/2.4);
+  vec3 w=vec3((g.x-0.5)*2.0*uAsp.x,h*uHS,-(g.y-0.5)*2.0*uAsp.y);
+  vS=s;vW=w;gl_Position=uMVP*vec4(w,1.0);
+}
+</script>
+<script id="fs3" type="x-shader">
+in vec2 vS; in vec3 vW; uniform vec3 uEye; uniform float uSu;
+out vec4 o;
+void main(){
+  vec2 L=lz(vS);float ar=L.y,lm=L.x;
+  vec3 col=pal(ar/TAU);
+  float f=sin(6.0*ar),w=fwidth(f);float ph=1.0-smoothstep(0.0,1.4*w+1e-4,abs(f));
+  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(n.y<0.0)n=-n;
+  float li=clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.0,1.0);
+  vec3 c=col*(0.22+0.9*li)*(1.0-0.3*ph);
+  if(lm<-3.6)c=mix(c,vec3(1.0,0.86,0.45),0.8*smoothstep(-3.6,-5.6,lm));
+  float sl=abs(vS.x-0.5)/uSu;c=mix(c,vec3(1.0,0.84,0.38),0.5*(1.0-smoothstep(0.004,0.012,sl)));
+  float d=length(vW-uEye);c=mix(c,vec3(0.02,0.025,0.045),clamp((d-2.2)/4.5,0.0,0.85));
+  o=vec4(pow(clamp(c,0.0,1.0),vec3(0.95)),1.0);
+}
+</script>
+
+<script id="vs4" type="x-shader">
+in vec2 g; uniform vec2 uO,uSz,uAsp; uniform float uK; uniform mat4 uR4; uniform mat4 uMVP;
+out vec2 vS; out vec4 v4; out vec3 vW; out vec2 vG;
+void main(){
+  vG=g;vec2 s=uO+g*uSz;vec2 L=lz(s);float m=exp(L.x);float r=1.6*tanh(min(m/1.6,9.0));
+  vec4 p=vec4((g.x-0.5)*2.0*uAsp.x,(g.y-0.5)*2.0*uAsp.y,r*cos(L.y),r*sin(L.y));
+  vec4 q=uR4*p;vS=s;v4=q;vec3 w=vec3(q.x,q.z*uK,-q.y);vW=w;gl_Position=uMVP*vec4(w,1.0);
+}
+</script>
+<script id="fs4" type="x-shader">
+in vec2 vS; in vec4 v4; in vec3 vW; in vec2 vG; uniform vec3 uEye;
+uniform vec2 uO,uSz,uAsp; uniform float uK; uniform mat4 uR4;
+out vec4 o;
+/* exact surface point for any grid coordinate, so colour, contours and normals are smooth at any zoom */
+vec4 P4(vec2 gg){vec2 L=lz(uO+gg*uSz);float r=1.6*tanh(min(exp(min(L.x,20.0))/1.6,9.0));
+  return uR4*vec4((gg.x-0.5)*2.0*uAsp.x,(gg.y-0.5)*2.0*uAsp.y,r*cos(L.y),r*sin(L.y));}
+vec3 W4(vec4 q){return vec3(q.x,q.z*uK,-q.y);}
+void main(){
+  vec4 q=uHi==1?v4:P4(vG);float hid=q.w,ht=q.z;float c=clamp(hid/1.1,-1.0,1.0);
+  vec3 neg=vec3(0.22,0.48,1.0),pos=vec3(1.0,0.36,0.24),mid=vec3(0.96,0.95,0.92);
+  vec3 col=c<0.0?mix(mid,neg,-c):mix(mid,pos,c);
+  float e=uHi==1?2.0/256.0:0.6/256.0;vec3 w0=uHi==1?W4(P4(vG)):W4(q);vec3 n=normalize(cross(W4(P4(vG+vec2(e,0.0)))-w0,W4(P4(vG+vec2(0.0,e)))-w0));
+  vec3 V=normalize(uEye-w0);if(dot(n,V)<0.0)n=-n;float ndv=clamp(dot(n,V),0.0,1.0);
+  vec3 L1=normalize(vec3(-0.4,0.85,0.35)),L2=normalize(vec3(0.7,0.25,-0.6));
+  float d1=clamp(dot(n,L1),0.0,1.0),d2=clamp(dot(n,L2),0.0,1.0),sp=pow(clamp(dot(n,normalize(L1+V)),0.0,1.0),48.0);
+  float rim=pow(1.0-ndv,3.0);
+  col=col*(0.22+0.68*d1+0.22*d2)+0.32*sp*vec3(1.0,0.97,0.9)+0.3*rim*mix(col,vec3(1.0),0.4);
+  float dh=abs(ht)/max(fwidth(ht),1e-6),dz=abs(hid)/max(fwidth(hid),1e-6);
+  col=mix(col,vec3(1.0,0.78,0.25),1.0-smoothstep(0.8,2.2,dh));
+  col=mix(col,vec3(0.05,0.05,0.08),0.85*(1.0-smoothstep(0.8,2.2,dz)));
+  float d=length(vW-uEye);col=mix(col,vec3(0.02,0.025,0.045),clamp((d-2.4)/5.0,0.0,0.8));
+  o=vec4(pow(clamp(col,0.0,1.0),vec3(0.95)),1.0);
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+/* ---------- double precision zeta ---------- */
+var BB=[1/6,-1/30,1/42,-1/30,5/66,-691/2730,7/6,-3617/510],CC=[],f=1,k;
+for(k=1;k<=8;k++){f*=(2*k-1)*(2*k);CC.push(BB[k-1]/f);}
+var RR=[0];for(k=1;k<8;k++)RR.push(CC[k]/CC[k-1]);
+var TP=2*Math.PI;
+function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function cdiv(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+function clog(a){return [Math.log(Math.hypot(a[0],a[1])),Math.atan2(a[1],a[0])];}
+function npow(n,s){var l=Math.log(n),m=Math.exp(-s[0]*l),p=-s[1]*l;return [m*Math.cos(p),m*Math.sin(p)];}
+function zetaEM(s){var t=Math.abs(s[1]),N=Math.max(12,Math.ceil(t/3)+12),S=[0,0],n;
+  for(n=1;n<N;n++){var p=npow(n,s);S[0]+=p[0];S[1]+=p[1];}
+  var Ns=npow(N,s),tail=cdiv([Ns[0]*N,Ns[1]*N],[s[0]-1,s[1]]);S[0]+=tail[0]+Ns[0]/2;S[1]+=tail[1]+Ns[1]/2;
+  var T=cmul([CC[0]*s[0],CC[0]*s[1]],[Ns[0]/N,Ns[1]/N]);
+  for(var j=1;j<=8;j++){S[0]+=T[0];S[1]+=T[1];if(j===8)break;var m=cmul([s[0]+2*j-1,s[1]],[s[0]+2*j,s[1]]);T=cmul(T,[m[0]*RR[j]/(N*N),m[1]*RR[j]/(N*N)]);}
+  return S;}
+function lgamma(z){var acc=[0,0],w=[z[0],z[1]];for(var j=0;j<8;j++){var l=clog(w);acc[0]+=l[0];acc[1]+=l[1];w=[w[0]+1,w[1]];}
+  var lw=clog(w),zi=cdiv([1,0],w),zi2=cmul(zi,zi),r=cmul([w[0]-0.5,w[1]],lw);r=[r[0]-w[0]+0.9189385332046727,r[1]-w[1]];
+  var z3=cmul(zi,zi2),z5=cmul(z3,zi2),z7=cmul(z5,zi2);
+  return [r[0]+zi[0]/12-z3[0]/360+z5[0]/1260-z7[0]/1680-acc[0],r[1]+zi[1]/12-z3[1]/360+z5[1]/1260-z7[1]/1680-acc[1]];}
+function lsin(s){var a=Math.PI*s[0]/2,b=Math.PI*s[1]/2;if(b>15)return [b-Math.LN2,Math.PI/2-a];if(b<-15)return [-b-Math.LN2,a-Math.PI/2];
+  return clog([Math.sin(a)*Math.cosh(b),Math.cos(a)*Math.sinh(b)]);}
+function logzetaLow(s){if(s[0]>=0.5)return clog(zetaEM(s));var u=[1-s[0],-s[1]],lz=clog(zetaEM(u)),lg=lgamma(u),ls=lsin(s);
+  return [s[0]*Math.LN2+(s[0]-1)*Math.log(Math.PI)+ls[0]+lg[0]+lz[0],s[1]*Math.LN2+s[1]*Math.log(Math.PI)+ls[1]+lg[1]+lz[1]];}
+function theta(t){var a=Math.abs(t);if(a<1)return 0;var v=a/2*Math.log(a/TP)-a/2-Math.PI/8+1/(48*a)+7/(5760*a*a*a)+31/(80640*Math.pow(a,5));return t<0?-v:v;}
+function psi(p){var c=Math.cos(TP*p);if(Math.abs(c)<1e-6){p+=1e-6;c=Math.cos(TP*p);}return Math.cos(TP*(p*p-p-1/16))/c;}
+function ZRS(t){var x=Math.sqrt(t/TP),m=Math.floor(x),p=x-m,th=theta(t),s=0;for(var n=1;n<=m;n++)s+=Math.cos(th-t*Math.log(n))/Math.sqrt(n);
+  return 2*s+((m-1)%2===0?1:-1)*Math.pow(TP/t,0.25)*psi(p);}
+function zetaAFE(sg,t){var x=Math.sqrt(t/TP),m=Math.floor(x),p=x-m,A=[0,0],B=[0,0];
+  for(var n=1;n<=m;n++){var l=Math.log(n),ph=t*l,a=Math.exp(-sg*l),b=Math.exp((sg-1)*l);A[0]+=a*Math.cos(ph);A[1]-=a*Math.sin(ph);B[0]+=b*Math.cos(ph);B[1]+=b*Math.sin(ph);}
+  var L=Math.log(TP/t),re=(sg-0.5)*L,im=t*L+t+Math.PI/4,la=Math.log(Math.hypot(A[0],A[1])+1e-300),lb=re+Math.log(Math.hypot(B[0],B[1])+1e-300),M=Math.max(la,lb);
+  var ea=Math.exp(-M),eb=Math.exp(re-M),cr=eb*Math.cos(im),ci=eb*Math.sin(im),z=[A[0]*ea+cr*B[0]-ci*B[1],A[1]*ea+cr*B[1]+ci*B[0]];
+  var th=theta(t),c=((m-1)%2===0?1:-1)*Math.pow(TP/t,0.25)*psi(p)*Math.pow(t/TP,(0.5-sg)/2)*ea;
+  z[0]+=c*Math.cos(-th);z[1]+=c*Math.sin(-th);var lz=clog(z);return [lz[0]+M,lz[1]];}
+function hardyZlow(t){var z=zetaEM([0.5,t]),th=theta(t);return z[0]*Math.cos(th)-z[1]*Math.sin(th);}
+function Zt(t){return t>1900?ZRS(t):hardyZlow(t);}
+function logzeta(s){return s[1]>1900?zetaAFE(s[0],s[1]):logzetaLow(s);}
+function nvm(T){return T>1?theta(T)/Math.PI+1:0;}
+
+var ZEROS=[14.134725142, 21.022039639, 25.01085758, 30.424876126, 32.935061588, 37.586178159, 40.918719012, 43.327073281, 48.005150881, 49.773832478, 52.970321478, 56.446247697, 59.347044003, 60.831778525, 65.112544048, 67.079810529, 69.546401711, 72.067157674, 75.704690699, 77.144840069, 79.33737502, 82.910380854, 84.735492981, 87.425274613, 88.809111208, 92.491899271, 94.651344041, 95.870634228, 98.831194218, 101.317851006, 103.72553804, 105.446623052, 107.168611184, 111.029535543, 111.874659177, 114.320220915, 116.226680321, 118.790782866, 121.370125002, 122.946829294, 124.256818554, 127.51668388, 129.5787042, 131.087688531, 133.497737203, 134.756509753, 138.116042055, 139.736208952, 141.123707404, 143.111845808, 146.000982487, 147.422765343, 150.053520421, 150.925257612, 153.024693811, 156.112909294, 157.597591818, 158.849988171, 161.188964138, 163.030709687, 165.537069188, 167.184439978, 169.094515416, 169.911976479, 173.41153652, 174.754191523, 176.441434298, 178.377407776, 179.91648402, 182.207078484, 184.874467848, 185.598783678, 187.228922584, 189.416158656, 192.026656361, 193.079726604, 195.26539668, 196.876481841, 198.015309676, 201.264751944, 202.493594514, 204.189671803, 205.394697202, 207.906258888, 209.576509717, 211.690862595, 213.34791936, 214.547044783, 216.169538508, 219.067596349, 220.714918839, 221.430705555, 224.007000255, 224.98332467, 227.42144428, 229.337413306, 231.2501887, 231.987235253, 233.693404179, 236.524229666, 237.769820481, 239.555477573, 241.049157796, 242.823271934, 244.070898497, 247.136990075, 248.10199006, 249.573689645, 251.014947795, 253.069986748, 255.306256455, 256.380713694, 258.610439492, 259.87440699, 260.805084505, 263.573893905, 265.557851839, 266.614973782, 267.921915083, 269.970449024, 271.494055642, 273.459609188, 275.587492649, 276.452049503, 278.25074353, 279.229250928, 282.465114765, 283.211185733, 284.835963981, 286.667445363, 287.911920501, 289.579854929, 291.846291329, 293.558434139, 294.965369619, 295.573254879, 297.979277062, 299.840326054, 301.649325462, 302.69674959, 304.864371341, 305.728912602, 307.219496128, 310.109463147, 311.16514153, 312.427801181, 313.985285731, 315.475616089, 317.734805942, 318.853104256, 321.160134309, 322.144558672, 323.466969558, 324.862866052, 327.443901262, 329.03307168, 329.953239728, 331.474467583, 333.645378525, 334.211354833, 336.841850428, 338.339992851, 339.858216725, 341.042261111, 342.05487751, 344.66170294, 346.347870566, 347.272677584, 349.316260871, 350.408419349, 351.878649025, 353.488900489, 356.017574977, 357.151302252, 357.952685102, 359.743754953, 361.289361696, 363.331330579, 364.736024114, 366.212710288, 367.993575482, 368.968438096, 370.050919212, 373.061928372, 373.864873911, 375.825912767, 376.324092231, 378.43668025, 379.872975347, 381.484468617, 383.44352945, 384.956116815, 385.861300846, 387.222890222, 388.846128354, 391.456083564, 392.24508334, 393.427743844, 395.582870011, 396.381854223, 397.91873621, 399.985119876, 401.839228601, 402.861917764, 404.2364418, 405.13438746, 407.581460387, 408.947245502, 410.513869193, 411.972267804, 413.26273607, 415.018809755, 415.455214996, 418.38770579, 419.861364818, 420.643827625, 422.076710059, 423.716579627, 425.069882494, 427.208825084, 428.127914077, 430.328745431, 431.301306931, 432.138641735, 433.889218481, 436.161006433, 437.581698168, 438.621738656, 439.918442214, 441.683199201, 442.904546303, 444.319336278, 446.860622696, 447.441704194, 449.148545685, 450.12694578, 451.403308445, 453.986737807, 454.974683769, 456.328426689, 457.903893064, 459.513415281, 460.087944422, 462.065367275, 464.057286911, 465.671539211, 466.570286931, 467.43904621, 469.536004559, 470.773655478, 472.799174662, 473.835232345, 475.600339369, 476.769015237, 478.075263767, 478.942181535, 481.830339376, 482.834782791, 483.851427212, 485.539148129, 486.528718262, 488.38056709, 489.661761578, 491.398821594, 493.314441582, 493.957997805, 495.358828822, 496.429696216, 498.58078243, 500.309084942, 501.604446965, 502.276270327, 504.499773313, 505.415231742, 506.46415271, 508.800700336, 510.264227944, 511.5622897, 512.623144531, 513.668985555, 515.435057167, 517.589668572, 518.234223148, 520.106310412, 521.525193449, 522.456696178, 523.960530892, 525.077385687, 527.903641601, 528.406213852, 529.806226319, 530.866917884, 532.688183028, 533.779630754, 535.664314076, 537.069759083, 538.428526176, 540.213166376, 540.631390247, 541.847437121, 544.323890101, 545.636833249, 547.010912058, 547.931613364, 549.497567563, 550.970010039, 552.049572201, 553.764972119, 555.792020562, 556.899476407, 557.564659172, 559.316237029, 560.240807497, 562.559207616, 564.160879111, 564.506055938, 566.698787683, 567.731757901, 568.92395518, 570.051114782, 572.419984132, 573.614610527, 575.093886014, 575.807247141, 577.039003472, 579.098834672, 580.136959362, 581.946576266, 583.236088219, 584.561705903, 585.984563205, 586.742771891, 588.139663266, 590.660397517, 591.725858065, 592.5713583, 593.974714682, 595.728153697, 596.362768328, 598.493077346, 599.545640364, 601.602136736, 602.579167886, 603.625618904, 604.616218494, 606.383460422, 608.413217311, 609.389575155, 610.839162938, 611.774209621, 613.599778676, 614.646237872, 615.538563369, 618.112831366, 619.184482598, 620.272893672, 621.709294528, 622.37500274, 624.269900018, 626.019283428, 627.268396851, 628.325862359, 630.473887438, 630.805780927, 632.225141167, 633.546858252, 635.523800311, 637.39719316, 637.925513981, 638.927938267, 640.694794669, 641.945499666, 643.278883781, 644.99057823, 646.348191596, 647.761753004, 648.786400889, 650.197519345, 650.668683891, 653.649571605, 654.301920586, 655.709463022, 656.964084599, 658.175614419, 659.663845973, 660.716732595, 662.296586431, 664.244604652, 665.342763096, 666.515147704, 667.148494895, 668.97584882, 670.323585206, 672.458183584, 673.043578286, 674.35589781, 676.139674364, 677.230180669, 677.800444746, 679.742197883, 681.894991533, 682.60273502, 684.013549814, 684.972629862, 686.163223588, 687.961543185, 689.368941362, 690.474735032, 692.451684416, 693.176970061, 694.5339087, 695.726335921, 696.6260699, 699.132095476, 700.296739132, 701.301742955, 702.227343146, 704.033839296, 705.125813955, 706.1846548, 708.269070885, 709.22958857, 711.13027418, 711.900289914, 712.74938347, 714.082771821, 716.112396454, 717.482569703, 718.742786545, 719.697100988, 721.351162219, 722.277504976, 723.845821045, 724.56261389, 727.05640323, 728.405481589, 728.758749796, 730.416482123, 731.417354919, 732.818052714, 734.789643252, 735.765459209, 737.052928912, 738.580421171, 739.909523674, 740.573807447, 741.757335573, 743.895013142, 745.344989551, 746.499305899, 747.674563624, 748.242754465, 750.655950362, 750.966381067, 752.887621567, 754.322370472, 755.839308976, 756.76824844, 758.101729246, 758.900238225, 760.282366984, 762.70003325, 763.593066173, 764.307522724, 766.0875401, 767.218472156, 768.281461807, 769.693407253, 771.070839314, 772.961617566, 774.117744628, 775.047847097, 775.999711963, 777.29974853, 779.157076949, 780.348925004, 782.137664391, 782.597943946, 784.288822612, 785.739089701, 786.461147451, 787.468463816, 790.059092364, 790.831620468, 792.427707609, 792.888652563, 794.48379187, 795.606596156, 797.263470038, 798.707570166, 799.654336211, 801.604246463, 802.541984878, 803.243096204, 804.762239113, 805.861635667, 808.151814936, 809.197783363, 810.081804886, 811.184358847, 812.771108389, 814.045913608, 814.870539626, 816.727737714, 818.380668866, 819.204642171, 820.721898444, 821.713454133, 822.197757493, 824.526293872, 826.039287377, 826.905810954, 828.3401743, 829.437010968, 830.895884053, 831.799777659, 833.003640909, 834.651915148, 836.693576188, 837.34733506, 838.249021993, 839.46539481, 841.036389829, 842.041354207, 844.166196607, 844.805993976, 846.194769928, 847.97171764, 848.489281181, 849.862274349, 850.645448466, 853.163112583, 854.09551172, 855.286710244, 856.484117491, 857.310740603, 858.904026466, 860.410670896, 861.171098213, 863.189719772, 864.34082393, 865.594664327, 866.423739904, 867.693122612, 868.670494229, 870.846902326, 872.188750822, 873.098978971, 873.908389235, 875.985285109, 876.600825833, 877.654698341, 879.38095197, 880.834648848, 882.386696627, 883.430331839, 884.198743115, 885.27230448, 886.852801963, 888.475566674, 889.735294294, 890.813132113, 892.38643326, 893.119117567, 894.886292321, 895.397919675, 896.632251556, 899.221522668, 899.858884608, 900.849739861, 902.243207587, 903.099674443, 904.702902722, 905.829940758, 907.656729469, 908.333543645, 910.186334057, 911.234951486, 912.3310456, 912.823999247, 914.730096958, 916.355000809, 917.82537757, 918.836535244, 919.44834444, 921.156395507, 922.500629307, 923.285719802, 924.773483933, 926.551552785, 927.850858986, 928.663659329, 929.874092851, 931.009211337, 931.852740746, 934.385306837, 934.995424864, 936.228649379, 937.532925712, 939.024300899, 939.660940615, 941.156999642, 942.052341643, 944.18803581, 945.333562503, 946.765842205, 947.079183096, 948.346646255, 950.151612685, 951.033248734, 952.72798862, 954.12971927, 954.829308938, 956.675479343, 957.510052596, 958.41459339, 959.459168807, 961.669572474, 963.182086671, 963.567040192, 965.055579624, 966.110754818, 967.371153766, 968.636301906, 970.125610557, 971.071491486, 973.185361294, 973.873078993, 974.774635066, 976.178502421, 976.917202117, 978.766671535, 980.57800064, 981.288615302, 982.396485169, 983.575076006, 985.186928656, 986.13051511, 986.756008408, 988.992622371, 990.223917804, 991.374294148, 992.728696337, 993.214580957, 994.404590571, 996.205336164, 997.511934752, 998.827547137, 999.791571557, 1001.349482638, 1002.404305488, 1003.267808179, 1004.675044121, 1005.543420304, 1008.006704307, 1008.795709901, 1009.806590747, 1010.569757011, 1012.410042516, 1013.058638098, 1014.689632622, 1016.060178943, 1017.266402364, 1018.605572519, 1019.912439744, 1020.917475017, 1021.5443445, 1022.885270912, 1025.265724198, 1025.707944371, 1027.467693516, 1028.128964255, 1029.227297444, 1030.897368791, 1031.833180297, 1032.812883035, 1034.61291553, 1036.195917358, 1037.024707646, 1038.087752241, 1039.077401437, 1040.264037938, 1041.621528015, 1043.62395435, 1044.514975829, 1045.107042353, 1047.089817484, 1047.98714749, 1048.953785195, 1049.996284257, 1051.576571843, 1053.245785158, 1054.781039478, 1055.002146476, 1056.688847364, 1057.10004366, 1059.133769107, 1060.139518562, 1061.501304465, 1062.915381508, 1064.071551072, 1065.121855106, 1066.463223469, 1067.418860121, 1067.990000079, 1070.535041997, 1071.618623215, 1072.543998011, 1073.570353165, 1074.747771044, 1076.266625594, 1076.924056066, 1078.647198481, 1079.809965429, 1081.171002343, 1082.952749723, 1083.295466514, 1084.18326431, 1085.647831209, 1086.91199899, 1088.755724675, 1089.795337924, 1090.863191026, 1091.728472967, 1093.440873272, 1094.284457524, 1095.433084759, 1096.401917795, 1098.841015467, 1099.360667179, 1100.574460622, 1101.839111169, 1102.5517799, 1103.732297175, 1105.617188831, 1106.774371676, 1107.774531955, 1109.158918857, 1110.444142994, 1111.443504765, 1112.432995408, 1113.397595115, 1115.065359462, 1116.787253881, 1117.965919669, 1118.684134861, 1119.473247426, 1121.155937676, 1122.458621357, 1123.101117388, 1125.314729398, 1125.763442429, 1127.658023527, 1128.430224614, 1129.728996777, 1130.391597896, 1131.495085562, 1133.708625669, 1134.885654592, 1135.562213975, 1136.929293481, 1138.15158978, 1138.99234182, 1140.721848172, 1141.261022964, 1142.858659608, 1144.782299519, 1145.485327517, 1146.576814925, 1147.501776523, 1148.615277209, 1149.982601028, 1151.562814724, 1152.943128531, 1153.890303716, 1154.697519535, 1156.621567834, 1157.432314576, 1158.001609027, 1159.480657019, 1161.396644634, 1162.487528602, 1163.701031683, 1164.737586351, 1165.271227706, 1166.94361341, 1168.08627161, 1169.698356885, 1170.463638578, 1172.120681866, 1173.305687764, 1174.232766856, 1175.215452396, 1176.63287581, 1177.106304422, 1179.701223502, 1180.653543787, 1181.267318152, 1182.582270347, 1183.712775296, 1185.155842847, 1185.875358695, 1187.345161493, 1188.856444298, 1189.963636498, 1191.482605926, 1192.218611478, 1193.324021427, 1193.857427135, 1196.034671749, 1197.071786659, 1198.686569105, 1199.356513708, 1200.532692031, 1201.810334857, 1203.137350861, 1203.855247594, 1204.985492171, 1206.870499794, 1208.47145995, 1208.989484168, 1209.898030088, 1211.416115893, 1212.113153066, 1213.59837268, 1215.389975065, 1216.183722033, 1217.174482498, 1219.050028177, 1219.614471311, 1220.816347691, 1221.692242483, 1222.952484095, 1225.018330024, 1225.855020761, 1227.231827641, 1227.917141614, 1228.793154363, 1230.584603154, 1231.562273878, 1232.529587041, 1234.277816653, 1235.502548527, 1236.399017466, 1237.977298514, 1238.457232796, 1239.490807147, 1240.813471785, 1243.078076398, 1243.538146526, 1244.851433967, 1245.655866188, 1247.37256197, 1248.063061053, 1249.159887953, 1250.672397276, 1251.659832004, 1253.673577852, 1254.431328422, 1255.408230645, 1256.181214198, 1257.541219413, 1258.779233489, 1260.344548316, 1261.611717161, 1262.556614, 1263.676732844, 1264.957223007, 1266.179037761, 1267.200345612, 1267.570571779, 1270.118921886, 1271.134299632, 1272.083959599, 1273.261144633, 1274.196220889, 1275.092030316, 1276.842171556, 1277.763091986, 1279.332843317, 1280.155794409, 1281.82872696, 1283.000491387, 1283.335032139, 1284.854795155, 1285.695023331, 1287.410026617, 1289.165351533, 1290.10477152, 1290.417708073, 1291.945870968, 1293.493981557, 1294.118474378, 1295.365363505, 1296.801110992, 1298.256527068, 1299.405171251, 1300.490018982, 1301.495516681, 1302.346742379, 1303.273200229, 1305.401672188, 1306.508393313, 1307.267242108, 1308.988196518, 1309.421532493, 1311.056570511, 1311.966940608, 1313.031599369, 1314.052565652, 1316.212112603, 1317.072986035, 1318.171279132, 1318.947880597, 1319.931082878, 1321.628138552, 1322.258067123, 1324.224978719, 1325.237624359, 1325.98196963, 1327.635281108, 1329.043517997, 1329.205018785, 1330.42993712, 1331.827591385, 1333.67352261, 1334.747329052, 1335.694974526, 1336.690184653, 1337.68879181, 1338.923164599, 1340.426400457, 1341.166272253, 1342.608507884, 1344.156044004, 1345.477106261, 1345.731413255, 1347.519471751, 1348.017238019, 1349.085194014, 1351.296206374, 1352.210465159, 1353.483338358, 1353.886781972, 1355.680595321, 1356.60565571, 1357.771742829, 1358.460160399, 1360.393144762, 1361.393074714, 1363.022328603, 1363.879190797, 1364.576584897, 1365.493733551, 1367.10409097, 1368.330193308, 1369.686949077, 1370.973522768, 1371.686553553, 1373.202914562, 1374.154798659, 1375.302392345, 1376.161779994, 1377.177633642, 1379.683283029, 1380.148578442, 1381.073977149, 1382.345662978, 1383.297591008, 1384.444415848, 1385.663777011, 1387.326647663, 1387.921454127, 1389.565831798, 1390.705490286, 1391.853200443, 1392.644027789, 1393.433401741, 1394.884184676, 1396.544163124, 1397.834623321, 1398.837675201, 1399.839472941, 1400.426946297, 1402.56434725, 1402.973747641, 1404.006292171, 1405.666975059, 1407.085142776, 1408.136307496, 1409.32068108, 1410.024810726, 1411.257056816, 1411.965653462, 1413.843148789, 1415.585784795, 1415.781581303, 1417.102822934, 1418.696963852, 1419.422480946, 1420.416526324, 1421.850567187, 1422.461310988, 1424.46304567, 1425.873469245, 1426.645979682, 1427.365671109, 1428.592305876, 1429.650477276, 1431.218313673, 1432.049740893, 1433.821940737, 1434.584942168, 1435.692907383, 1437.226721624, 1438.006284842, 1438.949552747, 1439.622793078, 1441.960987505, 1442.911059581, 1444.041930706, 1445.072278459, 1445.83008478, 1447.2262271, 1448.323853516, 1449.488771281, 1450.773561858, 1451.835297999, 1453.737596757, 1454.22601126, 1455.31209124, 1456.167797608, 1457.539001668, 1458.393777369, 1460.688270535, 1461.245443345, 1462.266123266, 1463.28689119, 1464.696903298, 1465.889557614, 1466.505621108, 1467.703989586, 1469.347649878, 1470.966589127, 1471.388764527, 1473.020132324, 1473.745649186, 1474.203221566, 1476.092127038, 1477.435191148, 1478.441395973, 1479.759918706, 1480.766879018, 1481.96468421, 1483.032959958, 1484.143580882, 1484.817883231, 1486.171349028, 1488.116337976, 1489.252466946, 1489.970892205, 1490.670693815, 1492.180090544, 1493.330835421, 1494.155368614, 1495.768832979, 1497.065505572, 1497.747360933, 1499.640824747, 1500.351951517, 1501.119324922, 1502.346063292, 1503.090933127, 1505.261529655, 1506.152986138, 1507.407505164, 1508.25303103, 1509.280419363, 1510.391797446, 1511.923005459, 1512.589764705, 1513.58976554, 1515.708343587, 1516.435989719, 1517.719806254, 1518.414791487, 1519.741009494, 1520.27362222, 1521.901909065, 1523.486047149, 1524.724892161, 1525.227837234, 1526.55231191, 1528.040930429, 1529.034456729, 1529.369975365, 1531.02074297, 1532.222326939, 1533.886977913, 1535.042277471, 1535.769502395, 1536.620701824, 1537.651062168, 1539.302854856, 1540.03027014, 1541.742248763, 1542.496522923, 1544.118670055, 1544.834608228, 1546.091197786, 1547.297581121, 1547.806563802, 1548.871348179, 1551.273845326, 1552.006872838, 1552.73610533, 1554.15651911, 1554.921285165, 1556.162987498, 1557.394507018, 1558.339152852, 1559.781154391, 1560.876475778, 1562.41015318, 1563.385400958, 1564.17794046, 1564.915788262, 1566.266415602, 1567.623450717, 1569.022477804, 1570.509277867, 1571.045381486, 1571.845352088, 1573.80656333, 1574.23091543, 1575.638154952, 1576.161352363, 1578.118826946, 1579.514055068, 1580.372081625, 1581.363551773, 1582.329486944, 1583.394693435, 1584.234848066, 1586.29321075, 1587.004342107, 1588.163404029, 1589.35794595, 1590.835904321, 1591.293884374, 1592.637167039, 1593.584808189, 1594.442689656, 1596.48449241, 1597.715895944, 1598.42079855, 1599.61934895, 1600.048044903, 1601.911946229, 1602.815404794, 1603.655202996, 1605.521646647, 1606.293418127, 1607.556905212, 1608.836295305, 1610.00326419, 1610.253823163, 1611.43714127, 1613.078855451, 1614.710627852, 1615.574608719, 1616.398394842, 1617.734684841, 1618.537517832, 1619.952501261, 1620.774310821, 1622.098751698, 1622.977767699, 1625.021856658, 1625.987020164, 1626.399919312, 1627.755441276, 1628.715316857, 1629.658668955, 1631.194814552, 1632.798183571, 1633.51251689, 1634.516822662, 1635.718366326, 1637.089190173, 1637.994643586, 1638.599658304, 1639.82123573, 1641.899819009, 1642.489779822, 1644.15206596, 1644.713745775, 1645.573760363, 1646.624866593, 1648.270598223, 1649.118535409, 1650.416988983, 1651.732693341, 1652.6710659, 1654.205896759, 1654.726652393, 1655.822775677, 1657.1142364, 1657.567101179, 1660.019980338, 1660.860056833, 1661.836892884, 1662.377202549, 1664.057265418, 1664.968004486, 1665.877640414, 1667.241125052, 1668.368229327, 1669.669728452, 1671.047182433, 1671.984259334, 1672.963370831, 1673.687445334, 1674.648462097, 1676.362486324, 1677.691227142, 1678.630368091, 1680.077946717, 1680.504770113, 1681.812320174, 1683.273289261, 1684.171656837, 1684.558863253, 1686.421121948, 1688.080142693, 1688.93386851, 1689.703154256, 1691.051559917, 1691.515192892, 1693.05302093, 1694.017564653, 1695.832554474, 1696.65499744, 1697.342514287, 1699.229547188, 1699.966817267, 1700.820303245, 1701.825550997, 1702.923249764, 1704.291412427, 1706.256032432, 1706.615665035, 1707.912312493, 1708.512116178, 1709.780842299, 1711.137603259, 1712.155397654, 1713.055341728, 1714.717145255, 1715.82528304, 1716.769983717, 1717.974485066, 1718.954152499, 1719.724469322, 1720.498070948, 1722.84466174, 1723.532822631, 1724.733958738, 1725.63862802, 1726.60570074, 1728.166506761, 1728.64448648, 1730.023872545, 1731.014193762, 1732.430169859, 1733.840825021, 1735.175466021, 1735.624715343, 1736.305662733, 1737.893884787, 1738.783237589, 1740.16911568, 1741.779167809, 1742.467680721, 1743.426436859, 1744.721511938, 1746.097498596, 1746.595456627, 1747.781695528, 1748.563987381, 1750.82281849, 1751.617794946, 1752.511511141, 1753.661355243, 1754.763369874, 1755.169694068, 1757.046518461, 1757.984077033, 1759.240085647, 1760.215166243, 1761.854899939, 1762.497688871, 1763.719121496, 1764.591476849, 1765.400493992, 1766.676243599, 1768.295971136, 1769.940952052, 1770.243677312, 1771.212944984, 1772.328000364, 1773.894915511, 1774.66043099, 1775.341987574, 1777.255860224, 1778.041734762, 1779.552270809, 1780.665228493, 1781.355637723, 1782.43906732, 1783.08482952, 1784.607946397, 1786.342201179, 1787.049273087, 1788.21512348, 1789.242179964, 1790.44956237, 1791.254409819, 1792.616102735, 1793.525390652, 1794.178482007, 1796.465140537, 1797.376335671, 1798.147067458, 1799.23164721, 1800.02472402, 1801.309636945, 1802.301283491, 1803.796843813, 1804.904160975, 1806.289667019, 1806.578391751, 1808.714431865, 1809.119273788, 1810.108892988, 1810.873719159, 1812.420077002, 1814.024140348, 1814.973082363, 1816.33861122, 1816.758023365, 1817.710608563, 1819.260334099, 1820.187882187, 1821.305708365, 1822.42767144, 1823.766265896, 1825.213676893, 1825.915683615, 1826.795455271, 1828.2112705, 1828.621091758, 1829.83252971, 1831.936379902, 1832.984940244, 1833.273239033, 1834.721559749, 1835.883754438, 1836.827672516, 1838.086943306, 1838.640288708, 1840.195563473, 1841.478582571, 1842.875955279, 1843.771057743, 1844.75904365, 1845.417534146, 1846.353253421, 1848.330980622, 1848.722760911, 1850.601184048, 1851.400361995, 1852.342204733, 1853.519342921, 1854.855632116, 1855.592934937, 1856.389179154, 1857.498074815, 1859.495271569, 1860.541388109, 1861.379671547, 1862.121464929, 1863.425464845, 1864.353981336, 1865.367433794, 1866.836547019, 1868.085190999, 1868.706745684, 1870.421471768, 1871.416043098, 1872.441566428, 1872.865667638, 1874.508361413, 1874.91377401, 1877.095064167, 1878.022251483, 1879.15330309, 1880.082325419, 1880.61176648, 1882.321974797, 1883.40872427, 1884.00577835, 1885.19807513, 1887.053894807, 1887.808841417, 1888.938182637, 1890.348128614, 1890.612128588, 1891.67851054, 1892.867701336, 1894.558537572, 1895.697155654, 1896.585494347, 1897.51369286, 1898.829372819, 1900.006144829, 1900.571884272, 1901.891305751, 1902.805059207, 1904.089325323, 1906.102756198, 1906.597678004, 1907.332780124, 1908.433063045, 1909.465930026, 1910.733659616, 1911.704690943, 1913.182489776, 1914.352300052, 1915.054629333, 1916.60637184, 1917.344704042, 1918.78649891, 1919.207778398, 1919.937457371, 1922.101625622, 1923.280837936, 1924.055831101, 1925.231987975, 1926.21158308, 1926.820092795, 1928.41751855, 1929.487560181, 1930.25838718, 1931.760069437, 1932.87575455, 1934.416436369, 1934.907943434, 1935.924848804, 1936.873093814, 1937.968633498, 1939.050029151, 1940.977326706, 1941.822862216, 1942.633568692, 1943.367947449, 1945.153796306, 1945.922716949, 1946.609945362, 1947.917047738, 1949.030030074, 1950.743201553, 1951.536695873, 1952.850129212, 1953.448556325, 1954.418588175, 1955.315809284, 1956.848164578, 1958.314403555, 1958.851883463, 1960.418845269, 1961.35927788, 1962.233571849, 1963.621184573, 1964.357390938, 1965.377829505, 1966.117658574, 1968.471602019, 1969.047617547, 1970.305009517, 1970.85554758, 1971.970312805, 1973.182663406, 1974.34720191, 1975.080610302, 1977.173943698, 1977.2714462, 1978.801448168, 1980.371772287, 1980.910043091, 1981.748768897, 1982.663279195, 1983.923804622, 1985.416540175, 1986.757107716, 1987.873473361, 1988.251876807, 1989.702002708, 1990.478352526, 1992.001706394, 1992.784987875, 1993.577493138, 1995.168739612, 1996.796176966, 1997.39091406, 1998.279006926, 1999.545764176];
+function zeroIndexBelow(T){var lo=0,hi=ZEROS.length;while(lo<hi){var m=(lo+hi)>>1;if(ZEROS[m]<=T)lo=m+1;else hi=m;}return lo;}
+var ZMAX=ZEROS[ZEROS.length-1];
+
+/* ---------- GL setup ---------- */
+var gl=document.getElementById("gl").getContext("webgl2",{antialias:false,preserveDrawingBuffer:true});
+if(!gl){document.getElementById("err").style.display="grid";return;}
+var cvg=gl.canvas,ov=document.getElementById("ov"),ox=ov.getContext("2d");
+var FN=document.getElementById("fn").textContent;
+function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+function program(vsrc,fsrc){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vsrc));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fsrc));gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;}
+var HEAD="#version 300 es\nprecision highp float;precision highp int;\n";
+var P2=program(HEAD+"in vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}",HEAD+FN+document.getElementById("fs2").textContent);
+var P3=program(HEAD+FN+document.getElementById("vs3").textContent,HEAD+FN+document.getElementById("fs3").textContent);
+var PI=(function(){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,HEAD+FN+'in vec2 g; uniform vec2 uCt; uniform float uRw,uHk,uD4,uTh; uniform mat4 uMVP;\nout vec2 vS; out vec3 vW;\n// mesh is dense near you and thins toward the horizon\nfloat wp(float u){return sign(u)*(exp(4.0*abs(u))-1.0)/(exp(4.0)-1.0);}\nvoid main(){vec2 u=g*2.0-1.0;vec2 off=vec2(wp(u.x),wp(u.y))*uRw;vec2 s=uCt+off;vec2 L=lz(s);float h=2.6*tanh(L.x/2.4);if(uD4>0.5){float r=1.6*tanh(min(exp(min(L.x,20.0))/1.6,9.0));h=1.5*r*cos(L.y-uTh);}\n  vec3 w=vec3(off.x,h*uHk,-off.y);vS=s;vW=w;gl_Position=uMVP*vec4(w,1.0);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+FN+'in vec2 vS; in vec3 vW; uniform vec3 uEye; uniform float uRw,uD4,uTh;\nout vec4 o;\nvoid main(){\n  vec2 L=lz(vS);float ar=L.y,lm=L.x;vec3 col=pal(ar/TAU);\n  float r4=1.6*tanh(min(exp(min(lm,20.0))/1.6,9.0)),ht=r4*cos(ar-uTh),hid=r4*sin(ar-uTh);\n  if(uD4>0.5){float cc=clamp(hid/1.1,-1.0,1.0);col=cc<0.0?mix(vec3(0.96,0.95,0.92),vec3(0.22,0.48,1.0),-cc):mix(vec3(0.96,0.95,0.92),vec3(1.0,0.36,0.24),cc);}\n  float f=sin(6.0*ar),w=fwidth(f);float ph=1.0-smoothstep(0.0,1.4*w+1e-4,abs(f));\n  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(n.y<0.0)n=-n;\n  float li=clamp(dot(n,normalize(vec3(-0.4,0.85,0.35))),0.0,1.0);\n  vec3 c=col*(0.22+0.9*li)*(uD4>0.5?1.0:(1.0-0.3*ph));\n  if(uD4>0.5){float gh=1.0-smoothstep(0.0,1.4*fwidth(ht)+1e-4,abs(ht)),gd=1.0-smoothstep(0.0,1.4*fwidth(hid)+1e-4,abs(hid));c=mix(c,vec3(1.0,0.82,0.3),0.85*gh);c=mix(c,vec3(0.05,0.05,0.08),0.7*gd);}\n  if(uD4<0.5&&lm<-3.6)c=mix(c,vec3(1.0,0.86,0.45),0.8*smoothstep(-3.6,-5.6,lm));\n  float lw=1.5*fwidth(vS.x)+0.04;c=mix(c,vec3(1.0,0.84,0.38),0.7*(1.0-smoothstep(0.0,lw,abs(vS.x-0.5))));\n  float d=length(vW.xz-uEye.xz),fg=smoothstep(uRw*0.12,uRw*0.9,d);\n  o=vec4(pow(clamp(c,0.0,1.0),vec3(0.95))*(1.0-fg),1.0-fg);   /* the far ground fades into the sky behind the canvas */\n}'));gl.bindAttribLocation(p,gl.getAttribLocation(P3,"g"),"g");gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;})();
+/* Immersive flight controls, the same scheme as the site's flight app: you glide forward on your own.
+   Touch: drag anywhere to steer (a ring shows your steer), hold Boost, pinch for height, double-tap to fly to a spot.
+   Desktop: point to steer, arrows or WASD, Shift boosts, Space pauses, scroll for height, double-click to fly there. */
+var FLY=(function(){
+  var st=document.createElement('style');st.textContent=
+   '.fly{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:var(--padB,120px);z-index:60;display:flex;gap:8px;align-items:center}'+
+   '.fly[hidden]{display:none}.fly button{height:48px;min-width:64px;padding:0 14px;border-radius:24px;border:1px solid rgba(243,239,230,.22);background:rgba(9,11,17,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F3EFE6;font:600 13px var(--mono);touch-action:none;-webkit-user-select:none;user-select:none}'+
+   '.fly .boost{height:60px;min-width:88px;border-radius:30px;border-color:rgba(242,193,78,.6);color:#F2C14E}.fly .boost.on{background:rgba(242,193,78,.3)}.fly .pz[aria-pressed="true"]{border-color:rgba(242,193,78,.6);color:#F2C14E}'+
+   '.flyhint{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:999px;background:rgba(9,11,17,.8);border:1px solid rgba(243,239,230,.14);color:#F3EFE6;font:500 12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .7s}.flyhint.off{opacity:0}'+
+   '@media (max-width:640px){.flyhint{white-space:normal;text-align:center;border-radius:14px;font-size:11.5px}}'+
+   '.steer{position:absolute;z-index:55;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:1.5px solid rgba(242,193,78,.55);background:rgba(9,11,17,.18);pointer-events:none}.steer[hidden]{display:none}.steer i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#F2C14E;box-shadow:0 0 12px rgba(242,193,78,.6)}';
+  document.head.appendChild(st);
+  var root=document.createElement('div');root.className='fly';root.hidden=true;
+  root.innerHTML='<button type="button" class="pz" aria-pressed="false">Pause</button><button type="button" class="boost" aria-label="Boost: hold to fly faster">Boost</button>';
+  var hint=document.createElement('div');hint.className='flyhint off';hint.setAttribute('role','status');
+  var ring=document.createElement('div');ring.className='steer';ring.hidden=true;ring.innerHTML='<i></i>';
+  var S={sx:0,sy:0,boost:false,paused:false,root:root},org=null,oid=null,tap=null,lastTap=null,ht=0,
+      coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches,pz=root.querySelector('.pz'),bo=root.querySelector('.boost');
+  function setP(v){S.paused=v;pz.textContent=v?'Go':'Pause';pz.setAttribute('aria-pressed',String(v));}
+  pz.addEventListener('click',function(e){setP(!S.paused);e.stopPropagation();});
+  bo.addEventListener('pointerdown',function(e){S.boost=true;bo.classList.add('on');try{bo.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopPropagation();});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){bo.addEventListener(ev,function(){S.boost=false;bo.classList.remove('on');});});
+  S.mount=function(p){p.appendChild(root);p.appendChild(hint);p.appendChild(ring);};
+  S.show=function(v){root.hidden=!v;if(!v){S.cancel();S.boost=false;bo.classList.remove('on');hint.classList.add('off');}};
+  S.reset=function(){setP(false);S.cancel();};
+  S.toggle=function(){setP(!S.paused);};
+  S.hint=function(){hint.textContent=coarse?'Drag to steer · hold Boost · pinch for height · double-tap to fly there':'Point to steer · arrows or WASD · Shift boosts · Space pauses · scroll for height · double-click to fly there';
+    hint.classList.remove('off');clearTimeout(ht);ht=setTimeout(function(){hint.classList.add('off');},7000);};
+  function dz(v,z){var a=Math.abs(v);return a<z?0:Math.sign(v)*Math.min(1,(a-z)/(1-z));}
+  S.point=function(e,w,h){if(!e){S.sx=S.sy=0;return;}S.sx=dz((e.clientX-w/2)/(w*0.34),0.12);S.sy=dz(-(e.clientY-h/2)/(h*0.34),0.12);};   /* mouse: steer toward the pointer; the middle is a dead zone */
+  S.down=function(e){org=[e.clientX,e.clientY];oid=e.pointerId;tap={x:e.clientX,y:e.clientY,t:performance.now()};ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';ring.firstChild.style.transform='';ring.hidden=false;};
+  S.move=function(e){if(!org||e.pointerId!==oid)return;var dx=(e.clientX-org[0])/64,dy=-(e.clientY-org[1])/64,m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+    S.sx=dz(dx,0.1);S.sy=dz(dy,0.1);ring.firstChild.style.transform='translate('+(dx*30)+'px,'+(-dy*30)+'px)';if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;};
+  S.up=function(e){if(e.pointerId!==oid)return null;var r=null,now=performance.now();org=null;oid=null;S.sx=S.sy=0;ring.hidden=true;
+    if(tap&&now-tap.t<280){if(lastTap&&now-lastTap.t<380&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<44){r=[tap.x,tap.y];lastTap=null;}else lastTap=tap;}tap=null;return r;};
+  S.cancel=function(){org=null;oid=null;tap=null;S.sx=S.sy=0;ring.hidden=true;};
+  return S;})();
+FLY.mount(document.body);
+
+/* immersive sky: a dark gradient with a glow where the far ground ends; set on the page behind the canvas */
+var skyP=null;function skyI(){var el=-Math.atan(eyeY/(RW*0.9)),hz=0.5-0.5*Math.tan(el-camI.pitch)/Math.tan(0.575),hp=Math.round(Math.max(-20,Math.min(120,hz*100))*2)/2;if(hp===skyP)return;skyP=hp;
+  document.body.style.background="linear-gradient(180deg,#04050b 0%,#080915 "+(hp-34)+"%,#15132a "+(hp-9)+"%,#2e2441 "+hp+"%,#1a1630 "+(hp+5)+"%,#0b0b16 100%)";}
+function skyOff(){if(skyP!==null){skyP=null;document.body.style.background="";}}
+var imm=false,camI={yaw:0,pitch:-0.2,alt:3.4},RW=150,KEYS={},velI=[0,0,0],goI=null,eyeY=3.4,gT=0,turnI=0,climbI=0;
+function immMove(dt){var turn=FLY.sx,climb=FLY.sy;
+  if(KEYS.a||KEYS.arrowleft)turn-=1;if(KEYS.d||KEYS.arrowright)turn+=1;if(KEYS.w||KEYS.arrowup||KEYS.e)climb+=1;if(KEYS.s||KEYS.arrowdown||KEYS.q||KEYS.c)climb-=1;turn=Math.max(-1,Math.min(1,turn));climb=Math.max(-1,Math.min(1,climb));
+  var now2=performance.now();if(now2-gT>90&&view.y<1900){gT=now2;try{var Lg=logzeta([view.x,view.y]),hg=d4?1.5*1.6*Math.tanh(Math.min(Math.exp(Math.min(Lg[0],20))/1.6,9))*Math.cos(Lg[1]-rot4.a):2.6*Math.tanh(Lg[0]/2.4);camI.ground=isFinite(hg)?hg:0;}catch(_){}}
+  var eyT=Math.max(camI.alt,(camI.ground||0)+0.9);eyeY+=(eyT-eyeY)*(1-Math.exp(-dt*4));if(Math.abs(eyT-eyeY)>1e-3)dirty=true;
+  var k=1-Math.exp(-dt*5),boost=FLY.boost||KEYS.shift,sc=0.6+camI.alt/3.4,v=(FLY.paused||goI?0:1)*2.2*sc*(boost?3.2:1),cmax=1.6*sc;
+  velI[0]+=(v-velI[0])*k;turnI+=(turn*1.3-turnI)*k;climbI+=(climb*cmax-climbI)*k;
+  camI.yaw+=turnI*dt;camI.alt=Math.max(0.5,Math.min(40,camI.alt+climbI*dt));
+  var pT=-0.16-0.012*camI.alt+0.2*climbI/cmax;camI.pitch+=(pT-camI.pitch)*k;   /* look a little down, more as you climb; nose follows the climb */
+  var sy=Math.sin(camI.yaw),cy=Math.cos(camI.yaw);view.x+=sy*velI[0]*dt;view.y+=cy*velI[0]*dt;
+  if(goI){var u=Math.min(1,(performance.now()-goI.t0)/goI.ms),e=u*u*(3-2*u);view.x=goI.x0+(goI.x1-goI.x0)*e;view.y=goI.y0+(goI.y1-goI.y0)*e;if(u>=1)goI=null;}
+  if(view.y>HI-150){view.y=HI-150;velI[0]=0;}
+  var moving=Math.abs(velI[0])>1e-3||Math.abs(turnI)>1e-4||Math.abs(climbI)>1e-4||goI;if(moving){clampView();dirty=true;lastMove=performance.now();}}
+function goToI(cx,cy){var pk=immPick(cx,cy);if(!pk)return;var back=4*(0.6+camI.alt/3.4);goI={x0:view.x,y0:view.y,x1:view.x+pk[0]-Math.sin(camI.yaw)*back,y1:view.y+pk[1]-Math.cos(camI.yaw)*back,t0:performance.now(),ms:1300};}
+// a point on the screen -> where its line of sight meets the ground (height 0)
+function immPick(cx,cy){var p=camI.pitch,yw=camI.yaw,F=[Math.sin(yw)*Math.cos(p),Math.sin(p),-Math.cos(yw)*Math.cos(p)],Rt=norm(cross(F,[0,1,0])),Up=cross(Rt,F),tf=Math.tan(1.15/2);
+  var nx=(cx/W*2-1)*tf*W/H,ny=(1-cy/H*2)*tf,d=[F[0]+Rt[0]*nx+Up[0]*ny,F[1]+Rt[1]*nx+Up[1]*ny,F[2]+Rt[2]*nx+Up[2]*ny];if(d[1]>-1e-3)return null;var t=-eyeY/d[1];return [d[0]*t,-d[2]*t];}
+var P4=(function(){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,HEAD+FN+document.getElementById("vs4").textContent));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HEAD+FN+document.getElementById("fs4").textContent));gl.bindAttribLocation(p,gl.getAttribLocation(P3,"g"),"g");gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;})();
+var tri=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var vao2=gl.createVertexArray();gl.bindVertexArray(vao2);gl.enableVertexAttribArray(gl.getAttribLocation(P2,"p"));gl.vertexAttribPointer(gl.getAttribLocation(P2,"p"),2,gl.FLOAT,false,0,0);
+var G=512,gv=new Float32Array((G+1)*(G+1)*2),gi=new Uint32Array(G*G*6),q=0,i,j;
+for(j=0;j<=G;j++)for(i=0;i<=G;i++){gv[q++]=i/G;gv[q++]=j/G;}
+q=0;for(j=0;j<G;j++)for(i=0;i<G;i++){var a=j*(G+1)+i,b=a+1,c=a+G+1,d=c+1;gi[q++]=a;gi[q++]=b;gi[q++]=c;gi[q++]=b;gi[q++]=d;gi[q++]=c;}
+var vao3=gl.createVertexArray();gl.bindVertexArray(vao3);var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,gv,gl.STATIC_DRAW);
+gl.enableVertexAttribArray(gl.getAttribLocation(P3,"g"));gl.vertexAttribPointer(gl.getAttribLocation(P3,"g"),2,gl.FLOAT,false,0,0);
+var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,gi,gl.STATIC_DRAW);
+gl.bindVertexArray(null);
+var tex=gl.createTexture(),TW=448,texData=new Float32Array(TW*4);
+gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,TW,1,0,gl.RGBA,gl.FLOAT,texData);
+function U(p,n){return gl.getUniformLocation(p,n);}
+function common(p,hi){
+  gl.uniform1fv(U(p,"uR"),new Float32Array(RR));gl.uniform1f(U(p,"uC0"),CC[0]);gl.uniform1i(U(p,"uHi"),hi.on?1:0);
+  if(hi.on){gl.uniform1f(U(p,"uPhi0"),hi.Phi0);gl.uniform1f(U(p,"uTh0"),hi.Th0);gl.uniform1f(U(p,"uL"),hi.L);gl.uniform1f(U(p,"uInvT"),1/hi.t0);
+    gl.uniform1f(U(p,"uX0"),hi.x0);gl.uniform1f(U(p,"uP0"),hi.p0);gl.uniform1f(U(p,"uQ"),hi.Q);gl.uniform1i(U(p,"uM"),hi.m);}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(U(p,"uTex"),0);}
+var hiState={on:false,t0:0};
+function prepHigh(t0){var L=Math.log(TP/t0),x0=Math.sqrt(t0/TP),m=Math.floor(x0);
+  for(var n=1;n<=Math.min(TW,m+2);n++){var l=Math.log(n),ph=t0*l;ph-=TP*Math.floor(ph/TP);texData[(n-1)*4]=ph;texData[(n-1)*4+1]=l;}
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TW,1,gl.RGBA,gl.FLOAT,texData);
+  var Phi=t0*L+t0+Math.PI/4;Phi-=TP*Math.floor(Phi/TP);var th=theta(t0);th-=TP*Math.floor(th/TP);
+  hiState={on:true,t0:t0,L:L,x0:x0,m:m,p0:x0-m,Q:Math.pow(TP/t0,0.25),Phi0:Phi,Th0:th};}
+
+/* ---------- view ---------- */
+var W=0,H=0,dpr=1,view={x:0.5,y:20,s:0.08},mode=0,MODES=["Phase","Relief","Zeros"],flying=false,lastMove=0,dirty=true,pointer=null;
+var d3=false,d4=false,rot4={a:0,b:0},spin4=false,cam={yaw:-0.55,pitch:0.62,dist:3.4},sonar=false;
+var TMIN=-1990,TMAX=1e6,SMAX=60,HI=1900;
+function hiMode(){return view.y>HI;}
+/* the clear band between the title and the bottom panels, where targets are centred */
+function bandBox(){var top=0,bot=H;try{var hd=document.getElementById("head").getBoundingClientRect(),rd=document.getElementById("read").getBoundingClientRect(),ct=document.getElementById("ctl").getBoundingClientRect();
+    top=hd.bottom;bot=Math.min(ct.top,rd.height>0&&rd.top>top?rd.top:ct.top-120);}catch(e){}
+  if(!(bot-top>120)){top=0;bot=H;}return {top:top,bot:bot};}
+function bandOff(){if(d3)return 0;var b=bandBox();return (b.top+b.bot)/2-H/2;}
+function centreOn(t){view.y=t+bandOff()*view.s;}
+function home(){W=innerWidth;H=innerHeight;view.x=0.5;
+  var b=bandBox(),band=b.bot-b.top;view.s=W<H?Math.max(18/W,36/band):Math.max(32/W,36/band);
+  view.y=((b.top+b.bot)/2-H/2)*view.s;dirty=true;}
+function clampView(){var hi=view.y>HI;view.s=Math.min(Math.max(view.s,hi?(view.y>2e5?3e-6:view.y>2e4?1e-6:4e-7):1e-5),hi?Math.min(0.6,200/H):0.6);
+  var half=H*view.s*0.5;view.y=Math.min(TMAX-half,Math.max(TMIN+half,view.y));
+  if(hi){view.x=Math.min(12,Math.max(-11,view.x));view.s=Math.min(view.s,24/W);}else view.x=Math.min(SMAX,Math.max(-SMAX,view.x));
+  if(d3&&!d4)view.s=Math.min(view.s,(hi?32:120)/W);
+  if(d4){view.s=Math.min(view.s,d4Tall()/H);view.s=Math.max(view.s,(view.y>HI?0.6:1.5)/H);}}
+/* 4D zoom-out limit: as tall as the mesh can follow zeta's twisting at this height */
+function d4Tall(){var t=Math.abs(view.y);if(view.y>HI)return 10;var k=t<60?1:Math.log(60/(2*Math.PI))/Math.log(t/(2*Math.PI));var left=Math.max(0,-(view.x-d4Wide()/2));k/=1+left/8;return Math.max(16,(window.D4MAX||128)*k);}
+function d4Wide(){return Math.min(W*view.s,window.D4W||40);}
+function toS(px,py){return [view.x+(px-W/2)*view.s,view.y-(py-H/2)*view.s];}
+function toPx(sx,sy){return [W/2+(sx-view.x)/view.s,H/2-(sy-view.y)/view.s];}
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(2,window.devicePixelRatio||1);ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr);dirty=true;}
+
+/* ---------- zeros in view: list below 2000, sign changes above ---------- */
+var zc={key:"",zs:[],samp:[]};
+function zerosAndZ(t0,t1,fine){
+  var key=[t0.toFixed(4),t1.toFixed(4),fine].join(":");if(zc.key===key)return zc;
+  var samp=[],zs=[],step;
+  if(t1<=ZMAX){for(var py=0;py<=H;py+=fine?2:6){var t=view.y-(py-H/2)*view.s;samp.push([py,Math.abs(t)<1.5?NaN:Zt(Math.abs(t))*(t<0?1:1)]);}
+    var a=zeroIndexBelow(Math.max(0,t0)),b=zeroIndexBelow(t1);for(var j=Math.max(0,a-1);j<b;j++)if(ZEROS[j]>=t0&&ZEROS[j]<=t1)zs.push([ZEROS[j],j+1]);
+    var na=zeroIndexBelow(Math.max(0,-t1)),nb=zeroIndexBelow(-t0);for(j=Math.max(0,na-1);j<nb;j++)if(-ZEROS[j]>=t0&&-ZEROS[j]<=t1)zs.push([-ZEROS[j],j+1]);}
+  else{var tm=Math.max(t0,1900.5),sp=TP/Math.log(tm/TP);step=Math.min(sp/12,(t1-t0)/(fine?H/2:H/6));
+    var prevT=tm,prevZ=Zt(tm);
+    for(var t=tm+step;t<=t1+step*0.5;t+=step){var z=Zt(t);
+      if(z===0||z*prevZ<0){var lo=prevT,hi=t,zl=prevZ;for(var it=0;it<22;it++){var mid=(lo+hi)/2,zm=Zt(mid);if(zm*zl<=0)hi=mid;else{lo=mid;zl=zm;}}
+        zs.push([(lo+hi)/2,0]);}
+      prevT=t;prevZ=z;}
+    for(var py2=0;py2<=H;py2+=fine?2:6){var tt=view.y-(py2-H/2)*view.s;samp.push([py2,tt<1900.5?NaN:Zt(tt)]);}}
+  zc={key:key,zs:zs,samp:samp};return zc;}
+
+/* ---------- prime sonar: zeros -> primes ---------- */
+var son={T:-1,X:0,ys:null};
+function sonarAt(x,gs,T){var lx=Math.log(x),acc=0;for(var j=0;j<gs.length;j++){var g=gs[j];acc+=(1-g/T)*Math.cos(g*lx);}return -acc*Math.sqrt(x)*4*Math.PI/Math.max(T,1);}
+function primeSonar(T,X){var n=Math.min(zeroIndexBelow(T),ZEROS.length),gs=ZEROS.slice(0,n),S=Math.max(400,Math.min(3200,Math.round(T*1.6+300)));
+  var a=Math.log(1.5),b=Math.log(X),xs=new Float64Array(S),ys=new Float64Array(S),pk={};
+  for(var i=0;i<S;i++){var x=Math.exp(a+(b-a)*i/(S-1));xs[i]=x;ys[i]=sonarAt(x,gs,T);}
+  for(var k=0;k<PRIMEPOW.length&&PRIMEPOW[k][0]<=X;k++)pk[PRIMEPOW[k][0]]=sonarAt(PRIMEPOW[k][0],gs,T);
+  son={T:T,X:X,xs:xs,ys:ys,pk:pk,n:n};}
+var PRIMEPOW=[];(function(){for(var n=2;n<=200;n++){var m=n,p=0;for(var d=2;d*d<=m;d++){if(m%d===0){p=d;while(m%d===0)m/=d;break;}}if(p===0)p=n;else if(m!==1)continue;
+  var isP=true;for(var d2=2;d2*d2<=n;d2++)if(n%d2===0){isP=false;break;}PRIMEPOW.push([n,p,isP]);}})();
+
+/* ---------- 3D camera ---------- */
+function persp(fov,asp,n,f){var t=1/Math.tan(fov/2);return [t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];}
+function lookAt(e,c,u){var z=norm([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=norm(cross(u,z)),y=cross(z,x);
+  return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1];}
+function mmul(a,b){var r=new Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];r[i*4+j]=s;}return r;}
+function norm(v){var l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+var MVP=null,EYE=[0,0,0],ASP=[1,1],HS=0.16;
+function proj3(w){var m=MVP,x=w[0],y=w[1],z=w[2],cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];
+  if(cw<=0.01)return null;return [W/2+cx/cw*W/2,H/2-cy/cw*H/2];}
+
+/* ---------- render ---------- */
+function R4(){var ca=Math.cos(rot4.a),sa=Math.sin(rot4.a),cb=Math.cos(rot4.b),sb=Math.sin(rot4.b);
+  /* rows act on (sigma, t, Re, Im): rotate (Re,Im) by a, then (sigma,Im) by b */
+  var A=[[1,0,0,0],[0,1,0,0],[0,0,ca,-sa],[0,0,sa,ca]],B=[[cb,0,0,-sb],[0,1,0,0],[0,0,1,0],[sb,0,0,cb]],M=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  for(var i=0;i<4;i++)for(var j=0;j<4;j++)for(var k=0;k<4;k++)M[i][j]+=B[i][k]*A[k][j];return M;}
+function rot4pt(M,p){return [0,1,2,3].map(function(i){return M[i][0]*p[0]+M[i][1]*p[1]+M[i][2]*p[2]+M[i][3]*p[3];});}
+var K4=0.42;
+function render(now){
+  var moving=flying||now-lastMove<160,qq=moving?(d3?0.6:0.42):1,hi=hiMode();
+  if(hi)prepHigh(view.y);else hiState={on:false};
+  var rw=Math.max(2,Math.round(W*dpr*qq)),rh=Math.max(2,Math.round(H*dpr*qq));
+  if(cvg.width!==rw||cvg.height!==rh){cvg.width=rw;cvg.height=rh;}
+  gl.viewport(0,0,rw,rh);
+  var cy=hi?0:view.y;
+  if(!imm)skyOff();
+  if(!d3){gl.disable(gl.DEPTH_TEST);gl.useProgram(P2);common(P2,hiState);gl.bindVertexArray(vao2);
+    gl.uniform2f(U(P2,"uRes"),rw,rh);gl.uniform2f(U(P2,"uC"),view.x,cy);gl.uniform1f(U(P2,"uS"),view.s*W/rw);gl.uniform1i(U(P2,"uMode"),mode);
+    gl.drawArrays(gl.TRIANGLES,0,3);}
+  else{gl.enable(gl.DEPTH_TEST);if(imm)gl.clearColor(0,0,0,0);else gl.clearColor(0.02,0.025,0.045,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(imm){skyI();gl.useProgram(PI);common(PI,hiState);gl.bindVertexArray(vao3);
+      var eI=[0,eyeY,0],dI=[Math.sin(camI.yaw)*Math.cos(camI.pitch),Math.sin(camI.pitch),-Math.cos(camI.yaw)*Math.cos(camI.pitch)];EYE=eI;
+      MVP=mmul(persp(1.15,W/H,0.05,RW*2),lookAt(eI,[eI[0]+dI[0],eI[1]+dI[1],eI[2]+dI[2]],[0,1,0]));
+      gl.uniformMatrix4fv(U(PI,"uMVP"),false,new Float32Array(MVP));gl.uniform3f(U(PI,"uEye"),eI[0],eI[1],eI[2]);gl.uniform2f(U(PI,"uCt"),view.x,cy);gl.uniform1f(U(PI,"uRw"),RW);gl.uniform1f(U(PI,"uHk"),1.0);gl.uniform1f(U(PI,"uD4"),d4?1:0);gl.uniform1f(U(PI,"uTh"),rot4.a);
+      gl.drawElements(gl.TRIANGLES,gi.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);overlay(moving);return;}
+    var PP=d4?P4:P3;gl.useProgram(PP);common(PP,hiState);gl.bindVertexArray(vao3);
+    var sw=d4?d4Wide():W*view.s,shh=H*view.s;ASP=[1,Math.min(1.6,Math.max(0.6,shh/sw))];
+    var e=[cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];EYE=e;
+    MVP=mmul(persp(0.8,W/H,0.02,40),lookAt(e,[0,-0.05,0],[-Math.sin(cam.pitch)*Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*Math.cos(cam.yaw)]));
+    gl.uniformMatrix4fv(U(PP,"uMVP"),false,new Float32Array(MVP));gl.uniform3f(U(PP,"uEye"),e[0],e[1],e[2]);
+    gl.uniform2f(U(PP,"uO"),view.x-sw/2,cy-shh/2);gl.uniform2f(U(PP,"uSz"),sw,shh);gl.uniform2f(U(PP,"uAsp"),ASP[0],ASP[1]);
+    if(d4){var M4=R4(),flat=[];for(var c4=0;c4<4;c4++)for(var r4=0;r4<4;r4++)flat.push(M4[r4][c4]);gl.uniformMatrix4fv(U(P4,"uR4"),false,new Float32Array(flat));gl.uniform1f(U(P4,"uK"),K4);}
+    else{gl.uniform1f(U(P3,"uHS"),HS);gl.uniform1f(U(P3,"uSu"),sw);}
+    gl.drawElements(gl.TRIANGLES,gi.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);}
+  overlay(moving);
+}
+
+function overlay(moving){
+  ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,W,H);ox.font="11px JetBrains Mono, monospace";ox.textBaseline="middle";
+  var t0=view.y-H/2*view.s,t1=view.y+H/2*view.s,info=zerosAndZ(t0,t1,!moving),zs=info.zs;SZ.zs=zs;SZ.t0=t0;SZ.t1=t1;
+  document.getElementById("zlab").style.display=d3?"none":"";var vw=d4?d4Wide():W*view.s;document.getElementById("alt").textContent=imm?("Immersive"+(d4?" 4D":"")+" · you are at s = "+view.x.toFixed(2)+" + "+view.y.toFixed(2)+"i · altitude "+camI.alt.toFixed(1)+(d4?" · turned "+Math.round(rot4.a*180/Math.PI)+"°":"")):(hiMode()?"Riemann–Siegel · ":"Euler–Maclaurin · ")+"height "+fmtT(view.y-bandOff()*view.s)+" · "+(d4?"4D · σ "+(view.x-vw/2).toFixed(1)+"…"+(view.x+vw/2).toFixed(1)+" · t ±"+(H*view.s/2).toFixed(0):"view "+(vw>=1?vw.toFixed(1):vw.toExponential(1))+" wide");
+  if(!d3){
+    var xs=toPx(0.5,0)[0],span=t1-t0,stp=Math.pow(10,Math.floor(Math.log10(span/6)));if(span/stp>14)stp*=5;else if(span/stp>7)stp*=2;
+    for(var t=Math.ceil(t0/stp)*stp;t<=t1;t+=stp){var y=toPx(0,t)[1];ox.globalAlpha=.55;ox.fillStyle="#F3EFE6";ox.fillRect(xs-4,y,8,1);ox.globalAlpha=.75;ox.fillText((stp<1?t.toFixed(Math.min(9,Math.ceil(-Math.log10(stp)))):fmtT(t))+"i",xs+8,y);}
+    var lastLab=-1e9,ppu=1/view.s;
+    for(var z=0;z<zs.length;z++){var p=toPx(0.5,zs[z][0]);if(p[1]<-10||p[1]>H+10)continue;
+      ox.strokeStyle="#FFF4D6";ox.lineWidth=1.5;ox.globalAlpha=.95;ox.beginPath();ox.arc(p[0],p[1],Math.max(4,Math.min(9,ppu*0.3)),0,7);ox.stroke();
+      if(Math.abs(p[1]-lastLab)>16){ox.globalAlpha=.9;ox.fillStyle="#FFF4D6";ox.textAlign="right";ox.fillText((zs[z][1]?"#"+zs[z][1]+"  ":"")+Math.abs(zs[z][0]).toFixed(Math.abs(zs[z][0])<1e4?3:4),p[0]-12,p[1]);ox.textAlign="left";lastLab=p[1];}}
+    ox.globalAlpha=.85;ox.fillStyle="#FFF4D6";
+    for(var mm=2;mm<=SMAX;mm+=2){var pt=toPx(-mm,0);if(pt[0]<-5||pt[0]>W+5||pt[1]<-5||pt[1]>H+5)continue;ox.beginPath();ox.arc(pt[0],pt[1],2.6,0,7);ox.fill();}
+    var pp=toPx(1,0);if(pp[1]>-10&&pp[1]<H+10&&pp[0]>-10&&pp[0]<W+10){ox.strokeStyle="#FFF";ox.lineWidth=1.2;ox.beginPath();ox.arc(pp[0],pp[1],6,0,7);ox.stroke();if(ppu>8)ox.fillText("pole s = 1",pp[0]+10,pp[1]-10);}
+    ox.globalAlpha=1;
+    var rx=W-46,rwid=36;ox.fillStyle="rgba(5,6,10,.55)";ox.fillRect(rx-rwid,0,rwid*2,H);
+    ox.strokeStyle="rgba(243,239,230,.25)";ox.lineWidth=1;ox.beginPath();ox.moveTo(rx,0);ox.lineTo(rx,H);ox.stroke();
+    ox.strokeStyle="#F2C14E";ox.lineWidth=1.6;ox.beginPath();var st=false;
+    for(var qd=0;qd<info.samp.length;qd++){var e=info.samp[qd];if(isNaN(e[1])){st=false;continue;}var x=rx+rwid*Math.tanh(e[1]/2.2);if(!st){ox.moveTo(x,e[0]);st=true;}else ox.lineTo(x,e[0]);}
+    ox.stroke();
+  }else{
+    var sw=W*view.s;ox.lineWidth=1.4;
+    if(d4){var M4o=R4();for(var z4=0;z4<zs.length;z4++){var sw4=Math.min(sw,5),gz4=(zs[z4][0]-(view.y-H*view.s/2))/(H*view.s),gx4=(0.5-(view.x-sw4/2))/sw4;if(gx4<0||gx4>1||gz4<0||gz4>1)continue;
+        var q4=rot4pt(M4o,[(gx4-0.5)*2*ASP[0],(gz4-0.5)*2*ASP[1],0,0]),pp4=proj3([q4[0],q4[2]*K4,-q4[1]]);if(!pp4)continue;
+        ox.strokeStyle="#FFF4D6";ox.lineWidth=1.6;ox.beginPath();ox.arc(pp4[0],pp4[1],5,0,7);ox.stroke();}
+      }
+    if(imm){for(var zi=0;zi<zs.length;zi++){var tzi=zs[zi][0]-view.y;if(Math.abs(tzi)>90)continue;var wxi=0.5-view.x,ai=proj3([wxi,-2.6,-tzi]),bi=proj3([wxi,1.6,-tzi]);if(!ai||!bi)continue;
+      ox.strokeStyle="rgba(242,193,78,.85)";ox.lineWidth=1.4;ox.beginPath();ox.moveTo(ai[0],ai[1]);ox.lineTo(bi[0],bi[1]);ox.stroke();ox.fillStyle="#FFF4D6";ox.beginPath();ox.arc(bi[0],bi[1],2.8,0,7);ox.fill();}}
+    else if(!d4)for(var z2=0;z2<zs.length;z2++){var tz=zs[z2][0],gz=(tz-(view.y-H*view.s/2))/(H*view.s),gx=(0.5-(view.x-sw/2))/sw;if(gx<0||gx>1)continue;
+      var wx=(gx-0.5)*2*ASP[0],wz=-(gz-0.5)*2*ASP[1],a=proj3([wx,-2.6*HS,wz]),b=proj3([wx,0.7,wz]);if(!a||!b)continue;
+      ox.strokeStyle="rgba(242,193,78,.85)";ox.beginPath();ox.moveTo(a[0],a[1]);ox.lineTo(b[0],b[1]);ox.stroke();ox.fillStyle="#FFF4D6";ox.beginPath();ox.arc(b[0],b[1],2.6,0,7);ox.fill();}
+    ox.fillStyle="rgba(243,239,230,.7)";ox.textAlign="right";ox.fillText(d4?(W<700?"gold ∩ dark = zero":"gold: height = 0 · dark: colour = 0 · rings: zeros, where they cross"):imm?(W<700?"drag: look · two fingers: move · pinch: altitude · double-tap: fly there":(d4?"turn the slider: rotate through the 4th dimension · gold: height 0 · dark: hidden 0 · zeros where they cross":(matchMedia("(pointer:coarse)").matches?"drag to steer · hold Boost · pinch for height · double-tap to fly there":"point to steer · arrows/WASD · shift: boost · space: pause · scroll: height · double-click: fly there"))):(W<700?"drag to orbit · pinch to zoom":"drag to orbit · pinch to zoom · gold pins: zeros"),W-16,(W<700?64:40));ox.textAlign="left";
+  }
+  if(sonar)drawSonar(t1);if(gaps)drawGaps(t1);
+  readout(zs.length,t0,t1);
+}
+
+function drawSonar(t1){
+  var T=Math.min(Math.max(t1,15),ZMAX),X=W<700?40:70,h=W<700?92:126,bt=document.getElementById("ctl").getBoundingClientRect().top||H,y0=bt-h,x0=0,wd=W;
+  if(Math.abs(son.T-T)>Math.max(0.5,T*0.004)||son.X!==X)primeSonar(T,X);
+  ox.fillStyle="rgba(5,6,10,.72)";ox.strokeStyle="rgba(243,239,230,.14)";ox.lineWidth=1;ox.beginPath();ox.rect(x0,y0,wd,h);ox.fill();ox.stroke();
+  var ys=son.ys,n=ys.length,base=y0+h-22,sc=(h-36)/Math.log(X);
+  ox.strokeStyle="rgba(243,239,230,.18)";ox.beginPath();ox.moveTo(x0,base);ox.lineTo(x0+wd,base);ox.stroke();
+  for(var k=0;k<PRIMEPOW.length;k++){var pv=PRIMEPOW[k];if(pv[0]>X)break;var px=x0+(pv[0]-1.5)/(X-1.5)*wd,best=son.pk[pv[0]];
+    var lit=best>0.45*Math.log(pv[1]);ox.globalAlpha=lit?1:0.35;ox.fillStyle=lit?"#F2C14E":"#A7A398";ox.fillRect(px-0.5,base+3,1,6);
+    if(pv[2]&&(pv[0]<20||X<50||pv[0]%10<4)){ox.textAlign="center";ox.fillText(String(pv[0]),px,base+15);ox.textAlign="left";}
+    if(lit){ox.globalAlpha=0.9;ox.beginPath();ox.arc(px,base-best*sc,2.4,0,7);ox.fill();}}
+  ox.globalAlpha=1;ox.strokeStyle="#F2C14E";ox.lineWidth=1.3;ox.beginPath();
+  for(var i=0;i<n;i++){var xx=x0+(son.xs[i]-1.5)/(X-1.5)*wd,yy=base-Math.max(-0.6,Math.min(Math.log(X)*1.15,ys[i]))*sc;if(i)ox.lineTo(xx,yy);else ox.moveTo(xx,yy);}
+  ox.stroke();ox.fillStyle="#F3EFE6";ox.globalAlpha=.85;
+  ox.fillText(W<700?"Prime sonar · "+son.n+(son.n===1?" zero":" zeros")+" up to "+T.toFixed(0):"Prime sonar: −Σ cos(γ log x) over the "+son.n+(son.n===1?" zero":" zeros")+" below height "+T.toFixed(0)+". Spikes rise at primes and prime powers; fly up to sharpen them.",x0+8,y0+11);
+  ox.globalAlpha=1;
+}
+
+var gaps=false,gp={k:-1,h:null,n:0,vr:0};
+function gapStats(T){var k=Math.min(zeroIndexBelow(T),ZEROS.length);if(k===gp.k)return;var NB=30,h=new Float64Array(NB),n=0,s1=0,s2=0;
+  for(var i=0;i+1<k;i++){var g=ZEROS[i],d=Math.log(g/TP)/TP,s=(ZEROS[i+1]-g)*d;n++;s1+=s;s2+=s*s;var b=Math.floor(s/0.1);if(b<NB)h[b]++;}
+  for(var j=0;j<NB;j++)h[j]=n?h[j]/(n*0.1):0;gp={k:k,h:h,n:n,vr:n?s2/n-(s1/n)*(s1/n):0};}
+function drawGaps(t1){var T=Math.min(Math.max(t1,15),ZMAX);gapStats(T);
+  var narrow=W<700,wd=narrow?W-28-(d3?0:82):280,ht=narrow?150:186,x0=narrow?14:W-(d3?16:96)-wd,y0=narrow?118:64;
+  ox.fillStyle="rgba(5,6,10,.78)";ox.strokeStyle="rgba(243,239,230,.16)";ox.lineWidth=1;ox.beginPath();ox.rect(x0,y0,wd,ht);ox.fill();ox.stroke();
+  var bx=x0+12,bw=wd-24,by=y0+ht-22,bh=ht-58,ymax=1.15;
+  ox.strokeStyle="rgba(243,239,230,.25)";ox.beginPath();ox.moveTo(bx,by);ox.lineTo(bx+bw,by);ox.stroke();
+  for(var j=0;j<30;j++){var v=gp.h?gp.h[j]:0,x=bx+j/30*bw,hh=Math.min(v/ymax,1)*bh;ox.fillStyle="rgba(242,193,78,.42)";ox.fillRect(x+0.5,by-hh,bw/30-1.5,hh);}
+  function curve(fn,col,dash){ox.strokeStyle=col;ox.lineWidth=1.8;ox.setLineDash(dash);ox.beginPath();for(var i=0;i<=120;i++){var s=3*i/120,x=bx+s/3*bw,y=by-Math.min(fn(s)/ymax,1.05)*bh;if(i)ox.lineTo(x,y);else ox.moveTo(x,y);}ox.stroke();ox.setLineDash([]);}
+  curve(function(s){return Math.exp(-s);},"rgba(200,200,210,.75)",[4,4]);
+  curve(function(s){return 32/(Math.PI*Math.PI)*s*s*Math.exp(-4*s*s/Math.PI);},"#F2C14E",[]);
+  ox.fillStyle="#F3EFE6";ox.font="11px JetBrains Mono, monospace";ox.textBaseline="middle";
+  ox.fillText("Gaps between zeros · "+gp.n+" gaps below "+T.toFixed(0),x0+10,y0+12);
+  ox.fillStyle="#F2C14E";ox.fillText("— random matrices (GUE)",x0+10,y0+27);ox.fillStyle="rgba(200,200,210,.85)";ox.fillText("- - independent points",x0+(narrow?wd/2+6:176),y0+27);
+  ox.fillStyle="rgba(243,239,230,.7)";for(var q=0;q<=3;q++){ox.textAlign="center";ox.fillText(String(q),bx+q/3*bw,by+10);}ox.textAlign="left";
+  ox.fillStyle="rgba(243,239,230,.8)";ox.textAlign="right";ox.fillText(gp.n>5?"variance "+gp.vr.toFixed(3)+" (GUE 0.178, random 1)":"fly up for more zeros",x0+wd-10,y0+42);ox.textAlign="left";}
+function fmtT(t,d){var a=Math.abs(t);if(d!==undefined&&a<1e5)return t.toFixed(a<100?d:a<1e4?2:1);if(a>=1e5)return (t/1e3).toFixed(a>=1e6?0:1)+"k";return +t.toFixed(a<10?2:a<100?1:0)+"";}
+function fmt(x){var a=Math.abs(x);if(a!==0&&(a<1e-3||a>=1e5))return x.toExponential(4);return x.toFixed(a<10?6:a<1000?4:2);}
+/* ---------- what is this spot? plain-language explanation of any point ---------- */
+function f2(x){return Math.abs(x)>=100?x.toFixed(0):Math.abs(x)>=10?x.toFixed(1):x.toFixed(2);}
+function explain(s,mag){
+  var sg=s[0],t=s[1],at=Math.abs(t),tol=d3?0.12:Math.min(0.6,Math.max(0.12,16*view.s)),below=t<-tol?" Below the real axis everything is the mirror image of the point above.":"";
+  if(Math.hypot(sg-0.5,t)<Math.min(tol,0.3))return "<b>ζ(½) ≈ −1.4604.</b> The centre of the cross, where the critical line meets the real axis. Both mirrors pass through this point, and ζ is not zero here: the first zero is 14.13 higher.";
+  if(Math.hypot(sg-1,t)<Math.max(tol,0.25))return "<b>The pole at s = 1.</b> Here ζ(s) ≈ 1/(s − 1), so it shoots to infinity: 1 + ½ + ⅓ + … never stops growing. In the prime formula this point is the source of the main term x, the bulk of the primes. "+(mode===2?"It is dark here because ζ is huge.":"Colours wind the opposite way to a zero.");
+  if(at<tol&&sg<-1){var n=Math.round(-sg/2);if(n>=1&&Math.abs(sg+2*n)<Math.max(tol,0.2))return "<b>Trivial zero at s = −"+(2*n)+".</b> It comes from the sine in the functional equation, sin(πs/2) = 0, not from the primes. They sit exactly 2 apart forever and say nothing about primes. "+(mode===2?"It glows because ζ is exactly 0 there.":"Colours wind once around it.");}
+  if(at<tol){
+    if(Math.abs(sg+1)<0.15)return "<b>ζ(−1) = −1/12.</b> The value behind the famous “1 + 2 + 3 + … = −1/12”: the series diverges, and −1/12 is what its continuation gives. Physics really uses it: the Casimir effect and the 26 dimensions of bosonic string theory.";
+    if(Math.abs(sg+3)<0.15)return "<b>ζ(−3) = 1/120.</b> This number sets the Casimir force: two uncharged metal plates in a vacuum pull together, and the 1/120 comes straight from here. Measured in the lab since 1997.";
+    if(Math.abs(sg)<0.12)return "<b>ζ(0) = −½.</b> Formally “1 + 1 + 1 + … = −½”. The real meaning is the continuation across the mirror.";
+    if(Math.abs(sg-2)<0.12)return "<b>ζ(2) = π²/6 ≈ 1.6449.</b> The sum of 1/n²: Euler's solution of the Basel problem (1734). It's also 1 over the chance that two random whole numbers share no factor.";
+    if(Math.abs(sg-3)<0.12)return "<b>ζ(3) ≈ 1.2021</b>, Apéry's constant. It sets how many photons the Big Bang left behind: about 411 per cubic centimetre today.";
+    if(Math.abs(sg-4)<0.12)return "<b>ζ(4) = π⁴/90.</b> It sets how brightly hot things glow (the Stefan–Boltzmann law).";
+  }
+  if(at<=ZMAX+1&&Math.abs(sg-0.5)<Math.max(tol,0.2)){var k=zeroIndexBelow(at+tol);if(k>0&&Math.abs(ZEROS[k-1]-at)<Math.max(tol,0.2))
+    return "<b>Zero #"+k+"</b>, at ½ "+(t<0?"− ":"+ ")+ZEROS[k-1].toFixed(6)+"i. A nontrivial zero: one note in the chord whose beats are the primes. It sits exactly on the critical line, as the Riemann Hypothesis says. "+(mode===2?"It glows because ζ is exactly 0 there.":"Colours wind once around it.")+below;}
+  if(Math.abs(sg-0.5)<tol){var rate=at>2*Math.PI?0.5*Math.log(at/(2*Math.PI)):0,sp=rate>0?Math.PI/rate:0;
+    return "<b>The critical line</b>, Re s = ½. Here ζ = Z(t)·e^(−iθ(t)) with Z real: the wave on the right. Every zero is a sign change of Z."+(rate>0?" The screw θ turns "+f2(rate)+" radians per unit of height, so zeros sit about "+f2(sp)+" apart here.":"")+below;}
+  if(sg>1){var a2=Math.pow(2,-sg),a3=Math.pow(3,-sg);
+    if(sg>6)return "<b>Far right: ζ ≈ 1.</b> The sum 1 + 2⁻ˢ + 3⁻ˢ + … is almost just its first term (the 2⁻ˢ term is only "+(a2*100).toFixed(a2<0.01?3:1)+"%), so the colour is the red of a positive real number."+below;
+    return "<b>Prime territory.</b> Here ζ = ∏ 1/(1 − p⁻ˢ) over all primes, and a product like that can never be 0. The soft bands are the primes themselves: 2⁻ˢ is the biggest ("+(a2*100).toFixed(1)+"% here) and repeats every 2π/log 2 ≈ 9.06 in height; 3⁻ˢ ("+(a3*100).toFixed(1)+"%) every 5.72."+(sg<1.4?" So close to Re s = 1 the product barely holds together, and ζ can swing large or small.":"")+below;}
+  if(sg>0)return "<b>The critical strip</b>, between 0 and 1. Neither the prime product nor the mirror formula works directly here; the two sides are glued together. Every nontrivial zero lives in this strip, and RH (now proven in Lean) puts them all on the gold line. This spot is "+f2(Math.abs(sg-0.5))+" off it."+below;
+  var L2=logzeta([1-sg,-t]),amp=isFinite(mag)?Math.exp(Math.log(mag)-L2[0]):null;if(amp!==null&&!isFinite(amp))amp=null;
+  return "<b>The mirror side.</b> The sum 1 + 2⁻ˢ + … makes no sense here, so ζ is defined by reflection: the functional equation ties this point to 1 − s = "+f2(1-sg)+(t>0?" − ":" + ")+f2(at)+"i on the calm right side. Same information, magnified by the Γ factor"+(amp?" (about ×"+(amp>=1e4?amp.toExponential(1):f2(amp))+" here)":"")+"."+(mode===2?(at<3&&sg>-14.5?" In this colouring brightness means ζ is close to 0. Along this stretch of the real axis ζ stays tiny between the trivial zeros (ζ(−3) = 1/120, ζ(−5) = −1/252, ζ(−7) = 1/240), so they merge into one glowing lake; at −15 it jumps to 0.44 and then grows like a factorial, so the glow stops.":" In this colouring brightness means ζ is close to 0; out here it is mostly huge, so it stays dark."):" The rainbow stripes are its phase spinning: the Archimedes screw. Along the real axis it alternates sign between the trivial zeros.")+below;}
+function readout(shown,t0,t1){
+  var el=document.getElementById("read"),s=pointer&&!d3?toS(pointer[0],pointer[1]):[view.x,view.y],L=logzeta(s),mag=Math.exp(L[0]);
+  var re=mag*Math.cos(L[1]),im=mag*Math.sin(L[1]),deg=((((L[1]*180/Math.PI)+180)%360)+360)%360-180,T=Math.max(Math.abs(t0),Math.abs(t1));
+  var cnt=T<=ZMAX?"N("+T.toFixed(0)+") = "+zeroIndexBelow(T)+", formula "+nvm(T).toFixed(1):"N("+fmtT(T)+") ≈ "+Math.floor(nvm(T)).toLocaleString("en-US");
+  var D='<span class="dot">·</span>';
+  el.innerHTML='<div class="r1"><b>s</b> '+fmt(s[0])+(s[1]<0?" − ":" + ")+(Math.abs(s[1])<1e5?fmt(Math.abs(s[1])):Math.abs(s[1]).toFixed(3))+"i"+D+
+    "<b>ζ</b> "+(isFinite(mag)?fmt(re)+(im<0?" − ":" + ")+fmt(Math.abs(im))+"i":"∞")+'</div>'+
+    '<div class="r2">|ζ| '+(isFinite(mag)?fmt(mag):"∞")+D+"arg "+deg.toFixed(1)+"°"+D+shown+" zeros in view, all on the line"+D+cnt+'</div>';
+  var wy=document.getElementById("why"),txt=d3&&!probe?"":(probe||hintShown?explain(s,mag):'<b>Hold and drag</b> anywhere to ask what that spot is.');
+  if(wy.__t!==txt){wy.innerHTML=txt;wy.__t=txt;}}
+
+/* ---------- interaction ---------- */
+var pts={},pinch=null,dragFrom=null,probe=false,hintShown=false,holdT=0,downP=null;
+function bump(){lastMove=performance.now();dirty=true;}
+ov.addEventListener("pointerdown",function(e){ov.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];pointer=[e.clientX,e.clientY];hintShown=true;if(imm&&e.pointerType!=="mouse"){if(Object.keys(pts).length===1)FLY.down(e);else FLY.cancel();}
+  clearTimeout(holdT);downP=[e.clientX,e.clientY];if(!d3&&Object.keys(pts).length===1)holdT=setTimeout(function(){probe=true;dragFrom=null;dirty=true;if(navigator.vibrate)try{navigator.vibrate(8);}catch(_){}},300);
+  var ids=Object.keys(pts);if(ids.length===1)dragFrom={p:[e.clientX,e.clientY],v:{x:view.x,y:view.y},c:{yaw:cam.yaw,pitch:cam.pitch},ci:{yaw:camI.yaw,pitch:camI.pitch}};
+  if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,dist:cam.dist,m:toS((a[0]+b[0])/2,(a[1]+b[1])/2),m3:view.y,my:(a[1]+b[1])/2};dragFrom=null;}});
+ov.addEventListener("pointermove",function(e){pointer=[e.clientX,e.clientY];if(e.pointerType==="mouse")hintShown=true;if(imm&&e.pointerType==="mouse"){FLY.point(e,W,H);return;}if(!pts[e.pointerId]){dirty=true;return;}pts[e.pointerId]=[e.clientX,e.clientY];
+  if(probe){dirty=true;return;}
+  if(downP&&Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)clearTimeout(holdT);
+  var ids=Object.keys(pts);if(ids.length>1)clearTimeout(holdT);
+  if(ids.length===2&&pinch){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),ratio=pinch.d/Math.max(d,1);
+    if(imm){var mx2=(a[0]+b[0])/2,my2=(a[1]+b[1])/2;if(pinch.last){var ddx=mx2-pinch.last[0],ddy=my2-pinch.last[1],sc2=0.02*(0.6+camI.alt/3.4),sy2=Math.sin(camI.yaw),cy2=Math.cos(camI.yaw);
+        view.x+=(-cy2*ddx+sy2*ddy)*sc2;view.y+=(sy2*ddx+cy2*ddy)*sc2;camI.alt=Math.max(0.5,Math.min(40,camI.alt*Math.pow(pinch.lastd/Math.max(d,1),1.0)));}pinch.last=[mx2,my2];pinch.lastd=d;}
+    else if(d3){view.s=pinch.s*ratio;view.y=pinch.m3+((a[1]+b[1])/2-pinch.my)*view.s;}
+    else{var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;view.s=pinch.s*ratio;view.x=pinch.m[0]-(mx-W/2)*view.s;view.y=pinch.m[1]+(my-H/2)*view.s;}}
+  else if(dragFrom){var dx=e.clientX-dragFrom.p[0],dy=e.clientY-dragFrom.p[1];
+    if(imm){FLY.move(e);}
+    else if(d3){cam.yaw=dragFrom.c.yaw-dx*0.008;cam.pitch=dragFrom.c.pitch+dy*0.006;}
+    else{view.x=dragFrom.v.x-dx*view.s;view.y=dragFrom.v.y+dy*view.s;}}
+  clampView();bump();});
+function up(e){if(imm&&e.pointerType!=="mouse"){var g2=FLY.up(e);if(g2)goToI(g2[0],g2[1]);}clearTimeout(holdT);probe=false;dirty=true;delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(!Object.keys(pts).length)dragFrom=null;}
+ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);
+ov.addEventListener("wheel",function(e){e.preventDefault();if(imm){camI.alt=Math.max(0.5,Math.min(40,camI.alt*Math.exp(e.deltaY*0.0018)));bump();return;}if(d3){view.s*=Math.exp(e.deltaY*0.0016);clampView();bump();return;}
+  var before=toS(e.clientX,e.clientY);view.s*=Math.exp(e.deltaY*0.0016);clampView();var after=toS(e.clientX,e.clientY);view.x+=before[0]-after[0];view.y+=before[1]-after[1];clampView();bump();},{passive:false});
+ov.addEventListener("dblclick",function(e){if(imm){goToI(e.clientX,e.clientY);return;}if(d3)return;var c=toS(e.clientX,e.clientY);view.s/=2;view.x=c[0];view.y=c[1];clampView();bump();});
+var flyB=document.getElementById("fly");
+function setFly(v){flying=v;flyB.setAttribute("aria-pressed",String(v));flyB.textContent=v?"Stop":"Fly up";}
+flyB.addEventListener("click",function(){setFly(!flying);});
+/* Warp: jump to the next power of ten (immersive stays below the height where its formula holds). The label names the next stop. */
+function warpNext(){var targets=imm?[100,1000]:[100,1000,1e4,1e5,1e6-200],h=imm?view.y:view.y-bandOff()*view.s;for(var i=0;i<targets.length;i++)if(targets[i]>h+1)return targets[i];return imm?14.13:20;}
+var warpB=document.getElementById("warp"),warpLab="";
+function warpLabel(){var n=warpNext(),t=n<21?"Warp ↺ start":"Warp → 10"+"⁰¹²³⁴⁵⁶⁷⁸⁹"[Math.round(Math.log10(n+200))];if(t!==warpLab){warpLab=t;warpB.textContent=t;warpB.title=n<21?"Back to the first zeros":"Jump to height "+Math.round(n+(n>9e5?200:0)).toLocaleString();}}
+warpB.addEventListener("click",function(){var nt=warpNext();
+  if(imm){view.x=0.5;view.y=nt;velI=[0,0,0];goI=null;camI.yaw=0;clampView();bump();return;}
+  view.x=0.5;if(nt>HI)view.s=Math.min(view.s,10/W*2.2);else if(W*view.s>120)view.s=70/W;centreOn(nt);clampView();bump();});
+document.getElementById("mode").addEventListener("click",function(){mode=(mode+1)%3;this.textContent=MODES[mode];dirty=true;});
+var d3B=document.getElementById("d3"),immB=document.getElementById("imm");
+immB.addEventListener("click",function(){imm=!imm;immB.setAttribute("aria-pressed",String(imm));FLY.show(imm);if(imm){setFly(false);FLY.reset();FLY.hint();velI=[0,0,0];turnI=climbI=0;}
+  p4.classList.toggle("imm",imm&&d4);
+  if(imm){enter3();d3=true;d3B.setAttribute("aria-pressed","true");
+    if(Math.abs(view.x-0.5)>30)view.x=0.5;if(view.y<10)view.y=10;if(view.y>HI-200)view.y=HI-200;view.s=Math.min(0.6,200/H);camI={yaw:0,pitch:-0.2,alt:3.4};clampView();}
+  else{d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");leave3();}KEYS={};velI=[0,0,0];bump();});
+addEventListener("keydown",function(e){if(!imm||e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if((k==="f"||k===" ")&&!e.repeat){FLY.toggle();e.preventDefault();return;}if(k==="r"&&!e.repeat){view.x=0.5;camI.yaw=0;camI.pitch=-0.2;velI=[0,0,0];goI=null;clampView();bump();e.preventDefault();return;}if("wasdqec".indexOf(k)<0&&k.indexOf("arrow")<0&&k!=="shift")return;KEYS[k]=true;if(k!=="shift")e.preventDefault();});
+addEventListener("keyup",function(e){KEYS[e.key.toLowerCase()]=false;});addEventListener("blur",function(){KEYS={};});
+var v2=null;function enter3(){if(!v2)v2={x:view.x,s:view.s};}function leave3(){if(v2){view.x=v2.x;view.s=v2.s;v2=null;clampView();}}
+d3B.addEventListener("click",function(){if(imm){imm=false;FLY.show(false);immB.setAttribute("aria-pressed","false");bump();return;}if(!d3)enter3();d3=!d3;if(!d3&&d4){d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;v3=null;}if(!d3)leave3();d3B.setAttribute("aria-pressed",String(d3));if(d3){if(W*view.s>64){view.s=64/W;view.x=0.5;}if(Math.abs(view.x-0.5)>W*view.s*0.5)view.x=0.5;clampView();}bump();});
+var d4B=document.getElementById("d4"),p4=document.getElementById("p4"),r1=document.getElementById("r1"),r2=document.getElementById("r2"),sp4=document.getElementById("spin4");
+var v3=null;
+d4B.addEventListener("click",function(){if(imm){d4=!d4;d4B.setAttribute("aria-pressed",String(d4));p4.hidden=!d4;p4.classList.toggle("imm",d4);bump();return;}if(!d3)enter3();
+  if(!d4){if(!v3)v3={x:view.x,s:view.s};}
+  d4=!d4;d4B.setAttribute("aria-pressed",String(d4));p4.hidden=!d4;if(d4&&!d3){d3=true;d3B.setAttribute("aria-pressed","true");}
+  if(d4){if(Math.abs(view.x-0.5)>20)view.x=0.5;clampView();}else if(v3){view.x=v3.x;view.s=v3.s;v3=null;clampView();}
+  bump();});
+r1.addEventListener("input",function(){rot4.a=r1.value/1000*Math.PI;bump();});
+r2.addEventListener("input",function(){rot4.b=r2.value/1000*Math.PI/2;bump();});
+sp4.addEventListener("click",function(){spin4=!spin4;sp4.setAttribute("aria-pressed",String(spin4));});
+var camB=document.getElementById("cam");
+camB.addEventListener("click",function(){var close=camB.getAttribute("aria-pressed")!=="true";camB.setAttribute("aria-pressed",String(close));
+  if(close){cam.dist=d4?2.0:1.3;cam.pitch=d4?0.55:0.16;}else{cam.dist=3.4;cam.pitch=0.62;}if(!d3){enter3();d3=true;d3B.setAttribute("aria-pressed","true");if(W*view.s>40){view.s=40/W;clampView();}}bump();});
+var gapB=document.getElementById("gap");
+gapB.addEventListener("click",function(){gaps=!gaps;gapB.setAttribute("aria-pressed",String(gaps));gp.k=-1;dirty=true;});
+var sonB=document.getElementById("son");
+sonB.addEventListener("click",function(){sonar=!sonar;sonB.setAttribute("aria-pressed",String(sonar));document.body.classList.toggle("sonar",sonar);son.T=-1;dirty=true;});
+function go(){var v=parseFloat(String(document.getElementById("zn").value).replace(/[#,\s]/g,""));if(!(v>0))return;
+  var T;if(v<=ZEROS.length&&Number.isInteger(v)){T=ZEROS[v-1];view.s=Math.min(view.s,0.02);}else{T=Math.min(v,TMAX-50);if(T>HI)view.s=Math.min(view.s,0.01);}
+  view.x=0.5;view.y=T;clampView();centreOn(T);clampView();pointer=d3?null:toPx(0.5,T);bump();}
+document.getElementById("go").addEventListener("click",go);
+document.getElementById("zn").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
+document.getElementById("home").addEventListener("click",function(){setFly(false);imm=false;FLY.show(false);immB.setAttribute("aria-pressed","false");v2=null;v3=null;d3=false;d4=false;d4B.setAttribute("aria-pressed","false");p4.hidden=true;d3B.setAttribute("aria-pressed","false");home();});
+window.addEventListener("resize",function(){resize();clampView();});
+(function(){var rd=document.getElementById("why"),ct=document.getElementById("ctl"),last="";
+  function place(){var v="";{var top=ct.getBoundingClientRect().top,sh=document.body.classList.contains("sonar")?(innerWidth<700?92:126):0,p4=document.getElementById("p4"),ph=0;if(!p4.hidden){p4.style.bottom=Math.round(window.innerHeight-top+sh)+"px";ph=p4.getBoundingClientRect().height;}v=Math.max(0,Math.round(window.innerHeight-top+sh+ph+8))+"px";}
+    if(v!==last){rd.style.bottom=v;last=v;}requestAnimationFrame(place);}requestAnimationFrame(place);})();
+
+var prev=performance.now(),settled=false;
+function frame(now){sndFrame(now);warpLabel();var dt=Math.min(0.05,(now-prev)/1000);prev=now;
+  if(imm){immMove(dt);var ctb=document.getElementById("ctl").getBoundingClientRect().top,p4b=document.getElementById("p4");if(!p4b.hidden)ctb=Math.min(ctb,p4b.getBoundingClientRect().top);FLY.root.style.setProperty("--padB",Math.round(innerHeight-ctb+14)+"px");}
+  else if(flying){view.y+=dt*H*view.s*0.22;if(view.y>=TMAX-H*view.s){setFly(false);}clampView();dirty=true;lastMove=now;}
+  else if(d3&&!imm&&now-lastMove>4000&&!spin4){cam.yaw+=dt*0.05;dirty=true;}
+  if(d4&&spin4){rot4.a=(rot4.a+dt*0.35)%(2*Math.PI);rot4.b=0.6*Math.sin(now/5200)+0.6;r1.value=Math.round((rot4.a%Math.PI)/Math.PI*1000);r2.value=Math.round(rot4.b/(Math.PI/2)*1000);dirty=true;}
+  var moving=flying||now-lastMove<160;
+  if(dirty||(!moving&&!settled)){render(now);dirty=false;settled=!moving;}
+  requestAnimationFrame(frame);}
+
+/* ---------- head control (spatial control, after Enter the Tesseract) ---------- */
+(function(){
+  var hdB=document.getElementById("hd"),vid=document.getElementById("hv"),toast=document.getElementById("toast"),tt=0;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  hdB.hidden=false;
+  var VER="0.10.21",LIB=window.HEAD_LIB||"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+VER+"/vision_bundle.mjs",
+      WASM=window.HEAD_WASM||"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+VER+"/wasm",
+      MODELS=window.HEAD_MODELS||["https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task","https://fibonacciai.github.io/enter-the-tesseract/mediapipe/face_landmarker.task"];
+  var on=false,stream=null,fl=null,raf=0,lastT=-1,neutral=null,acc=[],sm=null,flip=1,base=null,lastFace=0,prevNow=0;
+  function say(t,ms){toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("on");},ms||2600);}
+  function rebase(){base={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,a:rot4.a,s:view.s};neutral=null;acc=[];sm=null;say("Sensor on · hold still…",1500);}
+  function pose(d){ // facial transformation matrix, column-major
+    var fx=d[8],fy=d[9],fz=d[10],rx=d[0],ry=d[1];
+    return {yaw:Math.atan2(fx,fz),pitch:Math.asin(Math.max(-1,Math.min(1,fy))),roll:Math.atan2(ry,rx),z:-d[14]};}
+  function dead(v,w){return Math.abs(v)<w?0:v-Math.sign(v)*w;}
+  function apply(p,now){
+    if(!neutral){acc.push(p);if(acc.length<12)return;var n={yaw:0,pitch:0,roll:0,z:0};acc.forEach(function(q){n.yaw+=q.yaw/acc.length;n.pitch+=q.pitch/acc.length;n.roll+=q.roll/acc.length;n.z+=q.z/acc.length;});neutral=n;say("Locked on · turn, nod, lean"+(d4?", tilt your head":""));return;}
+    var t={yaw:p.yaw-neutral.yaw,pitch:p.pitch-neutral.pitch,roll:p.roll-neutral.roll,z:p.z-neutral.z};
+    if(!sm)sm=t;else{for(var k in t)sm[k]+=0.3*(t[k]-sm[k]);}
+    var dt=Math.min(0.05,(now-(prevNow||now))/1000);prevNow=now;
+    var dy=dead(sm.yaw,0.025)*flip,dp=dead(sm.pitch,0.025),dr=dead(sm.roll,0.03),dz=dead(sm.z,0.6);
+    if(d3){cam.yaw=base.yaw-1.8*dy;cam.pitch=Math.min(1.45,Math.max(0.1,base.pitch+1.4*dp));cam.dist=Math.min(8,Math.max(0.9,base.dist*Math.exp(dz/18)));
+      if(d4){rot4.a=base.a+1.6*dr;var a=((rot4.a%Math.PI)+Math.PI)%Math.PI;document.getElementById("r1").value=Math.round(a/Math.PI*1000);}}
+    else{view.s=base.s*Math.exp(dz/12);view.x-=dy*dt*W*view.s*0.9;view.y+=dp*dt*H*view.s*0.9;clampView();}
+    bump();}
+  function loop(){if(!on)return;raf=requestAnimationFrame(loop);if(!fl||vid.readyState<2)return;var now=performance.now();if(vid.currentTime===lastT)return;lastT=vid.currentTime;
+    var r;try{r=fl.detectForVideo(vid,now);}catch(e){return;}
+    var M=r&&r.facialTransformationMatrixes&&r.facialTransformationMatrixes[0];
+    if(M){lastFace=now;apply(pose(M.data),now);}else if(now-lastFace>800){if(sm||lastFace===0){say("Sensor lost you · look at the screen",2000);lastFace=now;}sm=null;prevNow=0;}}
+  async function make(mp,fs,model,delegate){return mp.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate:delegate},runningMode:"VIDEO",numFaces:1,outputFacialTransformationMatrixes:true});}
+  async function start(){
+    on=true;hdB.setAttribute("aria-pressed","true");say("Starting sensor…");
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});}
+    catch(e){say("The sensor isn't available in this view. Open fibonacciai.github.io/enter-the-tesseract/zeta.html in your browser.",6000);on=false;hdB.setAttribute("aria-pressed","false");return;}
+    vid.srcObject=stream;try{await vid.play();}catch(e){}
+    say("Starting sensor…");
+    try{var mp=await import(LIB);var fs=await mp.FilesetResolver.forVisionTasks(WASM);
+      for(var i=0;i<MODELS.length&&!fl;i++){for(var dl of ["GPU","CPU"]){try{fl=await make(mp,fs,MODELS[i],dl);break;}catch(e){}}}
+      if(!fl)throw new Error("model");}
+    catch(e){say("The sensor couldn't start here.",4000);stop(true);return;}
+    if(!on){fl.close();fl=null;return;}
+    rebase();loop();}
+  function stop(keepMsg){on=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}vid.srcObject=null;if(fl){try{fl.close();}catch(e){}fl=null;}
+    hdB.setAttribute("aria-pressed","false");if(!keepMsg)say("Sensor off",1200);}
+  var FIB="https://fibonacciai.github.io/enter-the-tesseract/zeta.html",hosted=location.hostname==="fibonacciai.github.io"||location.hostname==="localhost"||!!window.HEAD_LIB;
+  function fibURL(){return FIB+"?x="+view.x.toFixed(4)+"&y="+view.y.toPrecision(10)+"&s="+view.s.toPrecision(4)+"&d="+(d4?4:d3?3:2)+"&m="+mode+"&sensor=1";}
+  if(!hosted){ // inside a viewer: Sensor is a plain link to the hosted copy, carrying the current view
+    var ln=document.createElement("a");ln.id="hd";ln.className="lnk";ln.textContent="Sensor";ln.target="_blank";ln.rel="noopener";ln.href=FIB;
+    function upd(){ln.href=fibURL();}["pointerdown","touchstart","mouseenter","focus"].forEach(function(ev){ln.addEventListener(ev,upd,{passive:true});});
+    hdB.replaceWith(ln);hdB=ln;
+  }else hdB.addEventListener("click",function(){if(on)stop();else start();});
+  (function(){var q=new URLSearchParams(location.search);if(!q.has("y"))return;
+    var x=parseFloat(q.get("x")),y=parseFloat(q.get("y")),sc=parseFloat(q.get("s")),d=q.get("d"),m=parseInt(q.get("m"),10);
+    setTimeout(function(){if(isFinite(x)&&isFinite(y)&&isFinite(sc)){view.x=x;view.y=y;view.s=sc;clampView();}
+      if(m>=0&&m<3&&m!==mode){for(var k=0;k<3&&mode!==m;k++)document.getElementById("mode").click();}
+      if(d==="3"||d==="4"){if(!d3)d3B.click();if(d==="4"&&!d4)d4B.click();}
+      bump();if(q.get("sensor")==="1")say("Tap Sensor to start",4000);},60);})();
+  d3B.addEventListener("click",function(){if(on&&fl)rebase();});d4B.addEventListener("click",function(){if(on&&fl)rebase();});
+  window.__head={feed:function(d,now){if(!base)rebase();apply(pose(d),now||performance.now());},rebase:rebase};
+})();
+(function(){var moved=false;["pointerdown","wheel","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,function(){moved=true;},{passive:true,once:true});});
+  if(!/[?&]y=/.test(location.search))setTimeout(function(){if(!moved){home();clampView();}},250);})();
+/* keep the HUD out of the way: fade after 4 s idle, H hides it all, i shows the description */
+(function(){var it=0;function wake(){document.body.classList.remove("idle");clearTimeout(it);it=setTimeout(function(){document.body.classList.add("idle");},4000);}
+  ["pointermove","pointerdown","wheel","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,{passive:true});});
+  window.addEventListener("keydown",function(e){wake();if((e.key==="h"||e.key==="H")&&!/input|textarea/i.test((e.target&&e.target.tagName)||"")){document.body.classList.toggle("bare");}});
+  var ib=document.getElementById("info");ib.addEventListener("click",function(){var on=document.body.classList.toggle("about");ib.setAttribute("aria-expanded",String(on));wake();});
+  wake();})();
+
+/* ---------- sound: the zeros in view as tones; nearest the focus loudest, pitch follows height ---------- */
+var SZ={zs:[],t0:0,t1:1,on:false,ctx:null,master:null,voices:{},last:0};
+function sndToggle(){var B=document.getElementById("snd");SZ.on=!SZ.on;B.setAttribute("aria-pressed",String(SZ.on));
+  if(SZ.on){if(!SZ.ctx){var A=window.AudioContext||window.webkitAudioContext;SZ.ctx=new A();SZ.master=SZ.ctx.createGain();SZ.master.gain.value=0;SZ.master.connect(SZ.ctx.destination);}
+    SZ.ctx.resume();SZ.master.gain.setTargetAtTime(0.55,SZ.ctx.currentTime,0.2);if(typeof say==="function")say("Sound on · one tone per zero in view · pitches differ by exactly 12 Hz per unit of height, so the beats are the true gaps",4000);}
+  else if(SZ.ctx){SZ.master.gain.setTargetAtTime(0,SZ.ctx.currentTime,0.15);}}
+document.getElementById("snd").addEventListener("click",sndToggle);
+function sndFrame(now){if(!SZ.on||!SZ.ctx||now-SZ.last<40)return;SZ.last=now;var c=SZ.ctx,T=c.currentTime,span=Math.max(1e-9,SZ.t1-SZ.t0);
+  var focus=(pointer&&!d3)?toS(pointer[0],pointer[1])[1]:view.y-bandOff()*view.s;
+  var list=SZ.zs.map(function(z){return {g:z[0],k:z[1]||Math.round(z[0]*1e4)};}).sort(function(a,b){return Math.abs(a.g-focus)-Math.abs(b.g-focus);}).slice(0,32);
+  var nv=Math.max(1,list.length),mid=(SZ.t0+SZ.t1)/2;
+  var seen={};
+  list.forEach(function(z){var key="z"+z.k+(z.g<0?"n":"p");seen[key]=1;var v=SZ.voices[key];
+    /* exact: tone frequency = 260 Hz + 12 Hz per unit of height from the window centre. Differences between zeros are exact. */
+    var f=260+12*(z.g-mid),u=Math.min(z.g-SZ.t0,SZ.t1-z.g)/(0.06*span),a=(0.22/Math.sqrt(nv))*Math.min(1,Math.max(0,u));
+    if(f<30||f>8000)a=0;
+    if(!v){var o=c.createOscillator(),gn=c.createGain();o.type="sine";o.frequency.value=f;gn.gain.value=0;o.connect(gn);gn.connect(SZ.master);o.start();v=SZ.voices[key]={o:o,g:gn};}
+    v.o.frequency.setTargetAtTime(f,T,0.05);v.g.gain.setTargetAtTime(a,T,0.08);});
+  Object.keys(SZ.voices).forEach(function(key){if(seen[key])return;var v=SZ.voices[key];v.g.gain.setTargetAtTime(0,T,0.1);try{v.o.stop(T+0.6);}catch(e){}delete SZ.voices[key];});}
+window.__snd={voices:function(){return Object.keys(SZ.voices).map(function(k){return SZ.voices[k].o.frequency.value.toFixed(2);});},zs:function(){return SZ.zs.length;}};
+(function(){var l=document.getElementById("tori");if(location.hostname==="fibonacciai.github.io")l.href="tori.html";})();
+window.__crit={view:view,cam:cam,logzeta:logzeta,set:function(x,y,s){view.x=x;view.y=y;view.s=s;clampView();dirty=true;render(performance.now()+1e4);},
+  draw:function(){render(performance.now()+1e4);},toggle:function(name){document.getElementById(name).click();render(performance.now()+1e4);}};
+resize();home();clampView();requestAnimationFrame(frame);
+})();
+</script>
+
+</html>

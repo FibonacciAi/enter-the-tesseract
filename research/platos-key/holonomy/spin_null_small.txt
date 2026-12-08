@@ -1,0 +1,45 @@
+== C1: rotations + noise, sigma=1.0
+k= 4: R² 0.951 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k= 6: R² 0.943 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k= 8: R² 0.934 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=12: R² 0.922 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=16: R² 0.898 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=24: R² 0.879 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=32: R² 0.850 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k=64: R² 0.753 | frustrated  54/120 | stable bonds 27/45 | frustrated among all-stable triangles  10/22
+== C2: rotations + noise + reweighted directions, sigma=1.0, tau=0.03
+k= 4: R² 0.949 | frustrated   0/120 | stable bonds 45/45 | frustrated among all-stable triangles   0/120
+k= 6: R² 0.909 | frustrated   8/120 | stable bonds 45/45 | frustrated among all-stable triangles   8/120
+k= 8: R² 0.870 | frustrated  28/120 | stable bonds 38/45 | frustrated among all-stable triangles   0/75
+k=12: R² 0.906 | frustrated   8/120 | stable bonds 45/45 | frustrated among all-stable triangles   8/120
+k=16: R² 0.870 | frustrated  40/120 | stable bonds 42/45 | frustrated among all-stable triangles  31/98
+k=24: R² 0.852 | frustrated  36/120 | stable bonds 38/45 | frustrated among all-stable triangles  20/71
+k=32: R² 0.833 | frustrated  60/120 | stable bonds 41/45 | frustrated among all-stable triangles  43/89
+k=64: R² 0.749 | frustrated  62/120 | stable bonds 25/45 | frustrated among all-stable triangles   7/18
+== C2: rotations + noise + reweighted directions, sigma=1.0, tau=0.06
+k= 4: R² 0.725 | frustrated  14/120 | stable bonds 31/45 | frustrated among all-stable triangles   0/57
+k= 6: R² 0.804 | frustrated  40/120 | stable bonds 35/45 | frustrated among all-stable triangles   9/54
+k= 8: R² 0.805 | frustrated  50/120 | stable bonds 29/45 | frustrated among all-stable triangles   4/33
+k=12: R² 0.865 | frustrated  14/120 | stable bonds 41/45 | frustrated among all-stable triangles   4/94
+k=16: R² 0.850 | frustrated  46/120 | stable bonds 34/45 | frustrated among all-stable triangles  13/52
+k=24: R² 0.832 | frustrated  56/120 | stable bonds 31/45 | frustrated among all-stable triangles  15/43
+k=32: R² 0.809 | frustrated  60/120 | stable bonds 21/45 | frustrated among all-stable triangles   5/9
+k=64: R² 0.737 | frustrated  58/120 | stable bonds 17/45 | frustrated among all-stable triangles   0/5
+== C2: rotations + noise + reweighted directions, sigma=1.0, tau=0.1
+k= 4: R² 0.671 | frustrated  40/120 | stable bonds 21/45 | frustrated among all-stable triangles   2/26
+k= 6: R² 0.618 | frustrated  50/120 | stable bonds 18/45 | frustrated among all-stable triangles   2/15
+k= 8: R² 0.704 | frustrated  56/120 | stable bonds 17/45 | frustrated among all-stable triangles   3/8
+k=12: R² 0.776 | frustrated  52/120 | stable bonds 16/45 | frustrated among all-stable triangles   1/7
+k=16: R² 0.779 | frustrated  50/120 | stable bonds 16/45 | frustrated among all-stable triangles   2/4
+k=24: R² 0.767 | frustrated  56/120 | stable bonds 14/45 | frustrated among all-stable triangles   1/5
+k=32: R² 0.759 | frustrated  62/120 | stable bonds 10/45 | frustrated among all-stable triangles   1/2
+k=64: R² 0.711 | frustrated  56/120 | stable bonds  5/45 | frustrated among all-stable triangles   0/0
+== C2: rotations + noise + reweighted directions, sigma=1.0, tau=0.15
+k= 4: R² 0.490 | frustrated  58/120 | stable bonds 17/45 | frustrated among all-stable triangles   1/12
+k= 6: R² 0.512 | frustrated  58/120 | stable bonds 10/45 | frustrated among all-stable triangles   0/3
+k= 8: R² 0.597 | frustrated  58/120 | stable bonds  6/45 | frustrated among all-stable triangles   0/0
+k=12: R² 0.668 | frustrated  54/120 | stable bonds  5/45 | frustrated among all-stable triangles   0/1
+k=16: R² 0.691 | frustrated  46/120 | stable bonds  2/45 | frustrated among all-stable triangles   0/0
+k=24: R² 0.697 | frustrated  54/120 | stable bonds  1/45 | frustrated among all-stable triangles   0/0
+k=32: R² 0.690 | frustrated  64/120 | stable bonds  1/45 | frustrated among all-stable triangles   0/0
+k=64: R² 0.662 | frustrated  62/120 | stable bonds  0/45 | frustrated among all-stable triangles   0/0

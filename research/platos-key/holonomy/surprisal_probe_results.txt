@@ -1,0 +1,20 @@
+S_gpt2.npy
+S_pythia-160m.npy
+   surprisal under pythia-160m: predicted from each model's private axes / agreed axes (CV R²)
+                                    Qwen2.5-0.5B  private +0.005   agreed +0.171
+                                    SmolLM2-360M  private +0.013   agreed +0.182
+       TinyLlama-1.1B-intermediate-step-1431k-3T  private +0.011   agreed +0.150
+                                     gpt2-medium  private -0.003   agreed +0.175
+                                            gpt2  private +0.019   agreed +0.188
+                                     pythia-160m  private +0.061   agreed +0.196
+                                     pythia-410m  private +0.067   agreed +0.181
+   surprisal under gpt2: predicted from each model's private axes / agreed axes (CV R²)
+                                    Qwen2.5-0.5B  private +0.000   agreed +0.142
+                                    SmolLM2-360M  private +0.018   agreed +0.149
+       TinyLlama-1.1B-intermediate-step-1431k-3T  private -0.000   agreed +0.128
+                                     gpt2-medium  private -0.004   agreed +0.155
+                                            gpt2  private +0.013   agreed +0.163
+                                     pythia-160m  private +0.038   agreed +0.159
+                                     pythia-410m  private +0.029   agreed +0.150
+
+[exited with code 0]

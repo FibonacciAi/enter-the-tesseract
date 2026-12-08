@@ -1,0 +1,6 @@
+mid | computed: n mod 3          qwen_own 0.59 | tiny_own 0.25 | std 0.23 | shuffled 0.33 | no_numbers 0.33
+mid | computed: n > 550          qwen_own 0.95 | tiny_own 0.96 | std 0.90 | shuffled 0.52 | no_numbers 0.40
+mid | surface: last digit        qwen_own 1.00 | tiny_own 0.98 | std 0.97 | shuffled 0.09 | no_numbers 0.09
+late | computed: n mod 3         qwen_own 0.58 | tiny_own 0.28 | std 0.29 | shuffled 0.29 | no_numbers 0.36
+late | computed: n > 550         qwen_own 0.92 | tiny_own 0.95 | std 0.86 | shuffled 0.54 | no_numbers 0.61
+late | surface: last digit       qwen_own 1.00 | tiny_own 1.00 | std 1.00 | shuffled 0.16 | no_numbers 0.23

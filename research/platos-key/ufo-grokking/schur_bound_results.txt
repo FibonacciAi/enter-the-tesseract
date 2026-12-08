@@ -1,0 +1,17 @@
+Addition networks (Z/97), PCA to 12 dims. Bound = share of B's power on frequencies where A has >= 1% of its power.
+  seed 1 -> seed 2: Schur bound 0.205 | measured held-out R2 -0.158
+  seed 1 -> seed 3: Schur bound 0.219 | measured held-out R2 -0.340
+  seed 2 -> seed 1: Schur bound 0.226 | measured held-out R2 -0.144
+  seed 2 -> seed 3: Schur bound 0.000 | measured held-out R2 -0.453
+  seed 3 -> seed 1: Schur bound 0.062 | measured held-out R2 -0.395
+  seed 3 -> seed 2: Schur bound 0.001 | measured held-out R2 -0.477
+  seed 1 -> itself (control): bound 0.981 | measured 1.000
+  seed 2 -> itself (control): bound 0.993 | measured 1.000
+  seed 3 -> itself (control): bound 0.997 | measured 1.000
+After relabelling B by n -> a*n (the a maximising the bound):
+  seed 1 -> seed 2, a = 90: bound 0.557 | measured 0.222
+  seed 1 -> seed 3, a = 62: bound 0.523 | measured 0.142
+  seed 2 -> seed 1, a = 79: bound 0.694 | measured 0.100
+  seed 2 -> seed 3, a = 54: bound 0.539 | measured -0.153
+  seed 3 -> seed 1, a = 58: bound 0.486 | measured 0.231
+  seed 3 -> seed 2, a = 84: bound 0.433 | measured 0.164

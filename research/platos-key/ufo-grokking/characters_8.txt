@@ -1,0 +1,16 @@
+                           s1_baseline_wd0.03 acc 0.999 key freqs [5, 38, 45, 48] orders [48, 32, 96, 2]
+    2th power 1.00 (base 0.50) | 3th power 0.56 (base 0.67) | 4th power 0.70 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+ s1_scheduled_intercomponent_attention_wd0.03 acc 0.996 key freqs [5, 38, 45, 48] orders [32, 48, 2, 96]
+    2th power 1.00 (base 0.50) | 3th power 0.57 (base 0.67) | 4th power 0.66 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+ s1_scheduled_intracomponent_attention_wd0.03 acc 0.997 key freqs [23, 38, 45, 48] orders [32, 2, 48, 96]
+    2th power 1.00 (base 0.50) | 3th power 0.58 (base 0.67) | 4th power 0.65 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+                           s2_baseline_wd0.03 acc 0.999 key freqs [8, 36, 45, 48] orders [32, 8, 12, 2]
+    2th power 0.98 (base 0.50) | 3th power 0.57 (base 0.67) | 4th power 0.70 (base 0.75) | 8th power 0.89 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+ s2_scheduled_intercomponent_attention_wd0.03 acc 0.995 key freqs [8, 36, 45, 48] orders [2, 8, 32, 12]
+    2th power 1.00 (base 0.50) | 3th power 0.57 (base 0.67) | 4th power 0.65 (base 0.75) | 8th power 0.90 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+ s3_scheduled_intracomponent_attention_wd0.03 acc 0.998 key freqs [7, 10, 30, 48] orders [2, 96, 48, 16]
+    2th power 1.00 (base 0.50) | 3th power 0.59 (base 0.67) | 4th power 0.64 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+                           s4_baseline_wd0.03 acc 0.996 key freqs [29, 34, 37, 48] orders [2, 96, 96, 48]
+    2th power 1.00 (base 0.50) | 3th power 0.57 (base 0.67) | 4th power 0.64 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)
+ s6_scheduled_intracomponent_attention_wd0.03 acc 0.998 key freqs [5, 10, 42, 48] orders [16, 2, 48, 96]
+    2th power 1.00 (base 0.50) | 3th power 0.60 (base 0.67) | 4th power 0.65 (base 0.75) | 8th power 0.87 (base 0.88) | 16th power 0.94 (base 0.94) | 32th power 0.97 (base 0.97)

@@ -1,0 +1,14 @@
+layer mid  | computed: (a+b) mod 10       Qwen on itself 0.00 | TinyLlama on itself 0.00 | on rotated Qwen 0.00 | random rotation 0.07 | chance 0.10
+layer mid  | computed: n > 550            Qwen on itself 0.95 | TinyLlama on itself 0.99 | on rotated Qwen 0.93 | random rotation 0.43 | chance 0.50
+layer mid  | computed: n mod 3            Qwen on itself 0.56 | TinyLlama on itself 0.26 | on rotated Qwen 0.59 | random rotation 0.35 | chance 0.33
+layer mid  | computed: resulting day      Qwen on itself 0.00 | TinyLlama on itself 0.00 | on rotated Qwen 0.02 | random rotation 0.13 | chance 0.14
+layer mid  | surface: last digit          Qwen on itself 1.00 | TinyLlama on itself 1.00 | on rotated Qwen 0.99 | random rotation 0.10 | chance 0.10
+layer mid  | surface: second digit b      Qwen on itself 0.71 | TinyLlama on itself 0.64 | on rotated Qwen 0.67 | random rotation 0.11 | chance 0.10
+layer mid  | surface: starting day        Qwen on itself 0.78 | TinyLlama on itself 0.80 | on rotated Qwen 0.74 | random rotation 0.13 | chance 0.14
+layer late | computed: (a+b) mod 10       Qwen on itself 0.02 | TinyLlama on itself 0.00 | on rotated Qwen 0.00 | random rotation 0.10 | chance 0.10
+layer late | computed: n > 550            Qwen on itself 0.97 | TinyLlama on itself 0.99 | on rotated Qwen 0.92 | random rotation 0.58 | chance 0.50
+layer late | computed: n mod 3            Qwen on itself 0.65 | TinyLlama on itself 0.30 | on rotated Qwen 0.61 | random rotation 0.27 | chance 0.33
+layer late | computed: resulting day      Qwen on itself 0.00 | TinyLlama on itself 0.00 | on rotated Qwen 0.00 | random rotation 0.15 | chance 0.14
+layer late | surface: last digit          Qwen on itself 1.00 | TinyLlama on itself 1.00 | on rotated Qwen 1.00 | random rotation 0.01 | chance 0.10
+layer late | surface: second digit b      Qwen on itself 0.57 | TinyLlama on itself 0.73 | on rotated Qwen 0.45 | random rotation 0.10 | chance 0.10
+layer late | surface: starting day        Qwen on itself 1.00 | TinyLlama on itself 1.00 | on rotated Qwen 1.00 | random rotation 0.13 | chance 0.14

@@ -1,0 +1,9 @@
+k=  8: mirror-flipped triangles 5/35 | fewest edges breaking one orientation per model: 1  [('SmolLM2-360M', 'gpt2-medium')]
+k= 16: mirror-flipped triangles 8/35 | fewest edges breaking one orientation per model: 2  [('TinyLlama-1.', 'gpt2'), ('TinyLlama-1.', 'pythia-160m')]
+k= 32: mirror-flipped triangles 16/35 | fewest edges breaking one orientation per model: 6
+k= 64: mirror-flipped triangles 26/35 | fewest edges breaking one orientation per model: 6
+k=128: mirror-flipped triangles 19/35 | fewest edges breaking one orientation per model: 5
+
+k=8 edge SmolLM2-360M ~ gpt2-medium: best map det -1; reflection in 100% of 200 bootstrap resamples
+  held-out error: best (mirror) 0.307 vs forced proper rotation 0.357
+  shared singular values (relative): [1.    0.76  0.664 0.573 0.453 0.373 0.229 0.047]  -> the flip sits in the weakest shared direction

@@ -1,0 +1,72 @@
+
+== raw k=32: 7 models, 35 triangles
+edge noise floor 0.167 | frustration mean 0.190 (min 0.073, max 0.351) | holonomy mean 0.277
+connection Laplacian: lowest k eigenvalues mean 0.0298 (max 0.4434), next 0.5201  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.535  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 0.990 vs pairwise mean 0.949 | growth with models in S: 0.963 0.985 0.989 0.988 0.986 0.990
+  held out     SmolLM2-360M: top-1 into shared space 0.997 vs pairwise mean 0.961 | growth with models in S: 0.968 0.994 0.998 0.998 0.997 0.997
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.961 vs pairwise mean 0.889 | growth with models in S: 0.915 0.961 0.969 0.959 0.961 0.961
+  held out      gpt2-medium: top-1 into shared space 0.997 vs pairwise mean 0.979 | growth with models in S: 0.981 0.990 0.995 0.997 0.998 0.997
+  held out             gpt2: top-1 into shared space 1.000 vs pairwise mean 0.974 | growth with models in S: 0.966 0.992 0.987 0.997 0.999 1.000
+  held out      pythia-160m: top-1 into shared space 0.990 vs pairwise mean 0.944 | growth with models in S: 0.918 0.949 0.958 0.982 0.991 0.990
+  held out      pythia-410m: top-1 into shared space 1.000 vs pairwise mean 0.983 | growth with models in S: 0.976 0.992 0.998 1.000 1.000 1.000
+
+== raw k=64: 7 models, 35 triangles
+edge noise floor 0.168 | frustration mean 0.211 (min 0.122, max 0.294) | holonomy mean 0.303
+connection Laplacian: lowest k eigenvalues mean 0.0313 (max 0.4035), next 0.4786  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.591  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 1.000 vs pairwise mean 0.990 | growth with models in S: 0.995 1.000 1.000 0.999 1.000 1.000
+  held out     SmolLM2-360M: top-1 into shared space 1.000 vs pairwise mean 0.996 | growth with models in S: 0.996 1.000 1.000 1.000 1.000 1.000
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.988 vs pairwise mean 0.965 | growth with models in S: 0.976 0.989 0.994 0.990 0.988 0.988
+  held out      gpt2-medium: top-1 into shared space 1.000 vs pairwise mean 0.997 | growth with models in S: 0.997 1.000 1.000 1.000 1.000 1.000
+  held out             gpt2: top-1 into shared space 1.000 vs pairwise mean 0.997 | growth with models in S: 0.994 1.000 1.000 1.000 1.000 1.000
+  held out      pythia-160m: top-1 into shared space 0.999 vs pairwise mean 0.990 | growth with models in S: 0.984 0.994 0.994 0.999 0.999 0.999
+  held out      pythia-410m: top-1 into shared space 1.000 vs pairwise mean 0.998 | growth with models in S: 0.999 0.999 1.000 1.000 1.000 1.000
+
+== raw k=128: 7 models, 35 triangles
+edge noise floor 0.276 | frustration mean 0.237 (min 0.159, max 0.295) | holonomy mean 0.362
+connection Laplacian: lowest k eigenvalues mean 0.0445 (max 0.4159), next 0.4345  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.605  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 1.000 vs pairwise mean 0.997 | growth with models in S: 0.998 1.000 1.000 1.000 1.000 1.000
+  held out     SmolLM2-360M: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 1.000 1.000 1.000 1.000 1.000 1.000
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.997 vs pairwise mean 0.986 | growth with models in S: 0.991 0.997 0.998 0.998 0.997 0.997
+  held out      gpt2-medium: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 0.999 1.000 1.000 1.000 1.000 1.000
+  held out             gpt2: top-1 into shared space 1.000 vs pairwise mean 1.000 | growth with models in S: 0.999 1.000 1.000 1.000 1.000 1.000
+  held out      pythia-160m: top-1 into shared space 1.000 vs pairwise mean 0.998 | growth with models in S: 0.997 0.999 0.999 0.999 1.000 1.000
+  held out      pythia-410m: top-1 into shared space 1.000 vs pairwise mean 1.000 | growth with models in S: 0.999 1.000 1.000 1.000 1.000 1.000
+
+== whitened k=32: 7 models, 35 triangles
+edge noise floor 0.172 | frustration mean 0.196 (min 0.069, max 0.348) | holonomy mean 0.280
+connection Laplacian: lowest k eigenvalues mean 0.0302 (max 0.4406), next 0.5199  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.512  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 0.973 vs pairwise mean 0.902 | growth with models in S: 0.916 0.971 0.977 0.974 0.969 0.973
+  held out     SmolLM2-360M: top-1 into shared space 0.985 vs pairwise mean 0.918 | growth with models in S: 0.930 0.976 0.990 0.992 0.989 0.985
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.937 vs pairwise mean 0.832 | growth with models in S: 0.869 0.924 0.949 0.935 0.931 0.937
+  held out      gpt2-medium: top-1 into shared space 0.996 vs pairwise mean 0.957 | growth with models in S: 0.953 0.976 0.985 0.993 0.992 0.996
+  held out             gpt2: top-1 into shared space 0.996 vs pairwise mean 0.944 | growth with models in S: 0.925 0.961 0.965 0.982 0.990 0.996
+  held out      pythia-160m: top-1 into shared space 0.980 vs pairwise mean 0.892 | growth with models in S: 0.843 0.885 0.926 0.959 0.966 0.980
+  held out      pythia-410m: top-1 into shared space 0.997 vs pairwise mean 0.957 | growth with models in S: 0.942 0.980 0.988 0.996 0.997 0.997
+
+== whitened k=64: 7 models, 35 triangles
+edge noise floor 0.178 | frustration mean 0.213 (min 0.125, max 0.294) | holonomy mean 0.307
+connection Laplacian: lowest k eigenvalues mean 0.0320 (max 0.4038), next 0.4769  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.579  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 0.998 vs pairwise mean 0.980 | growth with models in S: 0.981 0.998 0.999 0.998 0.999 0.998
+  held out     SmolLM2-360M: top-1 into shared space 0.998 vs pairwise mean 0.989 | growth with models in S: 0.990 0.999 0.999 0.999 0.999 0.998
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.991 vs pairwise mean 0.957 | growth with models in S: 0.973 0.989 0.994 0.990 0.991 0.991
+  held out      gpt2-medium: top-1 into shared space 1.000 vs pairwise mean 0.995 | growth with models in S: 0.992 0.997 0.999 1.000 1.000 1.000
+  held out             gpt2: top-1 into shared space 1.000 vs pairwise mean 0.994 | growth with models in S: 0.991 0.995 0.999 1.000 1.000 1.000
+  held out      pythia-160m: top-1 into shared space 0.999 vs pairwise mean 0.986 | growth with models in S: 0.973 0.989 0.994 0.996 0.999 0.999
+  held out      pythia-410m: top-1 into shared space 1.000 vs pairwise mean 0.995 | growth with models in S: 0.994 0.997 1.000 1.000 1.000 1.000
+
+== whitened k=128: 7 models, 35 triangles
+edge noise floor 0.282 | frustration mean 0.238 (min 0.152, max 0.297) | holonomy mean 0.366
+connection Laplacian: lowest k eigenvalues mean 0.0453 (max 0.4183), next 0.4329  [flat zoo: first k = 0]
+twist-angle spacing ratio <r> = 0.598  (Poisson 0.386, COE 0.536, CUE 0.603)
+  held out     Qwen2.5-0.5B: top-1 into shared space 1.000 vs pairwise mean 0.997 | growth with models in S: 0.998 1.000 1.000 1.000 1.000 1.000
+  held out     SmolLM2-360M: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 0.998 1.000 1.000 1.000 1.000 1.000
+  held out TinyLlama-1.1B-intermediate-step-1431k-3T: top-1 into shared space 0.998 vs pairwise mean 0.989 | growth with models in S: 0.995 0.998 0.996 0.996 0.998 0.998
+  held out      gpt2-medium: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 0.999 1.000 1.000 1.000 1.000 1.000
+  held out             gpt2: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 0.999 0.999 1.000 1.000 1.000 1.000
+  held out      pythia-160m: top-1 into shared space 1.000 vs pairwise mean 0.998 | growth with models in S: 0.993 0.999 1.000 1.000 1.000 1.000
+  held out      pythia-410m: top-1 into shared space 1.000 vs pairwise mean 0.999 | growth with models in S: 0.997 1.000 1.000 1.000 1.000 1.000

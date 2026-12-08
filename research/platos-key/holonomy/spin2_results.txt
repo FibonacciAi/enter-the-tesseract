@@ -1,0 +1,4 @@
+k= 8: frustrated loops 30/120 | reversed direction's weight in the weaker half of PCs: mean 0.95 (median 0.98; uniform 0.50), mean position 0.86 (0 = top PC, 1 = bottom) | unfrustrated loops, worst direction: 0.87
+k=16: frustrated loops 42/120 | reversed direction's weight in the weaker half of PCs: mean 0.91 (median 0.96; uniform 0.50), mean position 0.81 (0 = top PC, 1 = bottom) | unfrustrated loops, worst direction: 0.92
+k=32: frustrated loops 60/120 | reversed direction's weight in the weaker half of PCs: mean 0.93 (median 0.96; uniform 0.50), mean position 0.84 (0 = top PC, 1 = bottom) | unfrustrated loops, worst direction: 0.92
+k=64: frustrated loops 64/120 | reversed direction's weight in the weaker half of PCs: mean 0.92 (median 0.95; uniform 0.50), mean position 0.82 (0 = top PC, 1 = bottom) | unfrustrated loops, worst direction: 0.91

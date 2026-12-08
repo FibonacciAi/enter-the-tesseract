@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Enter the Tesseract</title>
+<meta name="description" content="Fly a lattice that runs into a fourth dimension. Turn through it and recover the seven fragments drifting inside.">
+<meta property="og:title" content="Enter the Tesseract">
+<meta property="og:description" content="Fly a lattice that runs into a fourth dimension.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fibonacciai.github.io/enter-the-tesseract/assets/void/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/void/void.css">
+</head>
+<body>
+<canvas id="gl" aria-label="A live four-dimensional lattice"></canvas>
+
+<!-- start -->
+<section id="start" class="layer start">
+  <div class="start-copy">
+    <h1 class="title" aria-label="Enter the Tesseract"><span class="t-line">Enter the</span><span class="t-line t-big">Tesseract</span></h1>
+    <p class="lede">Fly a lattice that runs into a fourth dimension. Turn through it, and recover the seven fragments drifting inside.</p>
+    <div class="actions">
+      <button id="goManual" class="btn primary" type="button"><span class="desk">Fly with mouse and keys</span><span class="touch">Fly with touch</span></button>
+      <button id="goCamera" class="btn" type="button">Fly with your camera</button>
+    </div>
+    <p class="fine">Camera video stays on this device. The tracking model loads once.</p>
+    <label class="tilt touch"><input id="tiltOpt" type="checkbox"> Also steer by tilting the phone</label>
+  </div>
+  <nav class="start-foot">
+    <button id="openMore" class="link" type="button">More from the lattice</button>
+    <span class="desk keys"><kbd>Shift</kbd> boost <kbd>Space</kbd> rift <kbd>Z</kbd><kbd>X</kbd> fourth axis <kbd>1</kbd>–<kbd>6</kbd> worlds <kbd>P</kbd> pause</span>
+  </nav>
+</section>
+
+<!-- hud -->
+<section id="hud" class="layer hud" hidden>
+  <div class="hud-tl">
+    <div id="worldName" class="world-name">Tesseract</div>
+    <div class="world-dots" id="worldDots" role="group" aria-label="Worlds"></div>
+  </div>
+  <div class="hud-tr">
+    <div id="frags" class="frags" aria-label="Fragments recovered"></div>
+    <button id="pauseBtn" class="icon" type="button" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="5" y="4" width="3" height="12" rx="1"/><rect x="12" y="4" width="3" height="12" rx="1"/></svg></button>
+  </div>
+  <div class="waxis" aria-hidden="true">
+    <div class="waxis-label">Fourth axis</div>
+    <div class="waxis-track"><div id="wTicks" class="waxis-ticks"></div><div class="waxis-needle"></div></div>
+    <div id="wVal" class="waxis-val">w 0.00</div>
+  </div>
+  <div id="locator" class="locator" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12 L20 4 L14 12 L20 20 Z"/></svg></div>
+  <div id="ring" class="ring" aria-hidden="true"></div>
+  <p id="tx" class="tx" aria-live="polite"></p>
+  <div class="touch-ctl touch">
+    <button id="riftBtn" class="round" type="button">Rift</button>
+    <button id="boostBtn" class="round big" type="button">Boost</button>
+  </div>
+  <div id="charge" class="charge" aria-hidden="true"><i></i></div>
+  <video id="cam" class="cam" playsinline muted hidden></video>
+</section>
+
+<!-- pause -->
+<section id="pause" class="layer sheet" hidden>
+  <div class="sheet-in">
+    <h2>Paused</h2>
+    <div class="worlds" id="worldList"></div>
+    <dl class="controls">
+      <div><dt>Steer</dt><dd class="desk">Point the mouse, or WASD / arrows. Q and E roll.</dd><dd class="touch">Drag anywhere.</dd></div>
+      <div><dt>Fourth axis</dt><dd class="desk">Scroll, or hold Z / X, to slide the slice through w.</dd><dd class="touch">Two-finger drag up or down.</dd></div>
+      <div><dt>Boost and rift</dt><dd class="desk">Shift boosts. Hold Space to charge a rift, release to jump one cell along w.</dd><dd class="touch">Hold Boost. Hold Rift and release to jump.</dd></div>
+      <div><dt>Recentre</dt><dd>C levels the ship. With the camera, it also resets your neutral pose.</dd></div>
+    </dl>
+    <div class="actions">
+      <button id="resume" class="btn primary" type="button">Resume</button>
+      <button id="recentre" class="btn" type="button">Recentre</button>
+      <button id="toStart" class="btn" type="button">Leave flight</button>
+    </div>
+    <button id="forget" class="link small" type="button">Forget recovered fragments</button>
+  </div>
+</section>
+
+<!-- more -->
+<section id="more" class="layer sheet" hidden>
+  <div class="sheet-in wide">
+    <div class="more-head"><h2>More from the lattice</h2><button id="closeMore" class="icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5 L15 15 M15 5 L5 15"/></svg></button></div>
+    <ul class="more-grid">
+      <li><a href="tori.html"><img src="assets/plates/tori.webp" alt="" loading="lazy" width="800" height="520"><b>Space of tori</b><span>Every flat torus is one point on a curved surface. Fly it.</span></a></li>
+      <li><a href="zeta.html"><img src="assets/plates/zeta.webp" alt="" loading="lazy" width="800" height="520"><b>Critical line</b><span>The zeta function as a landscape running to the horizon.</span></a></li>
+      <li><a href="inside.html"><img src="assets/plates/inside.webp" alt="" loading="lazy" width="800" height="520"><b>Inside</b><span>A dive into the cusps of the modular surface.</span></a></li>
+      <li><a href="chords.html"><img src="assets/plates/chords.webp" alt="" loading="lazy" width="800" height="520"><b>Chord space</b><span>The flat sibling of the tori: every three-note chord, playable.</span></a></li>
+      <li><a href="tonnetz.html"><img src="assets/plates/tonnetz.webp" alt="" loading="lazy" width="800" height="520"><b>The Tonnetz on the map</b><span>Harmony as paths on the same surface.</span></a></li>
+      <li><a href="portraits.html"><img src="assets/plates/portraits.webp" alt="" loading="lazy" width="800" height="520"><b>Portraits of the zeros</b><span>The zeta zeros drawn one at a time.</span></a></li>
+    </ul>
+    <p class="more-foot"><a href="research/index.html">Research notes and code</a><a href="one.html">One surface</a><a href="classic.html">The original flight</a></p>
+  </div>
+</section>
+
+<div id="nogl" class="layer nogl" hidden>
+  <div><h2>This flight needs WebGL 2</h2><p>Your browser could not start it. The rest of the collection still works.</p><a class="btn primary" href="research/index.html">Open the math collection</a></div>
+</div>
+
+<script type="module" src="assets/void/void.js"></script>
+</body>
+</html>

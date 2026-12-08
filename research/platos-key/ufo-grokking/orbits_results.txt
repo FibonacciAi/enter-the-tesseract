@@ -1,0 +1,6 @@
+1 frequencies: 16 generating sets, 1 classes up to relabelling; chance two random sets are one relabelling apart = 1.0000; 1 distinct order patterns
+2 frequencies: 760 generating sets, 50 classes up to relabelling; chance two random sets are one relabelling apart = 0.0205; 16 distinct order patterns
+3 frequencies: 14768 generating sets, 969 classes up to relabelling; chance two random sets are one relabelling apart = 0.0011; 100 distinct order patterns
+4 frequencies: 182204 generating sets, 11826 classes up to relabelling; chance two random sets are one relabelling apart = 0.0001; 394 distinct order patterns
+first UFO network's set (23, 38, 45, 48) orders [2, 32, 48, 96]
+  its class has 16 members; any seed whose set is in this class is one relabelling away from it
